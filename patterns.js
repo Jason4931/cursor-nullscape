@@ -50,7 +50,12 @@
 
 export const TILE_SIZE = 32;
 
-const RawPatterns = [
+const withHorizontalFlips = (patterns) =>
+  patterns.flatMap((p) =>
+    p[0][0] === 100 ? [p] : [p, p.map((row) => [...row].reverse())],
+  );
+
+let RawPatterns = [
   [
     [0, 0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -2458,7 +2463,7 @@ const RawPatterns = [
     ],
   ],
 ];
-const RawGardenPatterns = [
+let RawGardenPatterns = [
   [
     [0, 0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -2913,10 +2918,10 @@ const RawGardenPatterns = [
     [79, 75, 12, 0, 0, 71, 75, 71, 0],
     [71, 71, 11, 0, 0, 71, 72, 71, 0],
     [0, 0, 0, 0, 0, 71, 72, 71, 13],
-    [11, 12, 11, 0, 0, 71, 75, 71, 13],
-    [12, 11, 12, 0, 0, 76, 72, 76, 13],
-    [12, 11, 12, 0, 0, 76, 72, 76, 13],
-    [11, 12, 11, 0, 0, 71, 75, 71, 13],
+    [11, 11, 11, 0, 0, 71, 75, 71, 13],
+    [11, 12, 11, 0, 0, 76, 72, 76, 13],
+    [11, 12, 11, 0, 0, 76, 72, 76, 13],
+    [11, 11, 11, 0, 0, 71, 75, 71, 13],
     [0, 0, 0, 0, 0, 71, 72, 71, 13],
     [71, 71, 11, 0, 0, 71, 72, 71, 0],
     [79, 75, 12, 0, 0, 71, 75, 71, 0],
@@ -3775,7 +3780,7 @@ const RawGardenPatterns = [
     ],
   ],
 ];
-const RawIcePatterns = [
+let RawIcePatterns = [
   [
     [0, 0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -4052,7 +4057,7 @@ const RawIcePatterns = [
     [0, 0, 0, 0, 29, 0, 0, 0, 0],
   ],
 ];
-const RawFinalPatterns = [
+let RawFinalPatterns = [
   [
     [
       0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -4274,7 +4279,7 @@ const RawFinalPatterns = [
     ],
   ],
 ];
-const RawPassagePatterns = [
+let RawPassagePatterns = [
   [
     [0, 0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -4493,6 +4498,19 @@ const RawPassagePatterns = [
   ],
 ];
 
+export const AllPatterns = [
+  ...RawPatterns,
+  ...RawIcePatterns,
+  ...RawPassagePatterns,
+  ...RawGardenPatterns,
+  ...RawFinalPatterns,
+];
+RawPatterns = withHorizontalFlips(RawPatterns);
+RawGardenPatterns = withHorizontalFlips(RawGardenPatterns);
+RawIcePatterns = withHorizontalFlips(RawIcePatterns);
+RawFinalPatterns = withHorizontalFlips(RawFinalPatterns);
+RawPassagePatterns = withHorizontalFlips(RawPassagePatterns);
+
 const WeightedPatterns = [];
 for (const pattern of RawPatterns) {
   const weight = pattern[0][0] === 100 ? 1 : 5;
@@ -4599,4 +4617,3 @@ export function changePatterns(v) {
     PATTERNS = PatternRotation[0].pattern;
   }
 }
-export const AllPatterns = [...RawPatterns, ...RawFinalPatterns];
