@@ -550,7 +550,7 @@ export function death(name = "Unknown", color = "#f70000") {
   if (name === "Tripmine") {
     if (tripmineLeniency && Math.random() < 0.667) return;
   }
-  if (name == "Void" || name == "VoidImplosions" || name == "Visage") {
+  if (name == "Void" || name == "Visage") {
     if (shieldActive[0]) {
       shieldLostMsg = [name, 180];
       for (let i = 0; i < shieldActive.length; i++) {
