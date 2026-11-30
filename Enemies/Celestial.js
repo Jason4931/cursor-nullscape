@@ -115,9 +115,9 @@ export function setup(
   const patternFall = [
     {
       duration: 0,
-      update: () => {},
-      draw: () => {},
-      drawFront: () => {},
+      update: () => { },
+      draw: () => { },
+      drawFront: () => { },
       enter: () => {
         showText("FALL.");
       },
@@ -166,9 +166,9 @@ export function setup(
   const patternFutile = [
     {
       duration: 0,
-      update: () => {},
-      draw: () => {},
-      drawFront: () => {},
+      update: () => { },
+      draw: () => { },
+      drawFront: () => { },
       enter: () => {
         showText("FUTILE.");
       },
@@ -217,9 +217,9 @@ export function setup(
   const patternFutilePhase3 = [
     {
       duration: 0,
-      update: () => {},
-      draw: () => {},
-      drawFront: () => {},
+      update: () => { },
+      draw: () => { },
+      drawFront: () => { },
       enter: () => {
         showText("FUTILE.");
       },
@@ -244,9 +244,9 @@ export function setup(
   const patternSecondFutilePhase3 = [
     {
       duration: 0,
-      update: () => {},
-      draw: () => {},
-      drawFront: () => {},
+      update: () => { },
+      draw: () => { },
+      drawFront: () => { },
       enter: () => {
         showText("FUTILE.");
       },
@@ -262,9 +262,9 @@ export function setup(
   const patternCrumble = [
     {
       duration: 0,
-      update: () => {},
-      draw: () => {},
-      drawFront: () => {},
+      update: () => { },
+      draw: () => { },
+      drawFront: () => { },
       enter: () => {
         showText("CRUMBLE.");
       },
@@ -320,9 +320,9 @@ export function setup(
   const patternCrumblePhase2 = [
     {
       duration: 0,
-      update: () => {},
-      draw: () => {},
-      drawFront: () => {},
+      update: () => { },
+      draw: () => { },
+      drawFront: () => { },
       enter: () => {
         showText("CRUMBLE.");
       },
@@ -345,9 +345,9 @@ export function setup(
   const patternBitter = [
     {
       duration: 0,
-      update: () => {},
-      draw: () => {},
-      drawFront: () => {},
+      update: () => { },
+      draw: () => { },
+      drawFront: () => { },
       enter: () => {
         showText("BITTER.");
       },
@@ -379,9 +379,9 @@ export function setup(
   const patternBitterPhase3 = [
     {
       duration: 0,
-      update: () => {},
-      draw: () => {},
-      drawFront: () => {},
+      update: () => { },
+      draw: () => { },
+      drawFront: () => { },
       enter: () => {
         showText("BITTER.");
       },
@@ -430,9 +430,9 @@ export function setup(
   const patternCease = [
     {
       duration: 0,
-      update: () => {},
-      draw: () => {},
-      drawFront: () => {},
+      update: () => { },
+      draw: () => { },
+      drawFront: () => { },
       enter: () => {
         showText("CEASE.");
       },
@@ -456,9 +456,9 @@ export function setup(
   const patternCeasePhase3 = [
     {
       duration: 0,
-      update: () => {},
-      draw: () => {},
-      drawFront: () => {},
+      update: () => { },
+      draw: () => { },
+      drawFront: () => { },
       enter: () => {
         showText("CEASE.");
       },
@@ -497,9 +497,9 @@ export function setup(
   const patternSecondCeasePhase3 = [
     {
       duration: 0,
-      update: () => {},
-      draw: () => {},
-      drawFront: () => {},
+      update: () => { },
+      draw: () => { },
+      drawFront: () => { },
       enter: () => {
         showText("CEASE.");
       },
@@ -529,9 +529,9 @@ export function setup(
   const patternBoom = [
     {
       duration: 0,
-      update: () => {},
-      draw: () => {},
-      drawFront: () => {},
+      update: () => { },
+      draw: () => { },
+      drawFront: () => { },
       enter: () => {
         showText("BOOM.");
       },
@@ -556,9 +556,9 @@ export function setup(
   const patternDeathInBloom = [
     {
       duration: 0,
-      update: () => {},
-      draw: () => {},
-      drawFront: () => {},
+      update: () => { },
+      draw: () => { },
+      drawFront: () => { },
       enter: () => {
         showText("DEATH IN BLOOM.");
       },
@@ -615,9 +615,9 @@ export function setup(
   const loopPatternPhase4 = [
     {
       duration: 0,
-      update: () => {},
-      draw: () => {},
-      drawFront: () => {},
+      update: () => { },
+      draw: () => { },
+      drawFront: () => { },
       enter: () => {
         showText("NO ESCAPE.");
       },
@@ -679,9 +679,9 @@ export function setup(
     },
     {
       duration: 0,
-      update: () => {},
-      draw: () => {},
-      drawFront: () => {},
+      update: () => { },
+      draw: () => { },
+      drawFront: () => { },
       enter: () => {
         showText("SILENCE.");
       },
@@ -768,9 +768,9 @@ export function setup(
     },
     {
       duration: 0,
-      update: () => {},
-      draw: () => {},
-      drawFront: () => {},
+      update: () => { },
+      draw: () => { },
+      drawFront: () => { },
       enter: () => {
         showText("BITTER.");
       },
@@ -816,9 +816,9 @@ export function setup(
     },
     {
       duration: 0,
-      update: () => {},
-      draw: () => {},
-      drawFront: () => {},
+      update: () => { },
+      draw: () => { },
+      drawFront: () => { },
       enter: () => {
         showText("DEATH IN BLOOM.");
       },
@@ -848,9 +848,9 @@ export function setup(
     },
     {
       duration: 0,
-      update: () => {},
-      draw: () => {},
-      drawFront: () => {},
+      update: () => { },
+      draw: () => { },
+      drawFront: () => { },
       enter: () => {
         showText("CRUMBLE.");
       },
@@ -896,9 +896,9 @@ export function setup(
     },
     {
       duration: 0,
-      update: () => {},
-      draw: () => {},
-      drawFront: () => {},
+      update: () => { },
+      draw: () => { },
+      drawFront: () => { },
       enter: () => {
         showText("SILENCE.");
       },
@@ -960,9 +960,9 @@ export function setup(
     },
     {
       duration: 0,
-      update: () => {},
-      draw: () => {},
-      drawFront: () => {},
+      update: () => { },
+      draw: () => { },
+      drawFront: () => { },
       enter: () => {
         showText(hardMode ? "DEATH." : "DEATH IN BLOOM.");
       },
@@ -1275,10 +1275,10 @@ export function setup(
 
     currentPattern: {
       duration: 0,
-      update: () => {},
-      draw: () => {},
-      drawFront: () => {},
-      enter: () => {},
+      update: () => { },
+      draw: () => { },
+      drawFront: () => { },
+      enter: () => { },
     },
     patternTime: 0,
     patternIndex: -1,
@@ -9172,7 +9172,7 @@ export function setup(
         } else {
           ctx.globalAlpha =
             stateBitterImplosionBreakerBeams.t < 0.25 &&
-            stateBitterImplosionBreakerBeams.cycle == 0
+              stateBitterImplosionBreakerBeams.cycle == 0
               ? stateBitterImplosionBreakerBeams.t * 3
               : 0.75;
 
@@ -14992,7 +14992,7 @@ export function setup(
         isLethal && star.fireT >= 0.75
           ? Math.max(0, (1 - star.fireT) / 0.25)
           : stateBitter3Stars.extraT >= 7 &&
-              stateBitter3Stars.extraT <= (hardMode ? 11 : 8)
+            stateBitter3Stars.extraT <= (hardMode ? 11 : 8)
             ? Math.max(0, (7.75 - stateBitter3Stars.extraT) / 0.75)
             : stateBitter3Stars.extraT <= 0.25
               ? stateBitter3Stars.extraT * 4
@@ -15173,7 +15173,7 @@ export function setup(
         isLethal && star.fireT >= 0.75
           ? Math.max(0, (1 - star.fireT) / 0.25)
           : stateBitter3Stars.extraT >= 7 &&
-              stateBitter3Stars.extraT <= (hardMode ? 11 : 8)
+            stateBitter3Stars.extraT <= (hardMode ? 11 : 8)
             ? Math.max(0, (7.75 - stateBitter3Stars.extraT) / 0.75)
             : stateBitter3Stars.extraT <= 0.25
               ? stateBitter3Stars.extraT * 4
@@ -17151,7 +17151,6 @@ export function setup(
 
           const spread = (10 * Math.PI) / 180;
           const index = s.daggers.indexOf(d);
-          yeah;
           d.offset = (index - (hardMode && phase == 4 ? 2 : 1.5)) * spread;
 
           d.startCX = d.worldX;
@@ -17980,7 +17979,7 @@ export function setup(
         isLethal && star.fireT >= 0.75
           ? Math.max(0, (1 - star.fireT) / 0.25)
           : stateImplosionBreaker3Stars.extraT >= 7 &&
-              stateImplosionBreaker3Stars.extraT <= 11
+            stateImplosionBreaker3Stars.extraT <= 11
             ? Math.max(0, (7.75 - stateImplosionBreaker3Stars.extraT) / 0.75)
             : stateImplosionBreaker3Stars.extraT <= 0.25
               ? stateImplosionBreaker3Stars.extraT * 4
