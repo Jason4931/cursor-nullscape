@@ -2,7 +2,7 @@ import { death, mouse } from "../entityHost.js";
 import {
   TILE,
   canvas,
-  actualCollectedCount,
+  collectedCount,
   getCameraPos,
   spawnCelestialIntro,
   playSound,
@@ -193,7 +193,7 @@ export function setup(host) {
   function update(dt) {
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
     if (pylonDone >= 4) return;
-    if (actualCollectedCount >= 5000) return;
+    if (collectedCount >= 5000) return;
 
     function showText(group, index = 0) {
       if (group < 0 || group >= text.length) return;
@@ -403,7 +403,7 @@ export function setup(host) {
   function draw(ctx) {
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
     if (pylonDone >= 4) return;
-    if (actualCollectedCount >= 5000) return;
+    if (collectedCount >= 5000) return;
 
     ctx.save();
     ctx.globalAlpha = state.opacity;

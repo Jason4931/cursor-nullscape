@@ -4,7 +4,7 @@ import {
   activateChance,
   entityCanvas2,
   getCameraPos,
-  actualCollectedCount,
+  collectedCount,
   onCelestial,
   playSound,
 } from "../main.js";
@@ -99,7 +99,7 @@ export function setup(host, hardMode) {
   }
 
   function onClick(e) {
-    if (actualCollectedCount >= 10000 || onCelestial) return;
+    if (collectedCount >= 10000 || onCelestial) return;
     const rect = entityCanvas2.getBoundingClientRect();
     const clientX = Number.isFinite(e.clientX) ? e.clientX : mouse._clientX;
     const clientY = Number.isFinite(e.clientY) ? e.clientY : mouse._clientY;
@@ -147,7 +147,7 @@ export function setup(host, hardMode) {
 
   function update(dt) {
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
-    if (actualCollectedCount >= 10000 || onCelestial) return;
+    if (collectedCount >= 10000 || onCelestial) return;
 
     state.timer += dt;
     if (state.result !== null) {
@@ -178,7 +178,7 @@ export function setup(host, hardMode) {
 
   function draw(ctx) {
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
-    if (actualCollectedCount >= 10000 || onCelestial) return;
+    if (collectedCount >= 10000 || onCelestial) return;
 
     ctx.save();
     ctx.globalAlpha = state.opacity;

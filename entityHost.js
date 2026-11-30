@@ -6,10 +6,8 @@ export const mouse = {
 };
 let prevMouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
 import {
-  actualCollectedCount,
   collectedCount,
   setStars,
-  hardMode,
   latestCollectedCount,
   stopAllSounds,
   TILE,
@@ -635,8 +633,8 @@ export function death(name = "Unknown", color = "#f70000") {
     const counterEl = document.getElementById("counter");
     const lvlEl = document.getElementById("lvl");
 
-    counterEl.textContent = `Gift(s) Collected: ${actualCollectedCount}`;
-    lvlEl.textContent = `Lvl ${Math.floor(latestCollectedCount / (hardMode ? 100 : 50))}`;
+    counterEl.textContent = `Gift(s) Collected: ${collectedCount}`;
+    lvlEl.textContent = `Lvl ${Math.floor(latestCollectedCount / 100)}`;
     canvas.style.display = "none";
     entityCanvas.style.display = "none";
     text.textContent = getDeathMessage(name);

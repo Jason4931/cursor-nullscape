@@ -6,7 +6,7 @@ import {
   moveCamera,
   playSound,
   soundStopped,
-  actualCollectedCount,
+  collectedCount,
   startCelestialPhase4,
   setGiftMultiplier,
   uldm,
@@ -22967,11 +22967,11 @@ export function setup(
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
     if (despawnCelestial) return;
 
-    if (actualCollectedCount >= 10000) {
+    if (collectedCount >= 10000) {
       phase = 4;
-    } else if (actualCollectedCount >= 8000) {
+    } else if (collectedCount >= 8000) {
       phase = 3;
-    } else if (actualCollectedCount >= 6000) {
+    } else if (collectedCount >= 6000) {
       phase = 2;
     } else {
       phase = 1;

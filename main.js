@@ -169,7 +169,7 @@ const difficulties = beaten
   : ["Casual", "Standard"];
 let difficultyIndex = localStorage.getItem("difficulty") ?? 1; // default = Normal
 let casualMode = difficultyIndex === 0;
-export let hardMode = difficultyIndex === 2;
+let hardMode = difficultyIndex === 2;
 let celestialMode = beaten
   ? (JSON.parse(localStorage.getItem("celestial")) ?? false)
   : false;
@@ -1467,7 +1467,6 @@ window.addEventListener("resize", resizeCanvas);
 
 export let latestCollectedCount = 0;
 export let collectedCount = 0;
-export let actualCollectedCount = 0;
 let collectedCountBeforeCelestial = 0;
 let lastGiftCollectSound = 0;
 let giftMultiplier = 1;
@@ -2509,8 +2508,8 @@ let lastMusicSrc = null;
 let currentMusic = null;
 function playNextMusic() {
   const candidates = musicList.filter((m) => {
-    if (actualCollectedCount < m.start) return false;
-    if (m.end !== 0 && actualCollectedCount > m.end) return false;
+    if (collectedCount < m.start) return false;
+    if (m.end !== 0 && collectedCount > m.end) return false;
     if (m.src === lastMusicSrc) return false; // prevent repeat
     return true;
   });
@@ -2519,8 +2518,8 @@ function playNextMusic() {
   const pool = candidates.length
     ? candidates
     : musicList.filter((m) => {
-        if (actualCollectedCount < m.start) return false;
-        if (m.end !== 0 && actualCollectedCount > m.end) return false;
+        if (collectedCount < m.start) return false;
+        if (m.end !== 0 && collectedCount > m.end) return false;
         return true;
       });
 
@@ -3182,13 +3181,10 @@ export function spawnCelestialIntro() {
     const r3 = rotateMatrix90(r2);
     return [r0, r1, r2, r3];
   });
-  collectedCountBeforeCelestial = actualCollectedCount;
-  actualCollectedCount = 5000;
-  collectedCount = hardMode
-    ? actualCollectedCount
-    : Math.floor(actualCollectedCount / 2);
-  counterEl.textContent = `Gift(s) Collected: ${actualCollectedCount}`;
-  lvlEl.textContent = `Lvl ${Math.floor(latestCollectedCount / (hardMode ? 100 : 50))}`;
+  collectedCountBeforeCelestial = collectedCount;
+  collectedCount = 5000;
+  counterEl.textContent = `Gift(s) Collected: ${collectedCount}`;
+  lvlEl.textContent = `Lvl ${Math.floor(latestCollectedCount / 100)}`;
   forceCelestialMusic = true;
   if (stopMusic) {
     stopMusic();
@@ -3280,13 +3276,10 @@ export function spawnCelestialEnding() {
       despawnCatalyst = true;
     }
     despawnCelestial = true;
-    actualCollectedCount = collectedCountBeforeCelestial;
+    collectedCount = collectedCountBeforeCelestial;
     latestCollectedCount = collectedCountBeforeCelestial;
-    collectedCount = hardMode
-      ? actualCollectedCount
-      : Math.floor(actualCollectedCount / 2);
-    counterEl.textContent = `Gift(s) Collected: ${actualCollectedCount}`;
-    lvlEl.textContent = `Lvl ${Math.floor(latestCollectedCount / (hardMode ? 100 : 50))}`;
+    counterEl.textContent = `Gift(s) Collected: ${collectedCount}`;
+    lvlEl.textContent = `Lvl ${Math.floor(latestCollectedCount / 100)}`;
     lastEntitySpawnAt = collectedCount;
   }, 2000);
   console.log(onCelestial);
@@ -3349,7 +3342,7 @@ function ENTITY_SPAWN(
   }
   if (unlocked.length > 0) {
     let pick;
-    if (collectedCount >= (hardMode ? 10000 : 5000) && !spawnedCatalyst) {
+    if (collectedCount >= 10000 && !spawnedCatalyst) {
       spawnedCatalyst = true;
       spawnCatalystIntro();
       pick = {
@@ -3552,7 +3545,7 @@ function ENTITY_SPAWN(
       spawnGrindrail(entityHost);
       spawnGrindrail(entityHost);
     }
-    if (actualCollectedCount >= 1500 && !spawnedGardenBiome) {
+    if (collectedCount >= 1500 && !spawnedGardenBiome) {
       spawnedGardenBiome = true;
       changePatterns("garden");
       ROTATED_PATTERNS = PATTERNS.map((base) => {
@@ -3563,7 +3556,7 @@ function ENTITY_SPAWN(
         return [r0, r1, r2, r3];
       });
     }
-    if (actualCollectedCount >= 3500 && !spawnedPylon && !disablespawn) {
+    if (collectedCount >= 3500 && !spawnedPylon && !disablespawn) {
       spawnedPylon = true;
       spawnPylons(entityHost);
     }
@@ -3776,26 +3769,20 @@ export function activateProtection(echo = false) {
   }
   lastAltar = "Protection";
   if (
-    actualCollectedCount >= 1000 &&
+    collectedCount >= 1000 &&
     (shieldActive[0] === false ||
       shieldActive[1] === false ||
       shieldActive[2] === false ||
       shieldActive[3] === false ||
       shieldActive[4] === false)
   ) {
-    actualCollectedCount -= 1000;
-    collectedCount = hardMode
-      ? actualCollectedCount
-      : Math.floor(actualCollectedCount / 2);
-    if (
-      latestCollectedCount >= (hardMode ? 10000 : 5000) &&
-      latestCollectedCount <= (hardMode ? 12500 : 6250)
-    ) {
+    collectedCount -= 1000;
+    if (latestCollectedCount >= 10000 && latestCollectedCount <= 12500) {
       counterEl.textContent = `Gift(s) Collected: ${-12500 + Math.floor(Math.random() * 25000)}`;
       lvlEl.textContent = `lvl 100`;
     } else {
-      counterEl.textContent = `Gift(s) Collected: ${actualCollectedCount}`;
-      lvlEl.textContent = `Lvl ${Math.floor(latestCollectedCount / (hardMode ? 100 : 50))}`;
+      counterEl.textContent = `Gift(s) Collected: ${collectedCount}`;
+      lvlEl.textContent = `Lvl ${Math.floor(latestCollectedCount / 100)}`;
     }
     activateShield();
     return true;
@@ -3805,20 +3792,14 @@ export function activateProtection(echo = false) {
 export function activatePassage(echo = false) {
   if (echo) {
     if (!disableCollect || !spectateMode)
-      actualCollectedCount += 100 + Math.floor(Math.random() * 5) * 100;
-    if (actualCollectedCount > 10000) actualCollectedCount = 10000;
-    collectedCount = hardMode
-      ? actualCollectedCount
-      : Math.floor(actualCollectedCount / 2);
-    if (
-      latestCollectedCount >= (hardMode ? 10000 : 5000) &&
-      latestCollectedCount <= (hardMode ? 12500 : 6250)
-    ) {
+      collectedCount += 100 + Math.floor(Math.random() * 5) * 100;
+    if (collectedCount > 10000) collectedCount = 10000;
+    if (latestCollectedCount >= 10000 && latestCollectedCount <= 12500) {
       counterEl.textContent = `Gift(s) Collected: ${-12500 + Math.floor(Math.random() * 25000)}`;
       lvlEl.textContent = `lvl 100`;
     } else {
-      counterEl.textContent = `Gift(s) Collected: ${actualCollectedCount}`;
-      lvlEl.textContent = `Lvl ${Math.floor(latestCollectedCount / (hardMode ? 100 : 50))}`;
+      counterEl.textContent = `Gift(s) Collected: ${collectedCount}`;
+      lvlEl.textContent = `Lvl ${Math.floor(latestCollectedCount / 100)}`;
     }
     lastEntitySpawnAt = collectedCount;
     return;
@@ -3915,19 +3896,13 @@ export function activatePurification() {
 
   renderPanel();
   const newEntity = ENTITY_SPAWN(false, chosen.name);
-  actualCollectedCount -= chosen.start / 2;
-  collectedCount = hardMode
-    ? actualCollectedCount
-    : Math.floor(actualCollectedCount / 2);
-  if (
-    latestCollectedCount >= (hardMode ? 10000 : 5000) &&
-    latestCollectedCount <= (hardMode ? 12500 : 6250)
-  ) {
+  collectedCount -= chosen.start / 2;
+  if (latestCollectedCount >= 10000 && latestCollectedCount <= 12500) {
     counterEl.textContent = `Gift(s) Collected: ${-12500 + Math.floor(Math.random() * 25000)}`;
     lvlEl.textContent = `lvl 100`;
   } else {
-    counterEl.textContent = `Gift(s) Collected: ${actualCollectedCount}`;
-    lvlEl.textContent = `Lvl ${Math.floor(latestCollectedCount / (hardMode ? 100 : 50))}`;
+    counterEl.textContent = `Gift(s) Collected: ${collectedCount}`;
+    lvlEl.textContent = `Lvl ${Math.floor(latestCollectedCount / 100)}`;
   }
   return [replacedEntity, newEntity, chosen.start / 2];
 }
@@ -4126,7 +4101,7 @@ function placeSuper(sx, sy, pattern) {
       const isTripmineEnabled =
         !disableTripmine &&
         !casualMode &&
-        actualCollectedCount > (hardMode ? 300 : 500);
+        collectedCount > (hardMode ? 300 : 500);
 
       if (
         pattern[y][x] === 2 ||
@@ -4165,11 +4140,11 @@ function placeSuper(sx, sy, pattern) {
             r <
             (tripmineHell
               ? Math.min(
-                  0.00025 * (actualCollectedCount - (hardMode ? 300 : 500)),
+                  0.00025 * (collectedCount - (hardMode ? 300 : 500)),
                   0.5, // 0-50%
                 )
               : Math.min(
-                  0.00005 * (actualCollectedCount - (hardMode ? 300 : 500)),
+                  0.00005 * (collectedCount - (hardMode ? 300 : 500)),
                   0.05, // 0-5%
                 ))
           )
@@ -6282,7 +6257,7 @@ function updateCamera() {
         (Math.floor(giftMultiplier) +
           (Math.random() < giftMultiplier % 1 ? 1 : 0));
       if (!disableCollect && !insidePylon && !stopCollect && !spectateMode) {
-        actualCollectedCount += value;
+        collectedCount += value;
         if (performance.now() - lastGiftCollectSound >= 100) {
           lastGiftCollectSound = performance.now();
           if (g.golden) {
@@ -6296,21 +6271,15 @@ function updateCamera() {
           }
         }
       }
-      collectedCount = hardMode
-        ? actualCollectedCount
-        : Math.floor(actualCollectedCount / 2);
-      if (
-        latestCollectedCount >= (hardMode ? 10000 : 5000) &&
-        latestCollectedCount <= (hardMode ? 12500 : 6250)
-      ) {
+      if (latestCollectedCount >= 10000 && latestCollectedCount <= 12500) {
         counterEl.textContent = `Gift(s) Collected: ${-12500 + Math.floor(Math.random() * 25000)}`;
         lvlEl.textContent = `lvl 100`;
       } else {
-        counterEl.textContent = `Gift(s) Collected: ${actualCollectedCount}`;
-        lvlEl.textContent = `Lvl ${Math.floor(latestCollectedCount / (hardMode ? 100 : 50))}`;
+        counterEl.textContent = `Gift(s) Collected: ${collectedCount}`;
+        lvlEl.textContent = `Lvl ${Math.floor(latestCollectedCount / 100)}`;
       }
 
-      if (actualCollectedCount >= 1500 && !spawnedGardenBiome) {
+      if (collectedCount >= 1500 && !spawnedGardenBiome) {
         spawnedGardenBiome = true;
         changePatterns("garden");
         ROTATED_PATTERNS = PATTERNS.map((base) => {
@@ -6321,14 +6290,18 @@ function updateCamera() {
           return [r0, r1, r2, r3];
         });
       }
-      if (actualCollectedCount >= 3500 && !spawnedPylon && !disablespawn) {
+      if (collectedCount >= 3500 && !spawnedPylon && !disablespawn) {
         spawnedPylon = true;
         spawnPylons(entityHost);
       }
       if (
-        Math.floor(collectedCount / 100) >
-          Math.floor(lastEntitySpawnAt / 100) ||
-        (!hardMode && collectedCount >= 50 && lastEntitySpawnAt < 50)
+        (!hardMode &&
+          (Math.floor(collectedCount / 200) >
+            Math.floor(lastEntitySpawnAt / 200) ||
+            (collectedCount >= 100 && lastEntitySpawnAt < 100))) ||
+        (hardMode &&
+          Math.floor(collectedCount / 100) >
+            Math.floor(lastEntitySpawnAt / 100))
       ) {
         lastEntitySpawnAt = collectedCount;
 
@@ -6346,15 +6319,14 @@ function updateCamera() {
               return true;
             });
 
-        if (actualCollectedCount >= 100 && !spawnedVoid) {
+        if (collectedCount >= 100 && !spawnedVoid) {
           spawnedVoid = true;
           spawnVoid(entityHost, enableVoid, showFloor);
           if (chaosMode) {
             activateShield();
-            activateShield();
-            activateShield();
-            activateShield();
-            activateShield();
+            setInterval(() => {
+              activateShield();
+            }, 60000);
           }
           if (celestialMode) {
             if (cheatDetector) disableProgression = true;
@@ -6389,9 +6361,14 @@ function updateCamera() {
               registerEntitySpawn(pick.name, pick.src);
               spawned++;
             }, 200);
+
+            activateShield();
+            setInterval(() => {
+              activateShield();
+            }, 60000);
           }
         }
-        if (actualCollectedCount >= 300 && !spawnedAltar[0]) {
+        if (collectedCount >= 300 && !spawnedAltar[0]) {
           spawnedAltar[0] = true;
           spawnAltarChance(entityHost, hardMode);
           spawnAltarChaos(entityHost, hardMode);
@@ -6402,14 +6379,14 @@ function updateCamera() {
             spawnAltarChance(entityHost, hardMode);
           }
         }
-        if (actualCollectedCount >= 800 && !spawnedAltar[1]) {
+        if (collectedCount >= 800 && !spawnedAltar[1]) {
           spawnedAltar[1] = true;
           spawnAltarEcho(entityHost, hardMode);
           spawnAltarPassage(entityHost, hardMode);
           spawnAltarProtection(entityHost, hardMode);
           spawnAltarPurgatory(entityHost, hardMode);
         }
-        if (actualCollectedCount >= 1400 && !spawnedAltar[2]) {
+        if (collectedCount >= 1400 && !spawnedAltar[2]) {
           spawnedAltar[2] = true;
           spawnAltarPurification(entityHost, hardMode);
         }
@@ -6417,16 +6394,11 @@ function updateCamera() {
         if (
           unlocked.length > 0 &&
           (!disablespawn ||
-            (collectedCount >= (hardMode ? 12500 : 6250) &&
-              collectedCount <= (hardMode ? 12699 : 6349))) &&
-          (spawnedCatalyst ? collectedCount >= (hardMode ? 12500 : 6250) : true)
+            (collectedCount >= 12500 && collectedCount <= 12699)) &&
+          (spawnedCatalyst ? collectedCount >= 12500 : true)
         ) {
           let pick;
-          if (
-            collectedCount >= (hardMode ? 10000 : 5000) &&
-            !spawnedCatalyst &&
-            !disablespawn
-          ) {
+          if (collectedCount >= 10000 && !spawnedCatalyst && !disablespawn) {
             spawnedCatalyst = true;
             spawnCatalystIntro();
             pick = {
@@ -6536,7 +6508,7 @@ function updateCamera() {
       if (p && --p.giftsLeft === 0) p.cleared = true;
     }
   }
-  if (actualCollectedCount >= 100 && settingsEnabled) {
+  if (collectedCount >= 100 && settingsEnabled) {
     settingsBtn.style.opacity = "0";
     settingsBtn.style.pointerEvents = "none";
     settingsEnabled = false;
@@ -6718,7 +6690,7 @@ function loop(now) {
   if (
     currentMusic &&
     currentMusic.end !== 0 &&
-    actualCollectedCount > currentMusic.end
+    collectedCount > currentMusic.end
   ) {
     playNextMusic();
   }
@@ -7115,7 +7087,7 @@ function loop(now) {
   }
 
   //holy beacon
-  if (collectedCount >= (hardMode ? 12500 : 6250) && !transformAllGift) {
+  if (collectedCount >= 12500 && !transformAllGift) {
     transformAllGift = true;
     allGold = true;
     giftPositions.forEach((gift) => {
@@ -7562,11 +7534,7 @@ const unlock = () => {
       if (e.start != 0) return false;
       return true;
     });
-    if (
-      basicEnemies.length > 0 &&
-      !disablespawn &&
-      actualCollectedCount > 100
-    ) {
+    if (basicEnemies.length > 0 && !disablespawn && collectedCount > 100) {
       const pick = basicEnemies[(Math.random() * basicEnemies.length) | 0];
       pick.spawn();
     }
@@ -7738,7 +7706,7 @@ export function onFinalContact() {
 }
 export function setStars() {
   if (disableProgression) return;
-  const level = Math.floor(latestCollectedCount / (hardMode ? 100 : 50));
+  const level = Math.floor(latestCollectedCount / 100);
 
   if (!casualMode) {
     const highest = localStorage.getItem("highest-level-reached")
@@ -7747,10 +7715,10 @@ export function setStars() {
           10,
         )
       : 0;
-    if (actualCollectedCount > highest)
+    if (collectedCount > highest)
       localStorage.setItem(
         "highest-level-reached",
-        `${actualCollectedCount} ${level}`,
+        `${collectedCount} ${level}`,
       );
   }
 

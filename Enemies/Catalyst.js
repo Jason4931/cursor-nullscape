@@ -4,7 +4,7 @@ import {
   moveCamera,
   playSound,
   beaconed,
-  actualCollectedCount,
+  collectedCount,
   setGiftMultiplier,
   uldm,
   ESP,
@@ -344,7 +344,7 @@ export function setup(host) {
         let dx = p.x - state.dashFromX;
         let dy = p.y - state.dashFromY;
 
-        if (actualCollectedCount >= 12500) {
+        if (collectedCount >= 12500) {
           state.MAX_DASH_DIST = 10000;
           if (!state.layerChange) {
             state.layers = Catalyst_Shock;
