@@ -3179,14 +3179,6 @@ export function spawnCelestialIntro() {
   disablespawn = true;
   disableIceTile = true;
   highriseEnabled = false;
-  changePatterns("none");
-  ROTATED_PATTERNS = PATTERNS.map((base) => {
-    const r0 = base;
-    const r1 = rotateMatrix90(r0);
-    const r2 = rotateMatrix90(r1);
-    const r3 = rotateMatrix90(r2);
-    return [r0, r1, r2, r3];
-  });
   collectedCountBeforeCelestial = collectedCount;
   collectedCount = 5000;
   counterEl.textContent = `Gift(s) Collected: ${collectedCount}`;
@@ -3200,6 +3192,14 @@ export function spawnCelestialIntro() {
 export function spawnCelestialAfterIntro() {
   celestialBG = true;
   startCelestialMusic = true;
+  changePatterns("none");
+  ROTATED_PATTERNS = PATTERNS.map((base) => {
+    const r0 = base;
+    const r1 = rotateMatrix90(r0);
+    const r2 = rotateMatrix90(r1);
+    const r3 = rotateMatrix90(r2);
+    return [r0, r1, r2, r3];
+  });
   for (const [key, p] of patternsState) {
     destroyPattern(p);
     patternsState.delete(key);
@@ -6709,6 +6709,14 @@ function loop(now) {
   }
   drawGrid();
 
+  entityCtx.setTransform(1, 0, 0, 1, 0, 0);
+  entityCtx2.setTransform(1, 0, 0, 1, 0, 0);
+  entityCtx.translate(camX, camY);
+  entityCtx2.translate(camX, camY);
+  entityHost.update(dt);
+  entityHost.draw();
+  if (esp) drawESP(ctx);
+
   if (collectedCount > latestCollectedCount)
     latestCollectedCount = collectedCount;
 
@@ -7052,7 +7060,6 @@ function loop(now) {
     }
   }
 
-  entityHost.update(dt);
   heavyCorruptContact = false;
   for (const f of [...fleshContactPositions]) {
     if (f.until <= now) {
@@ -7067,14 +7074,6 @@ function loop(now) {
     }
   }
   updateCorruptionState();
-  entityCtx.setTransform(1, 0, 0, 1, 0, 0);
-  entityCtx2.setTransform(1, 0, 0, 1, 0, 0);
-  entityCtx.translate(camX, camY);
-  entityCtx2.translate(camX, camY);
-  // entityCtx.fillStyle = "red";
-  // entityCtx.fillRect(0, 0, 100, 100);
-  entityHost.draw();
-  if (esp) drawESP(ctx);
 
   // slowness
   if (slowness) {

@@ -1659,7 +1659,7 @@ export function setup(
     const fade = b.t >= 4.75 ? Math.max(0, (5 - b.t) * 4) : 1;
     ctx.save();
     ctx.rotate(Math.atan2(b.dirY, b.dirX));
-    ctx.globalAlpha *= 0.25 * fade;
+    ctx.globalAlpha = 0.25 * fade;
     const gradient = ctx.createLinearGradient(
       -50,
       0,
@@ -1678,6 +1678,35 @@ export function setup(
       200 * Math.min(1, (b.t - 2) * 2),
     );
     ctx.restore();
+
+    const dirNormX = b.dirX / directionLength;
+    const dirNormY = b.dirY / directionLength;
+    const midLocal = (-50 + 2050 * Math.min(1, (b.t - 2) * 4)) / 2;
+    const chevronX = dirNormX * midLocal;
+    const chevronY = dirNormY * midLocal;
+    const pointing = b.dirAngle === 1 ? 1 : -1;
+    const arm = 14;
+    const scale = 5 * Math.min(1, (b.t - 2) * 4);
+    const spacing = arm * 3;
+    for (const offset of [-spacing * 2, -spacing, 0]) {
+      ctx.save();
+      ctx.translate(chevronX, chevronY);
+      ctx.rotate(Math.atan2(b.dirY, b.dirX) + Math.PI / 2);
+      ctx.translate(-3 * pointing * scale, offset * scale);
+      ctx.scale(scale, scale);
+      ctx.globalAlpha = 0.25 * fade;
+      ctx.strokeStyle = "white";
+      ctx.lineWidth = 1.5 * scale;
+      ctx.lineCap = "butt";
+      ctx.lineJoin = "miter";
+      ctx.miterLimit = 10;
+      ctx.beginPath();
+      ctx.moveTo(-pointing * arm, -arm);
+      ctx.lineTo(pointing * arm, 0);
+      ctx.lineTo(-pointing * arm, arm);
+      ctx.stroke();
+      ctx.restore();
+    }
   }
   function spawnFutileRift() {
     const dist = 2000;
@@ -7950,7 +7979,7 @@ export function setup(
         if (!b.turnLocked && dist <= 1100) {
           b.turnLocked = true;
         }
-        const turnSpeed = b.turnLocked ? 0 : 10;
+        const turnSpeed = b.turnLocked ? 0 : 1;
 
         const len = Math.sqrt(dx * dx + dy * dy) || 1;
         const targetX = dx / len;
@@ -8233,7 +8262,7 @@ export function setup(
         if (!b.turnLocked && dist <= 1100) {
           b.turnLocked = true;
         }
-        const turnSpeed = b.turnLocked ? 0 : 10;
+        const turnSpeed = b.turnLocked ? 0 : 1;
 
         const len = Math.sqrt(dx * dx + dy * dy) || 1;
         const targetX = dx / len;
@@ -8748,7 +8777,7 @@ export function setup(
         if (!b.turnLocked && dist <= 1100) {
           b.turnLocked = true;
         }
-        const turnSpeed = b.turnLocked ? 0 : 10;
+        const turnSpeed = b.turnLocked ? 0 : 1;
 
         const len = Math.sqrt(dx * dx + dy * dy) || 1;
         const targetX = dx / len;
@@ -9535,7 +9564,7 @@ export function setup(
       stateCease.positions.push({ x, y });
 
       stateCease.beams.push(
-        spawnBeam(x, y, Math.random() * Math.PI * 2, 1.8 - stateCease.timer),
+        spawnBeam(x, y, Math.random() * Math.PI * 2, 2 - stateCease.timer),
       );
     }
 
@@ -9883,7 +9912,7 @@ export function setup(
           x,
           y,
           Math.random() * Math.PI * 2,
-          1.8 - stateCeaseBreaker.timer,
+          2 - stateCeaseBreaker.timer,
         ),
       );
     }
@@ -14796,7 +14825,7 @@ export function setup(
         if (!b.turnLocked && dist <= 1100) {
           b.turnLocked = true;
         }
-        const turnSpeed = b.turnLocked ? 0 : 10;
+        const turnSpeed = b.turnLocked ? 0 : 1;
 
         const len = Math.sqrt(dx * dx + dy * dy) || 1;
         const targetX = dx / len;
@@ -23368,36 +23397,43 @@ export function setup(
       const cam = getCameraPos();
       const width = window.innerWidth;
       const height = window.innerHeight;
-      const centerX = cam.x + width / 2;
-      const centerY = cam.y + height / 2;
-      let dx = state.enemyX - centerX;
-      let dy = state.enemyY - centerY;
-      if (Math.hypot(dx, dy) < 0.001) {
-        dx = 1;
-        dy = 0;
+      const onScreen =
+        state.enemyX > cam.x &&
+        state.enemyX < cam.x + width &&
+        state.enemyY > cam.y &&
+        state.enemyY < cam.y + height;
+      if (!onScreen) {
+        const centerX = cam.x + width / 2;
+        const centerY = cam.y + height / 2;
+        let dx = state.enemyX - centerX;
+        let dy = state.enemyY - centerY;
+        if (Math.hypot(dx, dy) < 0.001) {
+          dx = 1;
+          dy = 0;
+        }
+        const margin = 48;
+        const scaleX =
+          Math.abs(dx) > 0 ? (width / 2 - margin) / Math.abs(dx) : Infinity;
+        const scaleY =
+          Math.abs(dy) > 0 ? (height / 2 - margin) / Math.abs(dy) : Infinity;
+        const scale = Math.min(scaleX, scaleY);
+        const arrowX = centerX + dx * scale;
+        const arrowY = centerY + dy * scale;
+        ctx.save();
+        ctx.translate(arrowX, arrowY);
+        ctx.rotate(Math.atan2(dy, dx));
+        ctx.scale(2, 2);
+        ctx.strokeStyle = "#ff00cc";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-10, 0);
+        ctx.lineTo(10, 0);
+        ctx.moveTo(2, -5);
+        ctx.lineTo(10, 0);
+        ctx.lineTo(2, 5);
+        ctx.stroke();
+        ctx.restore();
       }
-      const margin = 48;
-      const scaleX =
-        Math.abs(dx) > 0 ? (width / 2 - margin) / Math.abs(dx) : Infinity;
-      const scaleY =
-        Math.abs(dy) > 0 ? (height / 2 - margin) / Math.abs(dy) : Infinity;
-      const scale = Math.min(scaleX, scaleY);
-      const arrowX = centerX + dx * scale;
-      const arrowY = centerY + dy * scale;
-      ctx.save();
-      ctx.translate(arrowX, arrowY);
-      ctx.rotate(Math.atan2(dy, dx));
-      ctx.scale(2, 2);
-      ctx.strokeStyle = "#ff00cc";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(-10, 0);
-      ctx.lineTo(10, 0);
-      ctx.moveTo(2, -5);
-      ctx.lineTo(10, 0);
-      ctx.lineTo(2, 5);
-      ctx.stroke();
-      ctx.restore();
     }
 
     if (state.enemyTransition == "none" && !state.scream)
