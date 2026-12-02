@@ -167,7 +167,7 @@ const beaten =
 const difficulties = beaten
   ? ["Casual", "Standard", "Extreme"]
   : ["Casual", "Standard"];
-let difficultyIndex = localStorage.getItem("difficulty") ?? 1; // default = Normal
+let difficultyIndex = localStorage.getItem("difficulty") ?? 0; // default = Casual
 let casualMode = difficultyIndex === 0;
 let hardMode = difficultyIndex === 2;
 let celestialMode = beaten
@@ -306,6 +306,9 @@ const spawnedCurses = new Set();
 let jumppadSpawns = [];
 let fleshSpawns = [];
 export let spaceHeld = false;
+let spaceKeyHeld = false;
+let wasdCursorOffsetX = 0;
+let wasdCursorOffsetY = 0;
 let spaceHeldScale = 1;
 export const keysPressed = {};
 export let shiftlockEase = 1;
@@ -1513,6 +1516,7 @@ window.addEventListener("keydown", (e) => {
     panel.classList.toggle("open", panelOpen);
   }
   if (e.key === " " && !e.repeat) {
+    spaceKeyHeld = true;
     spaceHeld = true;
     shiftlockEase = 0;
   }
@@ -1928,6 +1932,7 @@ window.addEventListener("keydown", (e) => {
 });
 window.addEventListener("keyup", (e) => {
   if (e.key === " ") {
+    spaceKeyHeld = false;
     spaceHeld = false;
     shiftlockEase = 0;
   }
@@ -1943,6 +1948,7 @@ window.addEventListener("blur", () => {
   for (const key in keysPressed) {
     keysPressed[key] = false;
   }
+  spaceKeyHeld = false;
   spaceHeld = false;
   shiftlockEase = 0;
   if (reducedMotionHoldActive) {
@@ -5945,6 +5951,8 @@ window.addEventListener("click", () => {
 function updateCamera() {
   const w = viewport.clientWidth;
   const h = viewport.clientHeight;
+  const cameraStartX = camX;
+  const cameraStartY = camY;
 
   let vx = 0,
     vy = 0;
@@ -6161,8 +6169,69 @@ function updateCamera() {
   }
 
   const lim = getLimits();
-  camX = Math.max(lim.minX, Math.min(lim.maxX, camX));
-  camY = Math.max(lim.minY, Math.min(lim.maxY, camY));
+  let requestedCamX = camX;
+  let requestedCamY = camY;
+  if (wasdMode && wasdCursorOffsetX !== 0) {
+    const delta = requestedCamX - cameraStartX;
+    if (wasdCursorOffsetX * delta > 0) {
+      const absorbed = Math.min(Math.abs(wasdCursorOffsetX), Math.abs(delta));
+      wasdCursorOffsetX -= Math.sign(wasdCursorOffsetX) * absorbed;
+      requestedCamX =
+        cameraStartX + Math.sign(delta) * (Math.abs(delta) - absorbed);
+      camVX = 0;
+    }
+  }
+  if (wasdMode && wasdCursorOffsetY !== 0) {
+    const delta = requestedCamY - cameraStartY;
+    if (wasdCursorOffsetY * delta > 0) {
+      const absorbed = Math.min(Math.abs(wasdCursorOffsetY), Math.abs(delta));
+      wasdCursorOffsetY -= Math.sign(wasdCursorOffsetY) * absorbed;
+      requestedCamY =
+        cameraStartY + Math.sign(delta) * (Math.abs(delta) - absorbed);
+      camVY = 0;
+    }
+  }
+  const clampedCamX = Math.max(lim.minX, Math.min(lim.maxX, requestedCamX));
+  const clampedCamY = Math.max(lim.minY, Math.min(lim.maxY, requestedCamY));
+  if (wasdMode) {
+    wasdCursorOffsetX = Math.max(
+      -w / 2,
+      Math.min(w / 2, wasdCursorOffsetX + clampedCamX - requestedCamX),
+    );
+    wasdCursorOffsetY = Math.max(
+      -h / 2,
+      Math.min(h / 2, wasdCursorOffsetY + clampedCamY - requestedCamY),
+    );
+  } else {
+    wasdCursorOffsetX = 0;
+    wasdCursorOffsetY = 0;
+  }
+  camX = clampedCamX;
+  camY = clampedCamY;
+
+  const previousSpaceHeld = spaceHeld;
+  if (spaceKeyHeld && !wasdMode) {
+    const centerX = -camX + w / 2;
+    const centerY = -camY + h / 2;
+    const minX = w / 2 + 1;
+    const maxX = WORLD_WIDTH - w / 2 - 1;
+    const minY = h / 2 + 1;
+    const maxY = WORLD_HEIGHT - h / 2 - 1;
+    const safelyInside =
+      centerX > minX &&
+      centerX < maxX &&
+      centerY > minY &&
+      centerY < maxY;
+    const atEdge =
+      centerX <= minX ||
+      centerX >= maxX ||
+      centerY <= minY ||
+      centerY >= maxY;
+    if (spaceHeld ? atEdge : safelyInside) spaceHeld = !spaceHeld;
+  } else {
+    spaceHeld = false;
+  }
+  if (spaceHeld !== previousSpaceHeld) shiftlockEase = 0;
   if (drunkCamera) {
     const t = performance.now() * 0.002;
     camX += Math.sin(t * 1.3) * 2;
@@ -6628,6 +6697,16 @@ function loop(now) {
   resizeCanvas();
   updateCamera();
   updateMouseWorld(canvas, camX, camY);
+  if (wasdMode && (wasdCursorOffsetX || wasdCursorOffsetY)) {
+    mouse.x = Math.max(
+      0,
+      Math.min(WORLD_WIDTH, -camX + viewport.clientWidth / 2 + wasdCursorOffsetX),
+    );
+    mouse.y = Math.max(
+      0,
+      Math.min(WORLD_HEIGHT, -camY + viewport.clientHeight / 2 + wasdCursorOffsetY),
+    );
+  }
   drawGrid();
 
   if (collectedCount > latestCollectedCount)
@@ -6753,7 +6832,7 @@ function loop(now) {
       dynamicHitRadius,
     );
     g.addColorStop(0, "rgba(0, 0, 255, 0)");
-    g.addColorStop(1, `rgba(0, 0, 255, ${Math.random() * 0.2})`);
+    g.addColorStop(1, `rgba(0, 0, 255, 0.25)`);
     ctx.beginPath();
     ctx.arc(mouse.x, mouse.y, dynamicHitRadius - GIFT_SIZE / 2, 0, Math.PI * 2);
     ctx.fillStyle = g;
@@ -6780,7 +6859,7 @@ function loop(now) {
     shieldg.addColorStop(0, "rgba(255, 0, 0, 0)");
     shieldg.addColorStop(
       1,
-      `rgba(${128 + Math.floor(Math.random() * 128)}, 0, 0, ${Math.random() * 0.5})`,
+      `rgba(${128 + Math.floor(Math.random() * 128)}, 0, 0, 0.5)`,
     );
     ctx.beginPath();
     ctx.arc(mouse.x, mouse.y, size - GIFT_SIZE / 2, 0, Math.PI * 2);
@@ -7350,16 +7429,7 @@ function loop(now) {
   }
 
   //tips
-  if (
-    tipstimer > 0 &&
-    (localStorage.getItem("highest-level-reached")
-      ? parseInt(
-          localStorage.getItem("highest-level-reached").split(" ")[1],
-          10,
-        ) < 25
-      : true) &&
-    !disableProgression
-  ) {
+  if (tipstimer > 0 && !beaten && !disableProgression) {
     tipstimer--;
     ctx.save();
 

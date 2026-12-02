@@ -1,8 +1,8 @@
 import fs from "fs";
 import path from "path";
 
-const ROOTPatch4 = path.resolve("./Patch4/ASSET");
-const ROOTPatch5 = path.resolve("./ASSET");
+const ROOTPatch4 = path.resolve("./Patch4/ASSET/Sound/Enemies");
+const ROOTPatch5 = path.resolve("./ASSET/Sound/Enemies");
 
 const EXTENSIONS = new Set([
   // ".png",

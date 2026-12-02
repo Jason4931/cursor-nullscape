@@ -115,9 +115,9 @@ export function setup(
   const patternFall = [
     {
       duration: 0,
-      update: () => { },
-      draw: () => { },
-      drawFront: () => { },
+      update: () => {},
+      draw: () => {},
+      drawFront: () => {},
       enter: () => {
         showText("FALL.");
       },
@@ -166,9 +166,9 @@ export function setup(
   const patternFutile = [
     {
       duration: 0,
-      update: () => { },
-      draw: () => { },
-      drawFront: () => { },
+      update: () => {},
+      draw: () => {},
+      drawFront: () => {},
       enter: () => {
         showText("FUTILE.");
       },
@@ -217,9 +217,9 @@ export function setup(
   const patternFutilePhase3 = [
     {
       duration: 0,
-      update: () => { },
-      draw: () => { },
-      drawFront: () => { },
+      update: () => {},
+      draw: () => {},
+      drawFront: () => {},
       enter: () => {
         showText("FUTILE.");
       },
@@ -244,9 +244,9 @@ export function setup(
   const patternSecondFutilePhase3 = [
     {
       duration: 0,
-      update: () => { },
-      draw: () => { },
-      drawFront: () => { },
+      update: () => {},
+      draw: () => {},
+      drawFront: () => {},
       enter: () => {
         showText("FUTILE.");
       },
@@ -262,9 +262,9 @@ export function setup(
   const patternCrumble = [
     {
       duration: 0,
-      update: () => { },
-      draw: () => { },
-      drawFront: () => { },
+      update: () => {},
+      draw: () => {},
+      drawFront: () => {},
       enter: () => {
         showText("CRUMBLE.");
       },
@@ -320,9 +320,9 @@ export function setup(
   const patternCrumblePhase2 = [
     {
       duration: 0,
-      update: () => { },
-      draw: () => { },
-      drawFront: () => { },
+      update: () => {},
+      draw: () => {},
+      drawFront: () => {},
       enter: () => {
         showText("CRUMBLE.");
       },
@@ -345,9 +345,9 @@ export function setup(
   const patternBitter = [
     {
       duration: 0,
-      update: () => { },
-      draw: () => { },
-      drawFront: () => { },
+      update: () => {},
+      draw: () => {},
+      drawFront: () => {},
       enter: () => {
         showText("BITTER.");
       },
@@ -379,9 +379,9 @@ export function setup(
   const patternBitterPhase3 = [
     {
       duration: 0,
-      update: () => { },
-      draw: () => { },
-      drawFront: () => { },
+      update: () => {},
+      draw: () => {},
+      drawFront: () => {},
       enter: () => {
         showText("BITTER.");
       },
@@ -430,9 +430,9 @@ export function setup(
   const patternCease = [
     {
       duration: 0,
-      update: () => { },
-      draw: () => { },
-      drawFront: () => { },
+      update: () => {},
+      draw: () => {},
+      drawFront: () => {},
       enter: () => {
         showText("CEASE.");
       },
@@ -456,9 +456,9 @@ export function setup(
   const patternCeasePhase3 = [
     {
       duration: 0,
-      update: () => { },
-      draw: () => { },
-      drawFront: () => { },
+      update: () => {},
+      draw: () => {},
+      drawFront: () => {},
       enter: () => {
         showText("CEASE.");
       },
@@ -497,9 +497,9 @@ export function setup(
   const patternSecondCeasePhase3 = [
     {
       duration: 0,
-      update: () => { },
-      draw: () => { },
-      drawFront: () => { },
+      update: () => {},
+      draw: () => {},
+      drawFront: () => {},
       enter: () => {
         showText("CEASE.");
       },
@@ -529,9 +529,9 @@ export function setup(
   const patternBoom = [
     {
       duration: 0,
-      update: () => { },
-      draw: () => { },
-      drawFront: () => { },
+      update: () => {},
+      draw: () => {},
+      drawFront: () => {},
       enter: () => {
         showText("BOOM.");
       },
@@ -556,9 +556,9 @@ export function setup(
   const patternDeathInBloom = [
     {
       duration: 0,
-      update: () => { },
-      draw: () => { },
-      drawFront: () => { },
+      update: () => {},
+      draw: () => {},
+      drawFront: () => {},
       enter: () => {
         showText("DEATH IN BLOOM.");
       },
@@ -615,9 +615,9 @@ export function setup(
   const loopPatternPhase4 = [
     {
       duration: 0,
-      update: () => { },
-      draw: () => { },
-      drawFront: () => { },
+      update: () => {},
+      draw: () => {},
+      drawFront: () => {},
       enter: () => {
         showText("NO ESCAPE.");
       },
@@ -679,9 +679,9 @@ export function setup(
     },
     {
       duration: 0,
-      update: () => { },
-      draw: () => { },
-      drawFront: () => { },
+      update: () => {},
+      draw: () => {},
+      drawFront: () => {},
       enter: () => {
         showText("SILENCE.");
       },
@@ -768,9 +768,9 @@ export function setup(
     },
     {
       duration: 0,
-      update: () => { },
-      draw: () => { },
-      drawFront: () => { },
+      update: () => {},
+      draw: () => {},
+      drawFront: () => {},
       enter: () => {
         showText("BITTER.");
       },
@@ -816,9 +816,9 @@ export function setup(
     },
     {
       duration: 0,
-      update: () => { },
-      draw: () => { },
-      drawFront: () => { },
+      update: () => {},
+      draw: () => {},
+      drawFront: () => {},
       enter: () => {
         showText("DEATH IN BLOOM.");
       },
@@ -848,9 +848,9 @@ export function setup(
     },
     {
       duration: 0,
-      update: () => { },
-      draw: () => { },
-      drawFront: () => { },
+      update: () => {},
+      draw: () => {},
+      drawFront: () => {},
       enter: () => {
         showText("CRUMBLE.");
       },
@@ -896,9 +896,9 @@ export function setup(
     },
     {
       duration: 0,
-      update: () => { },
-      draw: () => { },
-      drawFront: () => { },
+      update: () => {},
+      draw: () => {},
+      drawFront: () => {},
       enter: () => {
         showText("SILENCE.");
       },
@@ -960,9 +960,9 @@ export function setup(
     },
     {
       duration: 0,
-      update: () => { },
-      draw: () => { },
-      drawFront: () => { },
+      update: () => {},
+      draw: () => {},
+      drawFront: () => {},
       enter: () => {
         showText(hardMode ? "DEATH." : "DEATH IN BLOOM.");
       },
@@ -1275,10 +1275,10 @@ export function setup(
 
     currentPattern: {
       duration: 0,
-      update: () => { },
-      draw: () => { },
-      drawFront: () => { },
-      enter: () => { },
+      update: () => {},
+      draw: () => {},
+      drawFront: () => {},
+      enter: () => {},
     },
     patternTime: 0,
     patternIndex: -1,
@@ -1650,6 +1650,33 @@ export function setup(
       turnLocked: false,
     };
   }
+  function drawBitterRect(ctx, b) {
+    if (b.t < 2) return;
+    const directionLength = Math.hypot(b.dirX, b.dirY);
+    if (directionLength < 0.001) return;
+    const fade = b.t >= 4.75 ? Math.max(0, (5 - b.t) * 4) : 1;
+    ctx.save();
+    ctx.rotate(Math.atan2(b.dirY, b.dirX));
+    ctx.globalAlpha *= 0.25 * fade;
+    const gradient = ctx.createLinearGradient(
+      -50,
+      0,
+      2050 * Math.min(1, (b.t - 2) * 4),
+      0,
+    );
+    gradient.addColorStop(0, "rgba(255,0,192,0)");
+    gradient.addColorStop(0.024, "rgba(255,0,192,1)");
+    gradient.addColorStop(0.488, "rgba(255,0,192,1)");
+    gradient.addColorStop(1, "rgba(255,0,192,0)");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(
+      -50,
+      -100 * Math.min(1, (b.t - 2) * 2),
+      2050 * Math.min(1, (b.t - 2) * 4),
+      200 * Math.min(1, (b.t - 2) * 2),
+    );
+    ctx.restore();
+  }
   function spawnFutileRift() {
     const dist = 2000;
     const ang = Math.random() * Math.PI * 2;
@@ -1996,6 +2023,7 @@ export function setup(
       if (
         b.active &&
         t >= b.armTime &&
+        t < b.armTime + 0.1 &&
         Math.abs(rx) < 20000 &&
         Math.abs(ry) < halfW
       ) {
@@ -2314,6 +2342,7 @@ export function setup(
       if (
         b.active &&
         t >= b.armTime &&
+        t < b.armTime + 0.1 &&
         Math.abs(rx) < 20000 &&
         Math.abs(ry) < halfW
       ) {
@@ -2491,9 +2520,9 @@ export function setup(
         const dx = mx - c.x;
         const dy = my - c.y;
 
-        const hitR = c.r * 1.1;
+        const hitR = c.r;
 
-        if (dx * dx + dy * dy <= hitR * hitR) {
+        if (dx * dx + dy * dy <= hitR * hitR && c.burstT < 0.1) {
           checkDeath("Celestial");
         }
       }
@@ -2701,6 +2730,7 @@ export function setup(
       if (
         b.active &&
         t >= b.armTime &&
+        t < b.armTime + 0.1 &&
         Math.abs(rx) < 20000 &&
         Math.abs(ry) < halfW
       ) {
@@ -2768,9 +2798,9 @@ export function setup(
         const dx = mx - c.x;
         const dy = my - c.y;
 
-        const hitR = c.r * 1.1;
+        const hitR = c.r;
 
-        if (dx * dx + dy * dy <= hitR * hitR) {
+        if (dx * dx + dy * dy <= hitR * hitR && c.burstT < 0.1) {
           checkDeath("Celestial");
         }
       }
@@ -2949,7 +2979,7 @@ export function setup(
           const halfLen = len;
           const halfW = w / 2;
 
-          if (Math.abs(rx) < halfLen && Math.abs(ry) < halfW) {
+          if (Math.abs(rx) < halfLen && Math.abs(ry) < halfW && s.t < 2.1) {
             checkDeath("Celestial");
             break;
           }
@@ -3219,7 +3249,7 @@ export function setup(
           const halfLen = len;
           const halfW = w / 2;
 
-          if (Math.abs(rx) < halfLen && Math.abs(ry) < halfW) {
+          if (Math.abs(rx) < halfLen && Math.abs(ry) < halfW && s.t < 2.1) {
             checkDeath("Celestial");
             break;
           }
@@ -3313,7 +3343,7 @@ export function setup(
         }
       }
 
-      if (c.t >= 2 && c.t <= 2.25 && c.r >= 0) {
+      if (c.t >= 2 && c.t <= 2.1) {
         const dx = mx - c.x;
         const dy = my - c.y;
         if (dx * dx + dy * dy <= c.r * c.r) {
@@ -3644,7 +3674,7 @@ export function setup(
           const halfLen = len;
           const halfW = w / 2;
 
-          if (Math.abs(rx) < halfLen && Math.abs(ry) < halfW) {
+          if (Math.abs(rx) < halfLen && Math.abs(ry) < halfW && s.t < 2.1) {
             checkDeath("Celestial");
             break;
           }
@@ -3738,7 +3768,7 @@ export function setup(
         }
       }
 
-      if (c.t >= 2 && c.t <= 2.25 && c.r >= 0) {
+      if (c.t >= 2 && c.t <= 2.1) {
         const dx = mx - c.x;
         const dy = my - c.y;
         if (dx * dx + dy * dy <= c.r * c.r) {
@@ -3844,6 +3874,7 @@ export function setup(
       if (
         b.active &&
         t >= b.armTime &&
+        t < b.armTime + 0.1 &&
         Math.abs(rx) < 20000 &&
         Math.abs(ry) < halfW
       ) {
@@ -4293,7 +4324,7 @@ export function setup(
     for (const p of s.trail) {
       const dx = p.x - mx;
       const dy = p.y - my;
-      if (dx * dx + dy * dy < p.r * p.r && p.r > 100) {
+      if (dx * dx + dy * dy < p.r * p.r && p.r > 176) {
         checkDeath("Celestial");
       }
       p.r -=
@@ -4686,7 +4717,7 @@ export function setup(
     for (const p of s.trail) {
       const dx = p.x - mx;
       const dy = p.y - my;
-      if (dx * dx + dy * dy < p.r * p.r && p.r > 100) {
+      if (dx * dx + dy * dy < p.r * p.r && p.r > 176) {
         checkDeath("Celestial");
       }
       p.r -=
@@ -4721,7 +4752,7 @@ export function setup(
         const dx = mx - c.x;
         const dy = my - c.y;
         const distSq = dx * dx + dy * dy;
-        if (distSq <= c.r * c.r) {
+        if (distSq <= c.r * c.r && c.t < 11.1) {
           checkDeath("Celestial");
         }
       }
@@ -4787,7 +4818,7 @@ export function setup(
         star.fireT = (star.fireT || 0) + dt;
       }
 
-      if (star.fireT && star.fireT <= 0.5) {
+      if (star.fireT && star.fireT <= 0.1) {
         const dx = mouse.x - star.x;
         const dy = mouse.y - star.y;
 
@@ -5402,7 +5433,7 @@ export function setup(
     for (const p of s.trail) {
       const dx = p.x - mx;
       const dy = p.y - my;
-      if (dx * dx + dy * dy < p.r * p.r && p.r > 100) {
+      if (dx * dx + dy * dy < p.r * p.r && p.r > 176) {
         checkDeath("Celestial");
       }
       p.r -=
@@ -5437,7 +5468,7 @@ export function setup(
         const dx = mx - c.x;
         const dy = my - c.y;
         const distSq = dx * dx + dy * dy;
-        if (distSq <= c.r * c.r) {
+        if (distSq <= c.r * c.r && c.t < 11.1) {
           checkDeath("Celestial");
         }
       }
@@ -5503,7 +5534,7 @@ export function setup(
         star.fireT = (star.fireT || 0) + dt;
       }
 
-      if (star.fireT && star.fireT <= 0.5) {
+      if (star.fireT && star.fireT <= 0.1) {
         const dx = mouse.x - star.x;
         const dy = mouse.y - star.y;
 
@@ -5622,6 +5653,7 @@ export function setup(
       if (
         b.active &&
         t >= b.armTime &&
+        t < b.armTime + 0.1 &&
         Math.abs(rx) < 20000 &&
         Math.abs(ry) < halfW
       ) {
@@ -6534,7 +6566,7 @@ export function setup(
     for (const p of s.trail) {
       const dx = p.x - mx;
       const dy = p.y - my;
-      if (dx * dx + dy * dy < p.r * p.r && p.r > 100) {
+      if (dx * dx + dy * dy < p.r * p.r && p.r > 176) {
         checkDeath("Celestial");
       }
       p.r -=
@@ -6603,7 +6635,7 @@ export function setup(
           const halfLen = len;
           const halfW = w / 2;
 
-          if (Math.abs(rx) < halfLen && Math.abs(ry) < halfW) {
+          if (Math.abs(rx) < halfLen && Math.abs(ry) < halfW && sp.t < 2.1) {
             checkDeath("Celestial");
             break;
           }
@@ -7077,7 +7109,7 @@ export function setup(
         }
       }
 
-      if (c.t >= 2 && c.t <= 2.25) {
+      if (c.t >= 2 && c.t <= 2.1) {
         const dx = mx - c.x;
         const dy = my - c.y;
         if (dx * dx + dy * dy <= c.r * c.r) {
@@ -7250,7 +7282,7 @@ export function setup(
         }
       }
 
-      if (c.t >= 2 && c.t <= 2.25) {
+      if (c.t >= 2 && c.t <= 2.1) {
         const dx = mx - c.x;
         const dy = my - c.y;
         if (dx * dx + dy * dy <= c.r * c.r) {
@@ -7317,9 +7349,9 @@ export function setup(
         const dx = mx - c.x;
         const dy = my - c.y;
 
-        const hitR = c.r * 1.1;
+        const hitR = c.r;
 
-        if (dx * dx + dy * dy <= hitR * hitR) {
+        if (dx * dx + dy * dy <= hitR * hitR && c.burstT < 0.1) {
           checkDeath("Celestial");
         }
       }
@@ -7503,7 +7535,7 @@ export function setup(
         }
       }
 
-      if (c.t >= 2 && c.t <= 2.25) {
+      if (c.t >= 2 && c.t <= 2.1) {
         const dx = mx - c.x;
         const dy = my - c.y;
         if (dx * dx + dy * dy <= c.r * c.r) {
@@ -7886,7 +7918,7 @@ export function setup(
       }
     }
 
-    if (!s.spawned) {
+    if (!s.spawned && s.cycle < 3) {
       const counts = hardMode ? [6, 7, 8] : casualMode ? [3, 3, 3] : [4, 5, 6];
       s.spokes.push(spawnBitter(counts[s.cycle]));
       s.spawned = true;
@@ -7993,6 +8025,7 @@ export function setup(
       ctx.save();
 
       ctx.translate(b.x, b.y);
+      drawBitterRect(ctx, b);
       ctx.rotate(b.angle);
 
       const isLethal = b.t >= 2;
@@ -8168,7 +8201,7 @@ export function setup(
       }
     }
 
-    if (!s.spawned) {
+    if (!s.spawned && s.cycle < 3) {
       const counts = hardMode ? [6, 7, 8] : casualMode ? [3, 3, 3] : [4, 5, 6];
       s.spokes.push(spawnBitter(counts[s.cycle], stateBitterBeams));
       s.spawned = true;
@@ -8369,6 +8402,7 @@ export function setup(
       if (
         b.active &&
         t >= b.armTime &&
+        t < b.armTime + 0.1 &&
         Math.abs(rx) < 20000 &&
         Math.abs(ry) < halfW
       ) {
@@ -8384,6 +8418,7 @@ export function setup(
       ctx.save();
 
       ctx.translate(b.x, b.y);
+      drawBitterRect(ctx, b);
       ctx.rotate(b.angle);
 
       const isLethal = b.t >= 2;
@@ -8679,7 +8714,7 @@ export function setup(
       }
     }
 
-    if (!s.spawned) {
+    if (!s.spawned && s.cycle < 3) {
       const counts = hardMode ? [6, 7, 8] : casualMode ? [3, 3, 3] : [4, 5, 6];
       s.spokes.push(
         spawnBitter(counts[s.cycle], stateBitterImplosionBreakerBeams),
@@ -8882,6 +8917,7 @@ export function setup(
       if (
         b.active &&
         t >= b.armTime &&
+        t < b.armTime + 0.1 &&
         Math.abs(rx) < 20000 &&
         Math.abs(ry) < halfW
       ) {
@@ -8960,9 +8996,9 @@ export function setup(
         const dx = mx - c.x;
         const dy = my - c.y;
 
-        const hitR = c.r * 1.1;
+        const hitR = c.r;
 
-        if (dx * dx + dy * dy <= hitR * hitR) {
+        if (dx * dx + dy * dy <= hitR * hitR && c.burstT < 0.1) {
           checkDeath("Celestial");
         }
       }
@@ -9103,6 +9139,7 @@ export function setup(
       ctx.save();
 
       ctx.translate(b.x, b.y);
+      drawBitterRect(ctx, b);
       ctx.rotate(b.angle);
 
       const isLethal = b.t >= 2;
@@ -9172,7 +9209,7 @@ export function setup(
         } else {
           ctx.globalAlpha =
             stateBitterImplosionBreakerBeams.t < 0.25 &&
-              stateBitterImplosionBreakerBeams.cycle == 0
+            stateBitterImplosionBreakerBeams.cycle == 0
               ? stateBitterImplosionBreakerBeams.t * 3
               : 0.75;
 
@@ -9539,7 +9576,7 @@ export function setup(
         const dy = my - c.y;
         const distSq = dx * dx + dy * dy;
 
-        if (distSq <= c.r * c.r) {
+        if (distSq <= c.r * c.r && c.t < 2.1) {
           checkDeath("Celestial");
         }
       }
@@ -9598,6 +9635,7 @@ export function setup(
       if (
         b.active &&
         b.t >= b.armTime &&
+        b.t < b.armTime + 0.1 &&
         Math.abs(rx) < halfLen &&
         Math.abs(ry) < halfW
       ) {
@@ -9887,7 +9925,7 @@ export function setup(
         const dy = my - c.y;
         const distSq = dx * dx + dy * dy;
 
-        if (distSq <= c.r * c.r) {
+        if (distSq <= c.r * c.r && c.t < 2.1) {
           checkDeath("Celestial");
         }
       }
@@ -9946,6 +9984,7 @@ export function setup(
       if (
         b.active &&
         b.t >= b.armTime &&
+        b.t < b.armTime + 0.1 &&
         Math.abs(rx) < halfLen &&
         Math.abs(ry) < halfW
       ) {
@@ -11089,7 +11128,7 @@ export function setup(
         const dx = mx - c.x;
         const dy = my - c.y;
         const distSq = dx * dx + dy * dy;
-        if (distSq <= c.r * c.r) {
+        if (distSq <= c.r * c.r && c.t < 11.1) {
           checkDeath("Celestial");
         }
       }
@@ -11155,7 +11194,7 @@ export function setup(
         star.fireT = (star.fireT || 0) + dt;
       }
 
-      if (star.fireT && star.fireT <= 0.5) {
+      if (star.fireT && star.fireT <= 0.1) {
         const dx = mouse.x - star.x;
         const dy = mouse.y - star.y;
 
@@ -11940,7 +11979,7 @@ export function setup(
               const halfLen = len;
               const halfW = w / 2;
 
-              if (Math.abs(rx) < halfLen && Math.abs(ry) < halfW) {
+              if (Math.abs(rx) < halfLen && Math.abs(ry) < halfW && s.t < 4.1) {
                 checkDeath("Celestial");
                 break;
               }
@@ -12000,7 +12039,7 @@ export function setup(
           }
         }
 
-        if (c.t >= 4 && c.t <= 4.25 && c.r >= 0) {
+        if (c.t >= 4 && c.t <= 4.1 && c.r >= 0) {
           const dx = mx - c.x;
           const dy = my - c.y;
           if (dx * dx + dy * dy <= c.r * c.r) {
@@ -12667,7 +12706,7 @@ export function setup(
               const halfLen = len;
               const halfW = w / 2;
 
-              if (Math.abs(rx) < halfLen && Math.abs(ry) < halfW) {
+              if (Math.abs(rx) < halfLen && Math.abs(ry) < halfW && s.t < 4.1) {
                 checkDeath("Celestial");
                 break;
               }
@@ -12727,7 +12766,7 @@ export function setup(
           }
         }
 
-        if (c.t >= 4 && c.t <= 4.25 && c.r >= 0) {
+        if (c.t >= 4 && c.t <= 4.1 && c.r >= 0) {
           const dx = mx - c.x;
           const dy = my - c.y;
           if (dx * dx + dy * dy <= c.r * c.r) {
@@ -12806,9 +12845,9 @@ export function setup(
         const dx = mx - c.x;
         const dy = my - c.y;
 
-        const hitR = c.r * 1.1;
+        const hitR = c.r;
 
-        if (dx * dx + dy * dy <= hitR * hitR) {
+        if (dx * dx + dy * dy <= hitR * hitR && c.burstT < 0.1) {
           checkDeath("Celestial");
         }
       }
@@ -13519,7 +13558,7 @@ export function setup(
               const halfLen = len;
               const halfW = w / 2;
 
-              if (Math.abs(rx) < halfLen && Math.abs(ry) < halfW) {
+              if (Math.abs(rx) < halfLen && Math.abs(ry) < halfW && s.t < 4.1) {
                 checkDeath("Celestial");
                 break;
               }
@@ -13579,7 +13618,7 @@ export function setup(
           }
         }
 
-        if (c.t >= 4 && c.t <= 4.25 && c.r >= 0) {
+        if (c.t >= 4 && c.t <= 4.1 && c.r >= 0) {
           const dx = mx - c.x;
           const dy = my - c.y;
           if (dx * dx + dy * dy <= c.r * c.r) {
@@ -13610,7 +13649,7 @@ export function setup(
         const dx = mx - c.x;
         const dy = my - c.y;
         const distSq = dx * dx + dy * dy;
-        if (distSq <= c.r * c.r) {
+        if (distSq <= c.r * c.r && c.t < 11.1) {
           checkDeath("Celestial");
         }
       }
@@ -13676,7 +13715,7 @@ export function setup(
         star.fireT = (star.fireT || 0) + dt;
       }
 
-      if (star.fireT && star.fireT <= 0.5) {
+      if (star.fireT && star.fireT <= 0.1) {
         const dx = mouse.x - star.x;
         const dy = mouse.y - star.y;
 
@@ -13924,6 +13963,7 @@ export function setup(
       if (
         b.active &&
         t >= b.armTime &&
+        t < b.armTime + 0.1 &&
         Math.abs(rx) < 20000 &&
         Math.abs(ry) < halfW
       ) {
@@ -14698,7 +14738,7 @@ export function setup(
         const dx = mx - c.x;
         const dy = my - c.y;
         const distSq = dx * dx + dy * dy;
-        if (distSq <= c.r * c.r) {
+        if (distSq <= c.r * c.r && c.t < (hardMode ? 11.1 : 8.1)) {
           checkDeath("Celestial");
         }
       }
@@ -14724,7 +14764,7 @@ export function setup(
       }
     }
 
-    if (!s.spawned) {
+    if (!s.spawned && s.cycle < 3) {
       const counts = hardMode ? [6, 7, 8] : casualMode ? [3, 3, 3] : [4, 5, 6];
       s.spokes.push(spawnBitter(counts[s.cycle], stateBitter3Stars));
       s.spawned = true;
@@ -14859,7 +14899,7 @@ export function setup(
         star.fireT = (star.fireT || 0) + dt;
       }
 
-      if (star.fireT && star.fireT <= 0.5) {
+      if (star.fireT && star.fireT <= 0.1) {
         const dx = mouse.x - star.x;
         const dy = mouse.y - star.y;
 
@@ -14992,7 +15032,7 @@ export function setup(
         isLethal && star.fireT >= 0.75
           ? Math.max(0, (1 - star.fireT) / 0.25)
           : stateBitter3Stars.extraT >= 7 &&
-            stateBitter3Stars.extraT <= (hardMode ? 11 : 8)
+              stateBitter3Stars.extraT <= (hardMode ? 11 : 8)
             ? Math.max(0, (7.75 - stateBitter3Stars.extraT) / 0.75)
             : stateBitter3Stars.extraT <= 0.25
               ? stateBitter3Stars.extraT * 4
@@ -15050,6 +15090,7 @@ export function setup(
       ctx.save();
 
       ctx.translate(b.x, b.y);
+      drawBitterRect(ctx, b);
       ctx.rotate(b.angle);
 
       const isLethal = b.t >= 2;
@@ -15173,7 +15214,7 @@ export function setup(
         isLethal && star.fireT >= 0.75
           ? Math.max(0, (1 - star.fireT) / 0.25)
           : stateBitter3Stars.extraT >= 7 &&
-            stateBitter3Stars.extraT <= (hardMode ? 11 : 8)
+              stateBitter3Stars.extraT <= (hardMode ? 11 : 8)
             ? Math.max(0, (7.75 - stateBitter3Stars.extraT) / 0.75)
             : stateBitter3Stars.extraT <= 0.25
               ? stateBitter3Stars.extraT * 4
@@ -15521,7 +15562,7 @@ export function setup(
         }
       }
 
-      if (c.t >= 2 && c.t <= 2.25) {
+      if (c.t >= 2 && c.t <= 2.1) {
         const dx = mx - c.x;
         const dy = my - c.y;
         if (dx * dx + dy * dy <= c.r * c.r) {
@@ -16174,7 +16215,7 @@ export function setup(
         }
       }
 
-      if (c.t >= 2 && c.t <= 2.25) {
+      if (c.t >= 2 && c.t <= 2.1) {
         const dx = mx - c.x;
         const dy = my - c.y;
         if (dx * dx + dy * dy <= c.r * c.r) {
@@ -16440,6 +16481,7 @@ export function setup(
       if (
         b.active &&
         t >= b.armTime &&
+        t < b.armTime + 0.1 &&
         Math.abs(rx) < 20000 &&
         Math.abs(ry) < halfW
       ) {
@@ -17082,9 +17124,9 @@ export function setup(
         const dx = mx - c.x;
         const dy = my - c.y;
 
-        const hitR = c.r * 1.1;
+        const hitR = c.r;
 
-        if (dx * dx + dy * dy <= hitR * hitR) {
+        if (dx * dx + dy * dy <= hitR * hitR && c.burstT < 0.1) {
           checkDeath("Celestial");
         }
       }
@@ -17464,9 +17506,9 @@ export function setup(
         const dx = mx - c.x;
         const dy = my - c.y;
 
-        const hitR = c.r * 1.1;
+        const hitR = c.r;
 
-        if (dx * dx + dy * dy <= hitR * hitR) {
+        if (dx * dx + dy * dy <= hitR * hitR && c.burstT < 0.1) {
           checkDeath("Celestial");
         }
       }
@@ -17619,7 +17661,7 @@ export function setup(
         const dx = mx - c.x;
         const dy = my - c.y;
         const distSq = dx * dx + dy * dy;
-        if (distSq <= c.r * c.r) {
+        if (distSq <= c.r * c.r && c.t < 11.1) {
           checkDeath("Celestial");
         }
       }
@@ -17685,7 +17727,7 @@ export function setup(
         star.fireT = (star.fireT || 0) + dt;
       }
 
-      if (star.fireT && star.fireT <= 0.5) {
+      if (star.fireT && star.fireT <= 0.1) {
         const dx = mouse.x - star.x;
         const dy = mouse.y - star.y;
 
@@ -17979,7 +18021,7 @@ export function setup(
         isLethal && star.fireT >= 0.75
           ? Math.max(0, (1 - star.fireT) / 0.25)
           : stateImplosionBreaker3Stars.extraT >= 7 &&
-            stateImplosionBreaker3Stars.extraT <= 11
+              stateImplosionBreaker3Stars.extraT <= 11
             ? Math.max(0, (7.75 - stateImplosionBreaker3Stars.extraT) / 0.75)
             : stateImplosionBreaker3Stars.extraT <= 0.25
               ? stateImplosionBreaker3Stars.extraT * 4
@@ -18146,7 +18188,7 @@ export function setup(
           const halfLen = len;
           const halfW = w / 2;
 
-          if (Math.abs(rx) < halfLen && Math.abs(ry) < halfW) {
+          if (Math.abs(rx) < halfLen && Math.abs(ry) < halfW && s.t < 2.1) {
             checkDeath("Celestial");
             break;
           }
@@ -18240,7 +18282,7 @@ export function setup(
         }
       }
 
-      if (c.t >= 2 && c.t <= 2.25 && c.r >= 0) {
+      if (c.t >= 2 && c.t <= 2.1) {
         const dx = mx - c.x;
         const dy = my - c.y;
         if (dx * dx + dy * dy <= c.r * c.r) {
@@ -18483,6 +18525,7 @@ export function setup(
       if (
         b.active &&
         t >= b.armTime &&
+        t < b.armTime + 0.1 &&
         Math.abs(rx) < 20000 &&
         Math.abs(ry) < halfW
       ) {
@@ -19050,7 +19093,7 @@ export function setup(
           const halfLen = len;
           const halfW = w / 2;
 
-          if (Math.abs(rx) < halfLen && Math.abs(ry) < halfW) {
+          if (Math.abs(rx) < halfLen && Math.abs(ry) < halfW && s.t < 2.1) {
             checkDeath("Celestial");
             break;
           }
@@ -19144,7 +19187,7 @@ export function setup(
         }
       }
 
-      if (c.t >= 2 && c.t <= 2.25 && c.r >= 0) {
+      if (c.t >= 2 && c.t <= 2.1) {
         const dx = mx - c.x;
         const dy = my - c.y;
         if (dx * dx + dy * dy <= c.r * c.r) {
@@ -19407,6 +19450,7 @@ export function setup(
       if (
         b.active &&
         t >= b.armTime &&
+        t < b.armTime + 0.1 &&
         Math.abs(rx) < 20000 &&
         Math.abs(ry) < halfW
       ) {
@@ -19469,7 +19513,7 @@ export function setup(
           const halfLen = len;
           const halfW = w / 2;
 
-          if (Math.abs(rx) < halfLen && Math.abs(ry) < halfW) {
+          if (Math.abs(rx) < halfLen && Math.abs(ry) < halfW && sp.t < 2.1) {
             checkDeath("Celestial");
             break;
           }
@@ -20396,7 +20440,7 @@ export function setup(
         }
       }
 
-      if (c.t >= 2 && c.t <= 2.25) {
+      if (c.t >= 2 && c.t <= 2.1) {
         const dx = mx - c.x;
         const dy = my - c.y;
         if (dx * dx + dy * dy <= c.r * c.r) {
@@ -20502,6 +20546,7 @@ export function setup(
       if (
         b.active &&
         t >= b.armTime &&
+        t < b.armTime + 0.1 &&
         Math.abs(rx) < 20000 &&
         Math.abs(ry) < halfW
       ) {
@@ -20619,7 +20664,7 @@ export function setup(
     for (const p of s.trail) {
       const dx = p.x - mx;
       const dy = p.y - my;
-      if (dx * dx + dy * dy < p.r * p.r && p.r > 100) {
+      if (dx * dx + dy * dy < p.r * p.r && p.r > 176) {
         checkDeath("Celestial");
       }
       p.r -=
@@ -21646,7 +21691,7 @@ export function setup(
         }
       }
 
-      if (c.t >= 2 && c.t <= 2.25) {
+      if (c.t >= 2 && c.t <= 2.1) {
         const dx = mx - c.x;
         const dy = my - c.y;
         if (dx * dx + dy * dy <= c.r * c.r) {
@@ -21752,6 +21797,7 @@ export function setup(
       if (
         b.active &&
         t >= b.armTime &&
+        t < b.armTime + 0.1 &&
         Math.abs(rx) < 20000 &&
         Math.abs(ry) < halfW
       ) {
@@ -21814,7 +21860,7 @@ export function setup(
             const halfLen = len;
             const halfW = w / 2;
 
-            if (Math.abs(rx) < halfLen && Math.abs(ry) < halfW) {
+            if (Math.abs(rx) < halfLen && Math.abs(ry) < halfW && sp.t < 2.1) {
               checkDeath("Celestial");
               break;
             }
@@ -21928,9 +21974,9 @@ export function setup(
         const dx = mx - c.x;
         const dy = my - c.y;
 
-        const hitR = c.r * 1.1;
+        const hitR = c.r;
 
-        if (dx * dx + dy * dy <= hitR * hitR) {
+        if (dx * dx + dy * dy <= hitR * hitR && c.burstT < 0.1) {
           checkDeath("Celestial");
         }
       }
@@ -22859,6 +22905,7 @@ export function setup(
       if (
         b.active &&
         t >= b.armTime &&
+        t < b.armTime + 0.1 &&
         Math.abs(rx) < 20000 &&
         Math.abs(ry) < halfW
       ) {
@@ -23308,6 +23355,46 @@ export function setup(
 
     ctx.save();
     ctx.globalAlpha = state.opacity;
+
+    if (
+      Number.isFinite(state.enemyX) &&
+      Number.isFinite(state.enemyY) &&
+      !(state.enemyX === -1000 && state.enemyY === -1000)
+    ) {
+      const cam = getCameraPos();
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      const centerX = cam.x + width / 2;
+      const centerY = cam.y + height / 2;
+      let dx = state.enemyX - centerX;
+      let dy = state.enemyY - centerY;
+      if (Math.hypot(dx, dy) < 0.001) {
+        dx = 1;
+        dy = 0;
+      }
+      const margin = 48;
+      const scaleX =
+        Math.abs(dx) > 0 ? (width / 2 - margin) / Math.abs(dx) : Infinity;
+      const scaleY =
+        Math.abs(dy) > 0 ? (height / 2 - margin) / Math.abs(dy) : Infinity;
+      const scale = Math.min(scaleX, scaleY);
+      const arrowX = centerX + dx * scale;
+      const arrowY = centerY + dy * scale;
+      ctx.save();
+      ctx.translate(arrowX, arrowY);
+      ctx.rotate(Math.atan2(dy, dx));
+      ctx.scale(2, 2);
+      ctx.strokeStyle = "#ff00cc";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-10, 0);
+      ctx.lineTo(10, 0);
+      ctx.moveTo(2, -5);
+      ctx.lineTo(10, 0);
+      ctx.lineTo(2, 5);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     if (state.enemyTransition == "none" && !state.scream)
       state.currentPattern.draw(ctx);
