@@ -8,6 +8,7 @@ import {
   WORLD_WIDTH,
   WORLD_HEIGHT,
 } from "../main.js";
+import { createAssetReady } from "./assetReady.js";
 
 const VisageFont = new FontFace(
   "VisageFont",
@@ -18,6 +19,7 @@ document.fonts.add(VisageFont);
 
 const Visage = [];
 const deathScreen = new Image();
+const assetsReady = createAssetReady("Visage", Visage, deathScreen);
 function loadAssets() {
   if (Visage.length) return;
   for (let i = 1; i <= 10; i++) {
@@ -64,6 +66,7 @@ export function setup(host) {
   const entry = { state, unregister: null };
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     const cam = getCameraPos();
@@ -211,6 +214,7 @@ export function setup(host) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     ctx.save();

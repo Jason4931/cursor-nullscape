@@ -1,4 +1,5 @@
 import { death, mouse } from "../entityHost.js";
+import { createAssetReady } from "./assetReady.js";
 import {
   despawnCelestial,
   getCameraPos,
@@ -77,6 +78,7 @@ const Celestial_CutterEnd = [];
 const Celestial_Swing = [];
 const Celestial_SwingFlipped = [];
 const Celestial_FinalSwing = [];
+const assetsReady = createAssetReady("Celestial", Celestial_Idle);
 async function loadAssets() {
   if (Celestial_Idle.length) return;
   const loadBatch = async (target, folder, count) => {
@@ -23010,6 +23012,7 @@ export function setup(
   }
 
   function update(dtOrigin) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
     if (despawnCelestial) return;
 
@@ -23350,6 +23353,7 @@ export function setup(
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
     if (despawnCelestial) return;
 

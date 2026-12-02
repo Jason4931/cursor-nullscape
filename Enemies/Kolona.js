@@ -8,6 +8,7 @@ import {
   uldm,
 } from "../main.js";
 import { operatorActive } from "./Operator.js";
+import { createAssetReady } from "./assetReady.js";
 
 const KolonaFont = new FontFace(
   "KolonaFont",
@@ -22,8 +23,14 @@ const Kolona_Fleshed = [];
 const Kolona_Text = [];
 const KolonaWreath = new Image();
 const Pillar = new Image();
+const assetsReady = createAssetReady(
+  "Kolona",
+  Kolona_Fire,
+  KolonaWreath,
+  Pillar,
+);
 async function loadAssets() {
-  if (Kolona_Eyes.length) return;
+  if (Kolona_Fire.length) return;
   const loadBatch = async (target, folder, count) => {
     const promises = [];
     for (let i = 1; i <= count; i++) {
@@ -39,8 +46,8 @@ async function loadAssets() {
     }
     await Promise.all(promises);
   };
-  await loadBatch(Kolona_Eyes, "Kolona_Eyes", 6);
-  loadBatch(Kolona_Fire, "Kolona_Fire", 6);
+  await loadBatch(Kolona_Fire, "Kolona_Fire", 6);
+  loadBatch(Kolona_Eyes, "Kolona_Eyes", 6);
   loadBatch(Kolona_Fleshed, "Kolona_Fleshed", 3);
   loadBatch(Kolona_Text, "Kolona_Text", 3);
   KolonaWreath.src = "./ASSET/Enemies/Kolona/KolonaWreath.png";
@@ -121,6 +128,7 @@ export function setup(host, casualMode) {
   resetIntro();
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (state.phase == "strike" && state.showEntity) {
       state.Eyeslayer++;
       if (state.Eyeslayer > state.Eyeslayers.length) state.Eyeslayer = 1;
@@ -221,6 +229,7 @@ export function setup(host, casualMode) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (state.phase === "idle") return;
 
     ctx.save();

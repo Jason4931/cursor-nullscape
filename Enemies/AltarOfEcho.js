@@ -9,7 +9,10 @@ import {
   playSound,
 } from "../main.js";
 
+import { createAssetReady } from "./assetReady.js";
+
 const altar = new Image();
+const assetsReady = createAssetReady("AltarOfEcho", altar);
 function loadAssets() {
   altar.src = "./ASSET/Misc/AltarOfEcho.png";
 }
@@ -76,6 +79,7 @@ export function setup(host, hardMode) {
   });
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
     if (collectedCount >= 10000 || onCelestial) return;
 
@@ -106,6 +110,7 @@ export function setup(host, hardMode) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
     if (collectedCount >= 10000 || onCelestial) return;
 

@@ -1,7 +1,9 @@
 import { death, mouse } from "../entityHost.js";
 import { TILE, moveCamera, jumppadHit, uldm, playSound } from "../main.js";
+import { createAssetReady } from "./assetReady.js";
 
 const jumppad = new Image();
+const assetsReady = createAssetReady("JumpPad", jumppad);
 function loadAssets() {
   jumppad.src = "./ASSET/Misc/Jumppad.png";
 }
@@ -32,6 +34,7 @@ export function setup(host, red = false) {
   }
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     if (state.pads.length === 0) {
@@ -87,6 +90,7 @@ export function setup(host, red = false) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     ctx.save();

@@ -1,8 +1,10 @@
 import { death, mouse } from "../entityHost.js";
 import { getCameraPos, WORLD_WIDTH, WORLD_HEIGHT } from "../main.js";
+import { createAssetReady } from "./assetReady.js";
 
 const idle = new Image();
 const agro = new Image();
+const assetsReady = createAssetReady("Locust", idle, agro);
 function loadAssets() {
   idle.src = "./ASSET/Enemies/Locust/Locust1.png";
   agro.src = "./ASSET/Enemies/Locust/Locust2.png";
@@ -48,6 +50,7 @@ export function setup(host) {
   randomize();
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     const cam = getCameraPos();
@@ -90,6 +93,7 @@ export function setup(host) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     ctx.save();

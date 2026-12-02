@@ -1,11 +1,20 @@
 import { death, mouse } from "../entityHost.js";
 import { playSound, jumppadHit, getCameraPos } from "../main.js";
+import { createAssetReady } from "./assetReady.js";
 
 const Razorbloom_closedright = new Image();
 const Razorbloom_closedleft = new Image();
 const Razorbloom_closed = new Image();
 const Razorbloom_open = new Image();
 const Razorbloom_open2 = new Image();
+const assetsReady = createAssetReady(
+  "Razorbloom",
+  Razorbloom_closedright,
+  Razorbloom_closedleft,
+  Razorbloom_closed,
+  Razorbloom_open,
+  Razorbloom_open2,
+);
 function loadAssets() {
   Razorbloom_closedright.src =
     "./ASSET/Curses/Razorbloom/Razorbloom_closed-right.png";
@@ -48,6 +57,7 @@ export function setup(host, hardMode) {
   resetDelay();
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     state.timer += dt;
@@ -158,6 +168,7 @@ export function setup(host, hardMode) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     ctx.save();

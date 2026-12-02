@@ -8,12 +8,19 @@ import {
   WORLD_WIDTH,
   WORLD_HEIGHT,
 } from "../main.js";
+import { createAssetReady } from "./assetReady.js";
 
 const Cadence_idle_patch_5 = [];
 const Cadence_enraged_opening = [];
 const CadenceEnragedPatch5 = [];
 const violin = new Image();
 const harp = new Image();
+const assetsReady = createAssetReady(
+  "Cadence",
+  Cadence_idle_patch_5,
+  violin,
+  harp,
+);
 async function loadAssets() {
   if (Cadence_idle_patch_5.length) return;
   const loadBatch = async (target, folder, count) => {
@@ -132,6 +139,7 @@ export function setup(host, hardMode, deafMode) {
   }
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
     state.layerspeed += dt;
     if (
@@ -341,6 +349,7 @@ export function setup(host, hardMode, deafMode) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
     ctx.save();
 

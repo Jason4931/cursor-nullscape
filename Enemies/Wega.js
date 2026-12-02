@@ -6,11 +6,19 @@ import {
   WORLD_WIDTH,
   WORLD_HEIGHT,
 } from "../main.js";
+import { createAssetReady } from "./assetReady.js";
 
 const wega = new Image();
 const enragedWega = new Image();
 const bluimWega = new Image();
 const scaryWega = new Image();
+const assetsReady = createAssetReady(
+  "Wega",
+  wega,
+  enragedWega,
+  bluimWega,
+  scaryWega,
+);
 function loadAssets() {
   wega.src = "./ASSET/Enemies/Wega/Wega.png";
   enragedWega.src = "./ASSET/Enemies/Wega/Enragedwega.png";
@@ -53,6 +61,7 @@ export function setup(host) {
   wegaPositions.push(state);
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     if (!state.initialized) {
@@ -200,6 +209,7 @@ export function setup(host) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     ctx.save();

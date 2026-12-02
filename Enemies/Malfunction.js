@@ -1,9 +1,16 @@
 import { death, mouse } from "../entityHost.js";
 import { getCameraPos, playSound, ability, keysPressed } from "../main.js";
+import { createAssetReady } from "./assetReady.js";
 
 const OperatorIdle = new Image();
 const OperatorDanger = new Image();
 const OperatorKilling = new Image();
+const assetsReady = createAssetReady(
+  "Malfunction",
+  OperatorIdle,
+  OperatorDanger,
+  OperatorKilling,
+);
 function loadAssets() {
   OperatorIdle.src = "./ASSET/Enemies/Malfunction/Voidbound_Operator_Idle.png";
   OperatorDanger.src =
@@ -66,6 +73,7 @@ export function setup(host) {
   enterIdle();
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
     if (state.despawn) return;
 
@@ -351,6 +359,7 @@ export function setup(host) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
     if (state.phase == "idle" || state.despawn) return;
 

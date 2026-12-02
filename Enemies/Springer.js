@@ -7,6 +7,7 @@ import {
   WORLD_WIDTH,
   WORLD_HEIGHT,
 } from "../main.js";
+import { createAssetReady } from "./assetReady.js";
 
 const Springerback = new Image();
 const Springerfront = new Image();
@@ -16,6 +17,17 @@ const Springerbackglow = new Image();
 const Springerfrontglow = new Image();
 const Springerrightglow = new Image();
 const Springerleftglow = new Image();
+const assetsReady = createAssetReady(
+  "Springer",
+  Springerback,
+  Springerfront,
+  Springerright,
+  Springerleft,
+  Springerbackglow,
+  Springerfrontglow,
+  Springerrightglow,
+  Springerleftglow,
+);
 function loadAssets() {
   Springerback.src = "./ASSET/Enemies/Springer/Springer-back.png";
   Springerfront.src = "./ASSET/Enemies/Springer/Springer-front.png";
@@ -130,6 +142,7 @@ export function setup(host, hardMode, scale = 1) {
   enterLanding();
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     const newMultiplier = 1 + fasterSpringer[0];
@@ -277,6 +290,7 @@ export function setup(host, hardMode, scale = 1) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     ctx.save();

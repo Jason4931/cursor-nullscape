@@ -1,9 +1,16 @@
 import { death, mouse } from "../entityHost.js";
 import { moveCamera, uldm } from "../main.js";
+import { createAssetReady } from "./assetReady.js";
 
 const TheEyeclosed = new Image();
 const TheEyehalfopen = new Image();
 const TheEyeopen = new Image();
+const assetsReady = createAssetReady(
+  "TheEye",
+  TheEyeclosed,
+  TheEyehalfopen,
+  TheEyeopen,
+);
 function loadAssets() {
   TheEyeclosed.src = "./ASSET/Enemies/TheEye/TheEye-closed.png";
   TheEyehalfopen.src = "./ASSET/Enemies/TheEye/TheEye-halfopen.png";
@@ -49,6 +56,7 @@ export function setup(host) {
   }
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     const s = state;
@@ -138,6 +146,7 @@ export function setup(host) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     const s = state;

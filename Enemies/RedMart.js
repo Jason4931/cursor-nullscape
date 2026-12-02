@@ -9,11 +9,13 @@ import {
   moveCamera,
 } from "../main.js";
 import { explodeMart, fasterMart, martSlideActive } from "./Mart.js";
+import { createAssetReady } from "./assetReady.js";
 
 const Martred_idle = [];
 const Martred_explode = [];
 const RedMartSlideAnimation = [];
 const Marthat = new Image();
+const assetsReady = createAssetReady("RedMart", Martred_idle, Marthat);
 async function loadAssets() {
   if (Martred_idle.length) return;
   const loadBatch = async (target, folder, count) => {
@@ -102,6 +104,7 @@ export function setup(host, hardMode, stack = 1, position = null) {
   }
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) {
       stopAmbience();
       return;
@@ -365,6 +368,7 @@ export function setup(host, hardMode, stack = 1, position = null) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     ctx.save();

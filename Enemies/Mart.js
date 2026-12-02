@@ -8,14 +8,16 @@ import {
   WORLD_HEIGHT,
   moveCamera,
 } from "../main.js";
+import { createAssetReady } from "./assetReady.js";
 
 const Mart_animatedNEW = [];
 const Mart_damaged = [];
 const Mart_damagedidle = [];
 const Mart_merge = [];
 const MartSlideAnimation = [];
+const assetsReady = createAssetReady("Mart", Mart_animatedNEW);
 async function loadAssets() {
-  if (Mart_merge.length) return;
+  if (Mart_animatedNEW.length) return;
   const loadBatch = async (target, folder, count) => {
     const promises = [];
     for (let i = 1; i <= count; i++) {
@@ -31,10 +33,10 @@ async function loadAssets() {
     }
     await Promise.all(promises);
   };
-  await loadBatch(Mart_merge, "Mart_merge", 55);
+  await loadBatch(Mart_animatedNEW, "Mart_animatedNEW", 80);
+  loadBatch(Mart_merge, "Mart_merge", 55);
   loadBatch(Mart_damaged, "Mart_damaged", 25);
   loadBatch(Mart_damagedidle, "Mart_damagedidle", 80);
-  loadBatch(Mart_animatedNEW, "Mart_animatedNEW", 80);
   loadBatch(MartSlideAnimation, "MartSlideAnimation", 24);
 }
 
@@ -83,6 +85,7 @@ export function setup(host, hardMode, stack = 1, position = null) {
   const entry = { state, unregister: null };
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     const newMultiplier = 1 + fasterMart[0];
@@ -286,6 +289,7 @@ export function setup(host, hardMode, stack = 1, position = null) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     ctx.save();

@@ -1,7 +1,9 @@
 import { death, mouse } from "../entityHost.js";
 import { playSound, getCameraPos, soundStopped, uldm } from "../main.js";
+import { createAssetReady } from "./assetReady.js";
 
 const NIL = [];
+const assetsReady = createAssetReady("NIL", NIL);
 function loadAssets() {
   if (NIL.length) return;
   for (let i = 1; i <= 4; i++) {
@@ -78,6 +80,7 @@ export function setup(host, deafMode) {
   }
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     state.layer++;
@@ -307,6 +310,7 @@ export function setup(host, deafMode) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     ctx.save();

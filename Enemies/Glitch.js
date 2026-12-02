@@ -1,7 +1,9 @@
 import { death, mouse } from "../entityHost.js";
 import { WORLD_WIDTH, WORLD_HEIGHT } from "../main.js";
+import { createAssetReady } from "./assetReady.js";
 
 const layers = [];
+const assetsReady = createAssetReady("Glitch", layers);
 function loadAssets() {
   if (layers.length) return;
   for (let i = 1; i <= 5; i++) {
@@ -37,6 +39,7 @@ export function setup(host, insanelyFast = false) {
   state.targetY = Math.random() * WORLD_HEIGHT;
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     state.layer++;
@@ -71,6 +74,7 @@ export function setup(host, insanelyFast = false) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     ctx.save();

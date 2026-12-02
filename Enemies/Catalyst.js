@@ -11,9 +11,11 @@ import {
   WORLD_WIDTH,
   WORLD_HEIGHT,
 } from "../main.js";
+import { createAssetReady } from "./assetReady.js";
 
 const CatalystOptim = [];
 const Catalyst_Shock = [];
+const assetsReady = createAssetReady("Catalyst", CatalystOptim);
 async function loadAssets() {
   if (CatalystOptim.length) return;
   const loadBatch = async (target, folder, count) => {
@@ -146,6 +148,7 @@ export function setup(host) {
   }
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
     if (despawnCatalyst) return;
 
@@ -448,6 +451,7 @@ export function setup(host) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
     if (despawnCatalyst) return;
     ctx.save();

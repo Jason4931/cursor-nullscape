@@ -7,8 +7,10 @@ import {
   WORLD_WIDTH,
   WORLD_HEIGHT,
 } from "../main.js";
+import { createAssetReady } from "./assetReady.js";
 
 const enemy = new Image();
+const assetsReady = createAssetReady("Ponderer", enemy);
 function loadAssets() {
   enemy.src = "./ASSET/Enemies/Ponderer.png";
 }
@@ -44,6 +46,7 @@ export function setup(host, hardMode) {
   state.y = WORLD_HEIGHT * (0.333 + 0.333 * Math.random());
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     state.wobbleTime += dt;
@@ -147,6 +150,7 @@ export function setup(host, hardMode) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     ctx.save();
 
     const decreasing = !state.wasNear && !state.agro;

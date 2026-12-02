@@ -1,11 +1,20 @@
 import { death, mouse } from "../entityHost.js";
 import { ESP, playSound, soundStopped, uldm } from "../main.js";
+import { createAssetReady } from "./assetReady.js";
 
 const Huskback = [new Image()];
 const Huskfront = [new Image()];
 const Huskright = [new Image()];
 const Huskleft = [new Image()];
 const Huskspawn = [];
+const assetsReady = createAssetReady(
+  "Husk",
+  Huskback,
+  Huskfront,
+  Huskright,
+  Huskleft,
+  Huskspawn,
+);
 function loadAssets() {
   if (Huskspawn.length) return;
   for (let i = 1; i <= 2; i++) {
@@ -55,6 +64,7 @@ export function setup(host, stack, hardMode) {
   }
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     if (!state.initialized) {
@@ -245,6 +255,7 @@ export function setup(host, stack, hardMode) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     ctx.save();

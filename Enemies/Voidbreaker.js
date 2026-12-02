@@ -1,9 +1,11 @@
 import { death, mouse } from "../entityHost.js";
 import { playSound, uldm } from "../main.js";
 import { operatorActive } from "./Operator.js";
+import { createAssetReady } from "./assetReady.js";
 
 const enemy = new Image();
 const swordImg = new Image();
+const assetsReady = createAssetReady("Voidbreaker", enemy, swordImg);
 function loadAssets() {
   enemy.src = "./ASSET/Enemies/Voidbreaker.png";
   swordImg.src = "./ASSET/Misc/Sword.png";
@@ -235,6 +237,7 @@ export function setup(host, casualMode, hardMode) {
   }
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     state.timer += dt;
@@ -592,6 +595,7 @@ export function setup(host, casualMode, hardMode) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     ctx.save();

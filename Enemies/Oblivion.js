@@ -8,10 +8,17 @@ import {
   playSound,
   uldm,
 } from "../main.js";
+import { createAssetReady } from "./assetReady.js";
+
 const Oblivion_meter = [];
 const Oblivion_misc_particle = [];
 export const Oblivion_Rift_Animation = [];
 const Oblivion_Convergence_Particles = new Image();
+const assetsReady = createAssetReady(
+  "Oblivion",
+  Oblivion_meter,
+  Oblivion_Convergence_Particles,
+);
 const METER_W = 310;
 const METER_H = 1023;
 async function loadAssets() {
@@ -81,6 +88,7 @@ export function setup(host, showFloor, casualMode, hardMode) {
     state.miscParticles.push(particle);
   }
   function update(dt) {
+    if (!assetsReady()) return;
     if (state.phase === 0) {
       const speed = 1000 + state.offFloorTime * 1000;
       state.particleOffsetY += speed * dt;
@@ -239,6 +247,7 @@ export function setup(host, showFloor, casualMode, hardMode) {
     moveCamera(state.shakeX, state.shakeY, true);
   }
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (state.phase == 2) return;
     ctx.save();
     const cam = getCameraPos();

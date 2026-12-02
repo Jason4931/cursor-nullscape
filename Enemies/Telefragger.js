@@ -1,7 +1,9 @@
 import { death, mouse } from "../entityHost.js";
 import { canvas, ESP, playSound, uldm } from "../main.js";
+import { createAssetReady } from "./assetReady.js";
 
 const Telefragger = [];
+const assetsReady = createAssetReady("Telefragger", Telefragger);
 function loadAssets() {
   if (Telefragger.length) return;
   for (let i = 1; i <= 2; i++) {
@@ -56,6 +58,7 @@ export function setup(host, casualMode, hardMode, deafMode) {
   };
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     state.enemy = Telefragger[0];
@@ -229,6 +232,7 @@ export function setup(host, casualMode, hardMode, deafMode) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     ctx.save();

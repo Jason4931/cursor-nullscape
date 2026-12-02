@@ -1,5 +1,6 @@
 import { death, mouse } from "../entityHost.js";
 import { getCameraPos, playSound, spawnCelestialAfterIntro } from "../main.js";
+import { createAssetReady } from "./assetReady.js";
 
 const Celestial_Cocoon = [];
 const Celestial_CocoonEyesOpening = [];
@@ -7,6 +8,13 @@ const Celestial_CocoonBreakFree = [];
 const BG = new Image();
 const Flower = new Image();
 const Title = new Image();
+const assetsReady = createAssetReady(
+  "CelestialIntro",
+  Celestial_Cocoon,
+  BG,
+  Flower,
+  Title,
+);
 async function loadAssets() {
   if (Celestial_Cocoon.length) return;
   const loadBatch = async (target, folder, count, time = 1) => {
@@ -56,6 +64,7 @@ export function setup(host) {
   };
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
     if (state.timer >= 34) return;
 
@@ -190,6 +199,7 @@ export function setup(host) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
     if (state.timer >= 34) return;
 

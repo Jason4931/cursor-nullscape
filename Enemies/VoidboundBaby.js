@@ -1,10 +1,12 @@
 import { death, mouse } from "../entityHost.js";
 import { ESP, playSound, uldm, WORLD_WIDTH, WORLD_HEIGHT } from "../main.js";
+import { createAssetReady } from "./assetReady.js";
 
 const VoidboundBaby_Idle = [];
 const VBbabyLockOnTarget = [];
 const Vbabytrans = [];
 const VBbabyCharging = [];
+const assetsReady = createAssetReady("VoidboundBaby", VoidboundBaby_Idle);
 async function loadAssets() {
   if (VoidboundBaby_Idle.length) return;
   const loadBatch = async (target, folder, count) => {
@@ -80,6 +82,7 @@ export function setup(host, hardMode, rebirth = null) {
   }
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     if (!state.initialized) {
@@ -269,6 +272,7 @@ export function setup(host, hardMode, rebirth = null) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     ctx.save();

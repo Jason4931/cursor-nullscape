@@ -1,7 +1,9 @@
 import { death, mouse } from "../entityHost.js";
 import { despawnCatalyst, playSound } from "../main.js";
+import { createAssetReady } from "./assetReady.js";
 
 const enemy = new Image();
+const assetsReady = createAssetReady("CatalystHand", enemy);
 function loadAssets() {
   enemy.src = "./ASSET/Enemies/CatalystHand.png";
 }
@@ -31,6 +33,7 @@ export function setup(host) {
   const KILL_RADIUS = 120;
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (despawnCatalyst) return;
     if (!Number.isFinite(mouse.x)) return;
 
@@ -135,6 +138,7 @@ export function setup(host) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (despawnCatalyst) return;
     if (!Number.isFinite(mouse.x)) return;
 

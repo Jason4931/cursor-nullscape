@@ -8,8 +8,10 @@ import {
   WORLD_WIDTH,
   WORLD_HEIGHT,
 } from "../main.js";
+import { createAssetReady } from "./assetReady.js";
 
 const Flesh = [];
+const assetsReady = createAssetReady("Flesh", Flesh);
 function loadAssets() {
   if (Flesh.length) return;
   for (let i = 1; i <= 5 * 3; i++) {
@@ -81,6 +83,7 @@ export function setup(host, hardMode) {
   }
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
     const now = performance.now();
 
@@ -221,6 +224,7 @@ export function setup(host, hardMode) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     ctx.save();

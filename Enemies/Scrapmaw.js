@@ -1,7 +1,9 @@
 import { death, mouse } from "../entityHost.js";
 import { playSound, uldm } from "../main.js";
+import { createAssetReady } from "./assetReady.js";
 
 const enemy = new Image();
+const assetsReady = createAssetReady("Scrapmaw", enemy);
 function loadAssets() {
   enemy.src = "./ASSET/Enemies/Scrapmaw.png";
 }
@@ -29,6 +31,7 @@ export function setup(host, casualMode, hardMode) {
   };
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     if (Number.isFinite(state.prevMouseX)) {
@@ -399,6 +402,7 @@ export function setup(host, casualMode, hardMode) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     ctx.save();

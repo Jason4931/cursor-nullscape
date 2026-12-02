@@ -8,9 +8,11 @@ import {
   WORLD_WIDTH,
   WORLD_HEIGHT,
 } from "../main.js";
+import { createAssetReady } from "./assetReady.js";
 
 const Quartz = [];
 const Indicator = new Image();
+const assetsReady = createAssetReady("Quartz", Quartz, Indicator);
 function loadAssets() {
   if (Quartz.length) return;
   for (let i = 1; i <= 75; i++) {
@@ -106,6 +108,7 @@ export function setup(host) {
   }
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     state.phaseT += dt;
@@ -303,6 +306,7 @@ export function setup(host) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     ctx.save();
@@ -419,7 +423,7 @@ export function setup(host) {
 
         ctx.save();
         ctx.globalAlpha =
-          state.beamAlpha * (state.phase === "shrink" ? state.w / 100 : 1);;
+          state.beamAlpha * (state.phase === "shrink" ? state.w / 100 : 1);
         ctx.fillStyle = glow;
 
         ctx.drawImage(Indicator, mouse.x - 50, mouse.y - 50, 100, 100);

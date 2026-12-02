@@ -8,8 +8,10 @@ import {
   WORLD_HEIGHT,
 } from "../main.js";
 import { catalystPos } from "./Catalyst.js";
+import { createAssetReady } from "./assetReady.js";
 
 const Catalysthungerpatch5 = [];
+const assetsReady = createAssetReady("CatalystHunger", Catalysthungerpatch5);
 function loadAssets() {
   if (Catalysthungerpatch5.length) return;
   for (let i = 1; i <= 16; i++) {
@@ -56,6 +58,7 @@ export function setup(host, overshootBrake) {
   const BODY_RADIUS = 50;
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (despawnCatalyst) return;
     if (!Number.isFinite(mouse.x)) return;
 
@@ -175,6 +178,7 @@ export function setup(host, overshootBrake) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (despawnCatalyst) return;
     ctx.save();
     ctx.globalAlpha = state.opacity;

@@ -1,11 +1,16 @@
 import { death, mouse } from "../entityHost.js";
 import { playSound, passageGoldPattern, uldm, ESP } from "../main.js";
+import { createAssetReady } from "./assetReady.js";
 
 const Guardian_Idle_Animation = [];
 const GuardianSHOOT = [];
 const GuardianEnragedIdle = [];
 const GuardianEnragedSHOOT = [];
 const GuardianEnraging = [];
+const assetsReady = createAssetReady(
+  "VoidboundGuardian",
+  Guardian_Idle_Animation,
+);
 async function loadAssets() {
   if (Guardian_Idle_Animation.length) return;
   const loadBatch = async (target, folder, count) => {
@@ -147,6 +152,7 @@ export function setup(host, casualMode, hardMode) {
   }
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     state.timer += dt;
@@ -364,6 +370,7 @@ export function setup(host, casualMode, hardMode) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     ctx.save();

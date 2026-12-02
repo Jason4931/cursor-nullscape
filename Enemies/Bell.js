@@ -9,9 +9,11 @@ import {
   uldm,
   ESP,
 } from "../main.js";
+import { createAssetReady } from "./assetReady.js";
 
 const Bell_New_Idle_Animated = [];
 const Bell_Ring_Anim = [];
+const assetsReady = createAssetReady("Bell", Bell_New_Idle_Animated);
 async function loadAssets() {
   if (Bell_New_Idle_Animated.length) return;
   const loadBatch = async (target, folder, count) => {
@@ -81,6 +83,7 @@ export function setup(host, hardMode, immunebell) {
   }
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     state.layer++;
@@ -258,6 +261,7 @@ export function setup(host, hardMode, immunebell) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     ctx.save();

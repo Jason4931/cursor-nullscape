@@ -7,8 +7,10 @@ import {
   uldm,
 } from "../main.js";
 import { explodeMart } from "./Mart.js";
+import { createAssetReady } from "./assetReady.js";
 
 const enemy = new Image();
+const assetsReady = createAssetReady("Seamine", enemy);
 function loadAssets() {
   enemy.src = "./ASSET/Curses/Seamine.png";
 }
@@ -52,6 +54,7 @@ export function setup(host, casualMode, hardMode) {
   spawnNearCursor();
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     state.rotation += dt * Math.random() * 0.2;
@@ -165,6 +168,7 @@ export function setup(host, casualMode, hardMode) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     if (state.exploded && !uldm) {

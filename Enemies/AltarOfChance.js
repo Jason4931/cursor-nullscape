@@ -9,9 +9,17 @@ import {
   playSound,
 } from "../main.js";
 
+import { createAssetReady } from "./assetReady.js";
+
 const altar = new Image();
 const altarHigh = new Image();
 const altarTweak = new Image();
+const assetsReady = createAssetReady(
+  "AltarOfChance",
+  altar,
+  altarHigh,
+  altarTweak,
+);
 function loadAssets() {
   altar.src = "./ASSET/Misc/AltarOfChance.png";
   altarHigh.src = "./ASSET/Misc/AltarOfChanceHigh.png";
@@ -146,6 +154,7 @@ export function setup(host, hardMode) {
   });
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
     if (collectedCount >= 10000 || onCelestial) return;
 
@@ -177,6 +186,7 @@ export function setup(host, hardMode) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
     if (collectedCount >= 10000 || onCelestial) return;
 

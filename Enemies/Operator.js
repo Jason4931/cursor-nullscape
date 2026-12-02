@@ -2,11 +2,19 @@ import { death, mouse } from "../entityHost.js";
 import { getCameraPos, playSound, ability, keysPressed } from "../main.js";
 import { kolonaActive } from "./Kolona.js";
 import { setup as spawnMalfunction } from "./Malfunction.js";
+import { createAssetReady } from "./assetReady.js";
 
 const OperatorIdle = new Image();
 const OperatorWaiting = new Image();
 const OperatorDanger = new Image();
 const OperatorKilling = new Image();
+const assetsReady = createAssetReady(
+  "Operator",
+  OperatorIdle,
+  OperatorWaiting,
+  OperatorDanger,
+  OperatorKilling,
+);
 function loadAssets() {
   OperatorIdle.src = "./ASSET/Enemies/Operator/Operator_Idle.png";
   OperatorWaiting.src = "./ASSET/Enemies/Operator/Operator_Waiting.png";
@@ -71,6 +79,7 @@ export function setup(host, hardMode) {
   enterIdle();
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     state.timer += dt;
@@ -206,6 +215,7 @@ export function setup(host, hardMode) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
     if (state.phase == "idle") return;
 

@@ -1,7 +1,9 @@
 import { death, mouse } from "../entityHost.js";
 import { WORLD_WIDTH, WORLD_HEIGHT } from "../main.js";
+import { createAssetReady } from "./assetReady.js";
 
 const enemy = new Image();
+const assetsReady = createAssetReady("Realmweaver", enemy);
 function loadAssets() {
   enemy.src = "./ASSET/Enemies/Realmweaver.png";
 }
@@ -21,6 +23,7 @@ export function setup(host) {
   };
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
     state.timer += dt;
     if (state.targetAngle == null) state.targetAngle = state.angle;
@@ -55,6 +58,7 @@ export function setup(host) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     ctx.save();

@@ -8,11 +8,19 @@ import {
   WORLD_HEIGHT,
 } from "../main.js";
 import { explodeMart } from "./Mart.js";
+import { createAssetReady } from "./assetReady.js";
 
 const ICBM = [];
 const marker = new Image();
 const nuclearMarker = new Image();
 const explode = new Image();
+const assetsReady = createAssetReady(
+  "ICBM",
+  ICBM,
+  marker,
+  nuclearMarker,
+  explode,
+);
 function loadAssets() {
   if (ICBM.length) return;
   for (let i = 1; i <= 7; i++) {
@@ -69,6 +77,7 @@ export function setup(host, hardMode) {
   const easeOut = (t) => 1 - Math.pow(1 - t, 2);
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     if (nuclearBombActive[0])
@@ -206,6 +215,7 @@ export function setup(host, hardMode) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     ctx.save();

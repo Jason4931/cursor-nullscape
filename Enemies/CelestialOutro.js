@@ -1,7 +1,9 @@
 import { death, mouse } from "../entityHost.js";
 import { getCameraPos, playSound, spawnCelestialAfterEnding } from "../main.js";
+import { createAssetReady } from "./assetReady.js";
 
 const Blossom = new Image();
+const assetsReady = createAssetReady("CelestialOutro", Blossom);
 function loadAssets() {
   Blossom.src = "./ASSET/Misc/Blossom.png";
 }
@@ -36,6 +38,7 @@ export function setup(host) {
   };
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
     if (state.timer >= 60) return;
 
@@ -131,6 +134,7 @@ export function setup(host) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
     if (state.timer >= 60) return;
 

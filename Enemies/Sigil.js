@@ -8,9 +8,11 @@ import {
   WORLD_WIDTH,
   WORLD_HEIGHT,
 } from "../main.js";
+import { createAssetReady } from "./assetReady.js";
 
 const Sigil = [];
 const Indicator = new Image();
+const assetsReady = createAssetReady("Sigil", Sigil, Indicator);
 function loadAssets() {
   if (Sigil.length) return;
   for (let i = 1; i <= 75; i++) {
@@ -95,6 +97,7 @@ export function setup(host) {
   }
 
   function update(dt) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     state.phaseT += dt;
@@ -281,6 +284,7 @@ export function setup(host) {
   }
 
   function draw(ctx) {
+    if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     ctx.save();
