@@ -22,6 +22,7 @@ v razorbloom
 v malfunction
 x voidbound icbm
 v red mart
+x star mart
 x ouroboros
 rare
 v ponderer

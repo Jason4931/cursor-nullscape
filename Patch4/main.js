@@ -2959,7 +2959,7 @@ function updateCamera() {
   } else {
     edgeMultiplier = drunkCamera ? 1.5 : 1;
   }
-  dynamicHitRadius = HIT_RADIUS * lagFactor * (1 + edgeFactor * edgeMultiplier);
+  dynamicHitRadius = HIT_RADIUS * lagFactor * (1 + edgeFactor * edgeMultiplier * 0.5);
 
   const motionScale = reducedMotion ? 0.5 : 1;
   const slowScale = slowness ? 0.333 : 1;

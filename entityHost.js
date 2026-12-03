@@ -25,6 +25,8 @@ import {
   playSound,
   onCelestialIntro,
   wasdMode,
+  panic,
+  panicTimeout,
 } from "./main.js";
 export function updateMouseWorld(canvas, camX, camY) {
   if (!spaceHeld && !wasdMode) {
@@ -553,6 +555,12 @@ export function death(name = "Unknown", color = "#f70000") {
   if (name == "Void" || name == "Visage") {
     if (shieldActive[0]) {
       shieldLostMsg = [name, 180];
+      panic[0] = true;
+      clearTimeout(panicTimeout[0]);
+      panicTimeout[0] = setTimeout(() => {
+        panic[0] = false;
+        panicTimeout[0] = null;
+      }, 40000);
       for (let i = 0; i < shieldActive.length; i++) {
         shieldBroken[i] = shieldActive[i];
       }
@@ -604,6 +612,12 @@ export function death(name = "Unknown", color = "#f70000") {
     if (shieldActive[0] && !shieldActive[1]) {
       shieldLostMsg = [name, 180];
       shieldBroken[0] = true;
+      panic[0] = true;
+      clearTimeout(panicTimeout[0]);
+      panicTimeout[0] = setTimeout(() => {
+        panic[0] = false;
+        panicTimeout[0] = null;
+      }, 40000);
       setTimeout(() => {
         shieldBroken[0] = false;
         shieldActive[0] = false;

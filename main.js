@@ -251,6 +251,7 @@ let spawnedGardenBiome = false;
 let spawnedPylon = false;
 let spawnedCatalyst = false;
 let jumppadActive = false;
+let idolCount = 0;
 let SHAKE = false;
 let transformAllGift = false;
 let allGold = false;
@@ -314,6 +315,8 @@ export const keysPressed = {};
 export let shiftlockEase = 1;
 export let ability = false;
 export let usedAbility = null;
+export let panic = [false];
+export let panicTimeout = [null];
 export let slowmode = false;
 export let ultrafastmode = false;
 let abilityCooldown = 0;
@@ -2705,6 +2708,7 @@ export function isCursorOnFloor(custom) {
           scorchedTimeout = setTimeout(() => {
             scorched = false;
             scorchedTime = 0;
+            scorchedTimeout = null;
           }, 10000);
         }
         if (t.ice) {
@@ -5960,7 +5964,7 @@ function updateCamera() {
   let edgeFactorX = 0;
   let edgeFactorY = 0;
 
-  MAX_SPEED = 25 + collectedCount / 200;
+  MAX_SPEED = 25 + collectedCount / 200 + (panic[0] ? 10 : 0);
 
   if (scorched) {
     const cx = mouse._clientX - w * 0.5;
@@ -6038,7 +6042,21 @@ function updateCamera() {
   } else {
     edgeMultiplier = drunkCamera ? 1.5 : 1;
   }
-  dynamicHitRadius = HIT_RADIUS * lagFactor * (1 + edgeFactor * edgeMultiplier);
+
+  let aggroMagnet = 0;
+  for (const d of entityCounts.values()) aggroMagnet += d.count;
+  let debuffMagnet = 0;
+  if (scorched) debuffMagnet += 1;
+  if (slowness) debuffMagnet += 1;
+  if (bellHit.count >= 3) debuffMagnet += 1;
+
+  dynamicHitRadius =
+    HIT_RADIUS *
+      lagFactor *
+      (1 + edgeFactor * edgeMultiplier * 0.5) *
+      Math.min(1.5, 1 + aggroMagnet / 52) *
+      (1 + debuffMagnet / 6) +
+    (panic[0] ? HIT_RADIUS / 2 : 0);
 
   if (lastTouchedIce && performance.now() - lastTouchedIce > 1000) {
     lastTouchedIce = null;
@@ -6218,15 +6236,9 @@ function updateCamera() {
     const minY = h / 2 + 1;
     const maxY = WORLD_HEIGHT - h / 2 - 1;
     const safelyInside =
-      centerX > minX &&
-      centerX < maxX &&
-      centerY > minY &&
-      centerY < maxY;
+      centerX > minX && centerX < maxX && centerY > minY && centerY < maxY;
     const atEdge =
-      centerX <= minX ||
-      centerX >= maxX ||
-      centerY <= minY ||
-      centerY >= maxY;
+      centerX <= minX || centerX >= maxX || centerY <= minY || centerY >= maxY;
     if (spaceHeld ? atEdge : safelyInside) spaceHeld = !spaceHeld;
   } else {
     spaceHeld = false;
@@ -6274,10 +6286,28 @@ function updateCamera() {
     }
   }
 
+  const bonusGifts = new Set();
+  const insidePylonAt = (x, y) =>
+    pylonLocations.some(
+      (py) =>
+        x >= py[0] - (27 * TILE) / 2 &&
+        x < py[0] + (27 * TILE) / 2 &&
+        y >= py[1] - (27 * TILE) / 2 &&
+        y < py[1] + (27 * TILE) / 2,
+    );
+  const giftValue = (g) =>
+    (g.golden ? 4 : 1) *
+    (Math.floor(giftMultiplier) + (Math.random() < giftMultiplier % 1 ? 1 : 0));
+  const clearGiftPattern = (g) => {
+    const p = patternsState.get(`${g.sx},${g.sy}`);
+    if (p && --p.giftsLeft === 0) p.cleared = true;
+  };
+
   /* collect gifts */
   for (let i = giftPositions.length - 1; i >= 0; i--) {
     const g = giftPositions[i];
     if (!g || !mouse) return;
+    if (bonusGifts.has(g)) continue;
     const dx = g.x + TILE / 2 - mouse.x;
     const dy = g.y + TILE / 2 - mouse.y;
 
@@ -6297,17 +6327,7 @@ function updateCamera() {
     if (withinRadius) {
       giftPositions.splice(i, 1);
 
-      let insidePylon = false;
-      for (const py of pylonLocations) {
-        if (
-          mouse.x >= py[0] - (27 * TILE) / 2 &&
-          mouse.x < py[0] + (27 * TILE) / 2 &&
-          mouse.y >= py[1] - (27 * TILE) / 2 &&
-          mouse.y < py[1] + (27 * TILE) / 2
-        ) {
-          insidePylon = true;
-        }
-      }
+      const insidePylon = insidePylonAt(mouse.x, mouse.y);
 
       if (g.type === "tripmine") {
         if (!insidePylon) {
@@ -6321,11 +6341,39 @@ function updateCamera() {
         continue;
       }
 
-      const value =
-        (g.golden ? 4 : 1) *
-        (Math.floor(giftMultiplier) +
-          (Math.random() < giftMultiplier % 1 ? 1 : 0));
+      const value = giftValue(g);
       if (!disableCollect && !insidePylon && !stopCollect && !spectateMode) {
+        if (collectedCount >= 2000) {
+          idolCount++;
+          if (idolCount >= 100 || Math.random() < 0.01) {
+            idolCount = 0;
+            playSound("./ASSET/Sound/Global/GiftIdol_Collect.ogg");
+            const bonusCandidates = giftPositions
+              .filter(
+                (candidate) =>
+                  candidate &&
+                  !bonusGifts.has(candidate) &&
+                  candidate.type !== "tripmine" &&
+                  !insidePylonAt(
+                    candidate.x + TILE / 2,
+                    candidate.y + TILE / 2,
+                  ),
+              )
+              .map((candidate) => ({
+                gift: candidate,
+                dist:
+                  (candidate.x + TILE / 2 - mouse.x) ** 2 +
+                  (candidate.y + TILE / 2 - mouse.y) ** 2,
+              }))
+              .sort((a, b) => a.dist - b.dist)
+              .slice(0, 9);
+            for (const { gift } of bonusCandidates) {
+              bonusGifts.add(gift);
+              collectedCount += giftValue(gift);
+              clearGiftPattern(gift);
+            }
+          }
+        }
         collectedCount += value;
         if (performance.now() - lastGiftCollectSound >= 100) {
           lastGiftCollectSound = performance.now();
@@ -6573,9 +6621,11 @@ function updateCamera() {
         }
       }
 
-      const p = patternsState.get(`${g.sx},${g.sy}`);
-      if (p && --p.giftsLeft === 0) p.cleared = true;
+      clearGiftPattern(g);
     }
+  }
+  if (bonusGifts.size > 0) {
+    giftPositions = giftPositions.filter((g) => !bonusGifts.has(g));
   }
   if (collectedCount >= 100 && settingsEnabled) {
     settingsBtn.style.opacity = "0";
@@ -6700,11 +6750,17 @@ function loop(now) {
   if (wasdMode && (wasdCursorOffsetX || wasdCursorOffsetY)) {
     mouse.x = Math.max(
       0,
-      Math.min(WORLD_WIDTH, -camX + viewport.clientWidth / 2 + wasdCursorOffsetX),
+      Math.min(
+        WORLD_WIDTH,
+        -camX + viewport.clientWidth / 2 + wasdCursorOffsetX,
+      ),
     );
     mouse.y = Math.max(
       0,
-      Math.min(WORLD_HEIGHT, -camY + viewport.clientHeight / 2 + wasdCursorOffsetY),
+      Math.min(
+        WORLD_HEIGHT,
+        -camY + viewport.clientHeight / 2 + wasdCursorOffsetY,
+      ),
     );
   }
   drawGrid();
@@ -7074,6 +7130,19 @@ function loop(now) {
     }
   }
   updateCorruptionState();
+
+  // panic
+  if (panic[0]) {
+    clearTimeout(scorchedTimeout);
+    scorched = false;
+    scorchedTime = 0;
+    scorchedTimeout = null;
+    if (bellHit.count > 2) bellHit.count -= 1;
+    slowness = false;
+    heavyCorrupt = false;
+    slownessTime = 0;
+    slownessCooldown = false;
+  }
 
   // slowness
   if (slowness) {
