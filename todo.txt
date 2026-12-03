@@ -3,9 +3,11 @@ v baby
 v husk
 v icbm
 v mart
+v red mart
 v springer
 v flesh
 v operator
+v malfunction
 v guardian
 v telefragger
 v kolona
@@ -15,15 +17,14 @@ v sigil
 v voidbreaker
 v voidbound guardian
 v scrapmaw
+x voidbound icbm
 v random
 v void implosion
 v oblivion
 v razorbloom
-v malfunction
-x voidbound icbm
-v red mart
-x star mart
 x ouroboros
+x water planet
+x star mart
 rare
 v ponderer
 v nil (considered separate from new nil)
@@ -41,9 +42,6 @@ v evilcadence
 v wega
 v terminus gaze
 curses
-v legion
-v nuclearbomb
-v Don't touch me
 v Mart slide
 v Shotgun
 v Blueprint cross beams
@@ -51,9 +49,20 @@ v Ballet
 v Bombard
 v Lost embers
 v Redacted
-v Muted
 v Rebirth
 v Fast springer
+x Spreadshot
+divine curses
+x They're here
+x Water pad
+x Aura
+x Bloody Bell
+v Nuclear bomb
+v Legion
+x Three Sixteenths
+x Accurate Bell
+v Don't touch me
+v Muted
 
 v cascade
 v corrupted
