@@ -58,6 +58,7 @@ let kolonaExisted = false;
 let kolonaCount = 0;
 export let kolonaActive = false;
 export let lostEmbersActive = [false];
+export let threeSixteenthsActive = [false];
 export function setup(host, casualMode) {
   kolonaCount++;
   if (kolonaExisted) {
@@ -88,6 +89,12 @@ export function setup(host, casualMode) {
 
     target: 0,
     count: 0,
+    countBonus: 0,
+    curseLethalStrike: false,
+    bonusArrowAngle: 0,
+    bonusArrowFrom: 0,
+    bonusArrowTarget: 0,
+    bonusArrowT: 0,
 
     showEntity: false,
     opacity: 1,
@@ -103,11 +110,41 @@ export function setup(host, casualMode) {
 
     tickingsound: null,
     strikesound: false,
+
+    usedAbility: false,
   };
 
   const RING_RADIUS = 125;
   const INTRO_TIME = 3.5;
   const STRIKE_TIME = 1;
+  const BONUS_ARROW_EASE_TIME = 0.25;
+
+  function resetBonusArrow() {
+    state.bonusArrowAngle = 0;
+    state.bonusArrowFrom = 0;
+    state.bonusArrowTarget = 0;
+    state.bonusArrowT = BONUS_ARROW_EASE_TIME;
+  }
+
+  function updateBonusArrow(dt) {
+    const target = state.countBonus * (Math.PI / 8);
+    if (target !== state.bonusArrowTarget) {
+      state.bonusArrowFrom = state.bonusArrowAngle;
+      state.bonusArrowTarget = target;
+      state.bonusArrowT = 0;
+    }
+    if (state.bonusArrowT < BONUS_ARROW_EASE_TIME) {
+      state.bonusArrowT = Math.min(
+        BONUS_ARROW_EASE_TIME,
+        state.bonusArrowT + dt,
+      );
+      const p = state.bonusArrowT / BONUS_ARROW_EASE_TIME;
+      const eased = 1 - Math.pow(1 - p, 3);
+      state.bonusArrowAngle =
+        state.bonusArrowFrom +
+        (state.bonusArrowTarget - state.bonusArrowFrom) * eased;
+    }
+  }
 
   function resetIntro() {
     state.phase = "intro";
@@ -116,6 +153,10 @@ export function setup(host, casualMode) {
       ? 8 + Math.floor(Math.random() * 3)
       : 5 + Math.floor(Math.random() * 8);
     state.count = state.target;
+    state.countBonus = 0;
+    state.curseLethalStrike = false;
+    resetBonusArrow();
+    state.usedAbility = false;
     state.showEntity = false;
     state.screenX = window.innerWidth / 4;
     state.screenY = window.innerHeight / 2;
@@ -169,6 +210,9 @@ export function setup(host, casualMode) {
           state.phase = "counting";
           state.timer = state.target;
           state.count = 1;
+          state.countBonus = 0;
+          state.curseLethalStrike = false;
+          resetBonusArrow();
           state.tickingsound = playSound(
             "./ASSET/Sound/Enemies/Kolona/Kolona_Counting.ogg",
             undefined,
@@ -180,8 +224,17 @@ export function setup(host, casualMode) {
       case "counting": {
         const elapsed = (state.target - state.timer) * 1;
         state.tickProgress = Math.min(1, elapsed / 16.75); //length of counting audio
-        state.count = 1 + Math.min(state.target, Math.floor(elapsed));
-
+        state.count =
+          1 + Math.min(state.target, Math.floor(elapsed)) + state.countBonus;
+        if (threeSixteenthsActive[0] && ability && !state.usedAbility) {
+          state.usedAbility = true;
+          setTimeout(() => {
+            state.usedAbility = false;
+          }, 1000);
+          state.countBonus += 3;
+          state.count += 3;
+          if (state.count >= state.target) state.curseLethalStrike = true;
+        }
         if (state.count >= state.target) {
           state.phase = "strike";
           state.deathStrike = true;
@@ -201,7 +254,11 @@ export function setup(host, casualMode) {
           }
         }
 
-        if (ability) {
+        if (
+          ability &&
+          !state.curseLethalStrike &&
+          state.count <= state.target
+        ) {
           state.deathStrike = false;
         }
 
@@ -226,6 +283,7 @@ export function setup(host, casualMode) {
         }
         break;
     }
+    updateBonusArrow(dt);
   }
 
   function draw(ctx) {
@@ -265,9 +323,12 @@ export function setup(host, casualMode) {
       arrowAngle = completed * (Math.PI / 8);
       const eased = Math.min(1, progress / 0.25);
       arrowAngle += Math.pow(eased, 2.5) * (Math.PI / 8);
+      arrowAngle += state.bonusArrowAngle;
     }
     if (state.phase === "strike") {
-      arrowAngle = state.target * (Math.PI / 8);
+      arrowAngle =
+        (state.count - state.countBonus) * (Math.PI / 8) +
+        state.bonusArrowAngle;
       if (state.timer <= 0.5) {
         const t = 1 - state.timer / 0.5;
         const eased = t * t;
@@ -342,7 +403,7 @@ export function setup(host, casualMode) {
             : state.count
           : state.phase === "strike" && lostEmbersActive[0]
             ? "?"
-            : state.target;
+            : state.count;
       ctx.strokeStyle = "rgba(192,64,0,1)";
       ctx.lineWidth = RING_RADIUS / 20;
       ctx.strokeText(text, Math.round(state.x), Math.round(state.y));

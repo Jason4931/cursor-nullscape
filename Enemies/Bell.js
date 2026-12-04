@@ -8,11 +8,14 @@ import {
   moveCamera,
   uldm,
   ESP,
+  fleshPositions,
 } from "../main.js";
 import { createAssetReady } from "./assetReady.js";
 
 const Bell_New_Idle_Animated = [];
 const Bell_Ring_Anim = [];
+const BloodyBell_Idle = [];
+const BloodyBell_Ring = [];
 const assetsReady = createAssetReady("Bell", Bell_New_Idle_Animated);
 async function loadAssets() {
   if (Bell_New_Idle_Animated.length) return;
@@ -33,9 +36,13 @@ async function loadAssets() {
   };
   await loadBatch(Bell_New_Idle_Animated, "Bell_New_Idle_Animated", 35);
   loadBatch(Bell_Ring_Anim, "Bell_Ring_Anim", 24);
+  loadBatch(BloodyBell_Idle, "BloodyBell_Idle", 34);
+  loadBatch(BloodyBell_Ring, "BloodyBell_Ring", 24);
 }
 
 export let dontTouchMeActive = [false];
+export let bloodyBellActive = [false];
+export let accurateBellActive = [false];
 export function setup(host, hardMode, immunebell) {
   loadAssets();
   const state = {
@@ -68,6 +75,8 @@ export function setup(host, hardMode, immunebell) {
     bellidleSound: false,
     bellteleportstartsoundSound: false,
     bellteleportendsoundSound: false,
+    bloodyBellConverted: false,
+    accurateBellConverted: false,
   };
 
   const easeOut = (t) => 1 - (1 - t) * (1 - t);
@@ -85,6 +94,17 @@ export function setup(host, hardMode, immunebell) {
   function update(dt) {
     if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
+
+    if (bloodyBellActive[0] && !state.bloodyBellConverted) {
+      state.layers = BloodyBell_Idle;
+      state.layer = state.layers.length;
+      state.bloodyBellConverted = true;
+    }
+    if (accurateBellActive[0] && !state.accurateBellConverted) {
+      state.minRadius = 120;
+      state.maxRadius = 300;
+      state.accurateBellConverted = true;
+    }
 
     state.layer++;
     if (state.layer > state.layers.length) state.layer = 1;
@@ -129,13 +149,22 @@ export function setup(host, hardMode, immunebell) {
           }, 1000);
         }
       }
-      cleanseZones.push({
-        x: state.x,
-        y: state.y,
-        r: TILE * 18,
-        expiresAt: performance.now() + 10000,
-      });
-      setSlowness(false);
+      if (bloodyBellActive[0]) {
+        fleshPositions.add({
+          x: state.x,
+          y: state.y,
+          until: performance.now() + 25000,
+          fromFlesh: true,
+        });
+      } else {
+        cleanseZones.push({
+          x: state.x,
+          y: state.y,
+          r: TILE * 18,
+          expiresAt: performance.now() + 10000,
+        });
+        setSlowness(false);
+      }
     }
 
     state.wasHovering = hovering;
@@ -143,12 +172,14 @@ export function setup(host, hardMode, immunebell) {
     if (state.hitActive) {
       state.hitTimer += dt;
       if (!state.layerChange[0]) {
-        state.layers = Bell_Ring_Anim;
+        state.layers = bloodyBellActive[0] ? BloodyBell_Ring : Bell_Ring_Anim;
         state.layer = state.layers.length;
         state.layerChange[0] = true;
       }
       if (state.hitTimer >= 1.2 && !state.layerChange[1]) {
-        state.layers = Bell_New_Idle_Animated;
+        state.layers = bloodyBellActive[0]
+          ? BloodyBell_Idle
+          : Bell_New_Idle_Animated;
         state.layer = state.layers.length;
         state.layerChange[1] = true;
       }
@@ -276,7 +307,13 @@ export function setup(host, hardMode, immunebell) {
         0,
         Math.PI * 2,
       );
-      ctx.fillStyle = Math.random() < 0.6 ? "gray" : "white";
+      ctx.fillStyle = bloodyBellActive[0]
+        ? Math.random() < 0.6
+          ? "darkred"
+          : "red"
+        : Math.random() < 0.6
+          ? "gray"
+          : "white";
       ctx.fill();
     }
 

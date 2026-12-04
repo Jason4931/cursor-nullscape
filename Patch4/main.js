@@ -3578,7 +3578,7 @@ function loop(now) {
   if (slowness || sorrowActive) {
     ctx.save();
     // ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = `rgba(255, 0, 0, ${slowness ? 0.18 : 0.09})`;
+    ctx.fillStyle = `rgba(255, 0, 0, ${slowness ? 0.2 : 0.1})`;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.restore();
   }

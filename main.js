@@ -54,22 +54,30 @@ import { setup as spawnAltarProtection } from "./Enemies/AltarOfProtection.js";
 import { setup as spawnAltarPurification } from "./Enemies/AltarOfPurification.js";
 import { setup as spawnAltarEcho } from "./Enemies/AltarOfEcho.js";
 import { setup as spawnAltarPassage } from "./Enemies/AltarOfPassage.js";
-import { setup as spawnJumpPad } from "./Enemies/JumpPad.js";
+import { setup as spawnJumpPad, waterPadActive } from "./Enemies/JumpPad.js";
 import { setup as spawnTriaOrb } from "./Enemies/TriaOrb.js";
-import { dontTouchMeActive, setup as spawnBell } from "./Enemies/Bell.js";
+import {
+  accurateBellActive,
+  bloodyBellActive,
+  dontTouchMeActive,
+  setup as spawnBell,
+} from "./Enemies/Bell.js";
 import {
   fasterMart,
   martSlideActive,
   setup as spawnMart,
 } from "./Enemies/Mart.js";
 import { setup as spawnRedMart } from "./Enemies/RedMart.js";
+import { setup as spawnWaterPlanet } from "./Enemies/WaterPlanet.js";
 import { rebirthActive, setup as spawnBaby } from "./Enemies/Baby.js";
 import { nuclearBombActive, setup as spawnICBM } from "./Enemies/ICBM.js";
 import { legionActive, setup as spawnHusk } from "./Enemies/Husk.js";
 import {
+  auraActive,
   fasterSpringer,
   fastSpringerActive,
   setup as spawnSpringer,
+  theyreHereActive,
 } from "./Enemies/Springer.js";
 import { setup as spawnVoidboundBaby } from "./Enemies/VoidboundBaby.js";
 import { setup as spawnFlesh } from "./Enemies/Flesh.js";
@@ -89,7 +97,11 @@ import {
 import { setup as spawnSeamine } from "./Enemies/Seamine.js";
 import { setup as spawnRealityCollapse } from "./Enemies/RealityCollapse.js";
 import { setup as spawnGrindrail } from "./Enemies/Grindrail.js";
-import { lostEmbersActive, setup as spawnKolona } from "./Enemies/Kolona.js";
+import {
+  lostEmbersActive,
+  setup as spawnKolona,
+  threeSixteenthsActive,
+} from "./Enemies/Kolona.js";
 import { setup as spawnVoidImplosions } from "./Enemies/VoidImplosions.js";
 import {
   setup as spawnOblivion,
@@ -326,6 +338,9 @@ export let beaconed = false;
 export let despawnCatalyst = false;
 export let despawnCelestial = false;
 export let bellHit = { count: 0 };
+export let gravityTime = [0];
+export let higherGravity = [false];
+export let lowerGravity = [false];
 let martStack = [];
 export function MartStack(act, v) {
   if (act == "get") {
@@ -390,6 +405,7 @@ const ENTITY_POOL = [
     src: "./ASSET/Enemies/Husk.png",
     desc: "Mimics your every movement.",
   },
+  // Ouroboros
   {
     name: "ICBM",
     spawn: () => spawnICBM(entityHost, hardMode),
@@ -412,6 +428,14 @@ const ENTITY_POOL = [
     rare: true,
     src: "./ASSET/Enemies/RedMart.png",
     desc: "I am Red Mart. The Red Waterimp!",
+  },
+  {
+    name: "WaterPlanet",
+    spawn: () => spawnWaterPlanet(entityHost, hardMode),
+    start: 2000,
+    src: "./ASSET/Enemies/WaterPlanet.png",
+    unstackable: true,
+    desc: "Spawns 2 extremely big Marts. Being near a pink Mart lowers your gravity and being near a blue Mart increases your gravity. Both Marts unable to kill.",
   },
   {
     name: "Springer",
@@ -448,7 +472,7 @@ const ENTITY_POOL = [
     start: 1000,
     src: "./ASSET/Enemies/Malfunction.png",
     unstackable: true,
-    desc: "Operator becomes Voidbound. Now attacks 3 times, stay still and don't use abilities once its eye starts glowing to survive.",
+    desc: "Operator have 50% chance to become Voidbound. Now attacks 3 times, stay still and don't use abilities once its eye starts glowing to survive.",
     curseType: true,
   },
   {
@@ -586,8 +610,6 @@ const ENTITY_POOL = [
     unstackable: true,
     desc: "Razorbloom will land on your head, Once it starts screaming scare it away by touching a Jump Pad or a Grapple Point.",
   },
-  // Ouroboros
-  // Water planet
   {
     name: "Quartz",
     spawn: () => spawnQuartz(entityHost),
@@ -678,10 +700,55 @@ const ENTITY_POOL = [
     start: 0,
     chaosOnly: true,
   },
-  // They're here
-  // Water pad
-  // Aura
-  // Bloody Bell
+  {
+    name: "They'reHere",
+    altName: "TheyreHere",
+    spawn: () => {
+      theyreHereActive[0] = true;
+    },
+    start: 0,
+    src: "./ASSET/Enemies/TheyreHere.png",
+    rare: true,
+    desc: "Springer is doubled in size.",
+    chaosOnly: true,
+    curseType: true,
+  },
+  {
+    name: "WaterPad",
+    spawn: () => {
+      waterPadActive[0] = true;
+    },
+    start: 0,
+    src: "./ASSET/Enemies/WaterPad.png",
+    rare: true,
+    desc: "Jump Pads and Grapple Points temporarily gives you higher gravity when used.",
+    chaosOnly: true,
+    curseType: true,
+  },
+  {
+    name: "Aura",
+    spawn: () => {
+      auraActive[0] = true;
+    },
+    start: 0,
+    src: "./ASSET/Enemies/Aura.png",
+    rare: true,
+    desc: "Springer has a smaller red shockwave that kills on contact.",
+    chaosOnly: true,
+    curseType: true,
+  },
+  {
+    name: "BloodyBell",
+    spawn: () => {
+      bloodyBellActive[0] = true;
+    },
+    start: 0,
+    src: "./ASSET/Enemies/BloodyBell.png",
+    rare: true,
+    desc: "Ringing Bell inflicts flesh.",
+    chaosOnly: true,
+    curseType: true,
+  },
   {
     name: "NuclearBomb",
     spawn: () => {
@@ -706,8 +773,30 @@ const ENTITY_POOL = [
     chaosOnly: true,
     curseType: true,
   },
-  // Three Sixteenths
-  // Accurate Bell
+  {
+    name: "ThreeSixteenths",
+    spawn: () => {
+      threeSixteenthsActive[0] = true;
+    },
+    start: 0,
+    src: "./ASSET/Enemies/ThreeSixteenths.png",
+    rare: true,
+    desc: "Using your ability too early during Kolóna makes the next tick increase by 3.",
+    chaosOnly: true,
+    curseType: true,
+  },
+  {
+    name: "AccurateBell",
+    spawn: () => {
+      accurateBellActive[0] = true;
+    },
+    start: 0,
+    src: "./ASSET/Enemies/AccurateBell.png",
+    rare: true,
+    desc: "Bell will teleport much closer to player.",
+    chaosOnly: true,
+    curseType: true,
+  },
   {
     name: "Don'tTouchMe",
     altName: "DontTouchMe",
@@ -2641,9 +2730,20 @@ function updateCorruptionState() {
     return;
   }
   if (cursorOnCorruptedTile && !slowness && !slownessCooldown) {
-    slowness = true;
-    slownessTime = 0;
-    playSound("./ASSET/Sound/Enemies/Flesh/Flesh_Effect_Apply.ogg");
+    if (hardMode) {
+      if (!slowness || !heavyCorrupt) {
+        playSound("./ASSET/Sound/Enemies/Flesh/Flesh_Effect_Apply.ogg");
+      }
+      slowness = true;
+      heavyCorrupt = true;
+      slownessCooldown = false;
+      slownessTime = 0;
+      return;
+    } else {
+      slowness = true;
+      slownessTime = 0;
+      playSound("./ASSET/Sound/Enemies/Flesh/Flesh_Effect_Apply.ogg");
+    }
   }
   if (!slowness) return;
   slownessTime++;
@@ -5977,7 +6077,7 @@ function updateCamera() {
   let edgeFactorX = 0;
   let edgeFactorY = 0;
 
-  MAX_SPEED = 25 + collectedCount / 200 + (panic[0] ? 10 : 0);
+  MAX_SPEED = 25 + collectedCount / 200 + (panic[0] ? 12.5 : 0);
 
   if (scorched) {
     const cx = mouse._clientX - w * 0.5;
@@ -6062,14 +6162,15 @@ function updateCamera() {
   if (scorched) debuffMagnet += 1;
   if (slowness) debuffMagnet += 1;
   if (bellHit.count >= 3) debuffMagnet += 1;
+  if (gravityTime[0] > 0) debuffMagnet += 1;
 
   dynamicHitRadius =
     HIT_RADIUS *
-      lagFactor *
-      (1 + edgeFactor * edgeMultiplier * 0.5) *
-      Math.min(1.5, 1 + aggroMagnet / 52) *
-      (1 + debuffMagnet / 6) +
-    (panic[0] ? HIT_RADIUS / 2 : 0);
+    lagFactor *
+    (1 + edgeFactor * edgeMultiplier * 0.5) *
+    Math.min(1.5, 1 + aggroMagnet / 52) *
+    (1 + debuffMagnet / 8) *
+    (panic[0] ? 1.5 : 1);
 
   if (lastTouchedIce && performance.now() - lastTouchedIce > 1000) {
     lastTouchedIce = null;
@@ -6083,6 +6184,7 @@ function updateCamera() {
     const disableCollectScale = disableCollect ? 0.01 : 1;
     const extremeScale = hardMode ? 0.667 : 1;
     const ultrafastScale = ultrafastmode ? 3 : 1;
+    const higherGravityScale = higherGravity[0] ? 0.667 : 1;
     isCursorOnFloor();
     if (iceEffect) {
       camVX +=
@@ -6100,6 +6202,7 @@ function updateCamera() {
         extremeScale *
         ultrafastScale *
         spaceHeldScale *
+        higherGravityScale *
         0.1;
       camVY +=
         vy *
@@ -6116,6 +6219,7 @@ function updateCamera() {
         extremeScale *
         ultrafastScale *
         spaceHeldScale *
+        higherGravityScale *
         0.1;
     } else {
       camX +=
@@ -6132,7 +6236,8 @@ function updateCamera() {
         speedBoostScale *
         extremeScale *
         ultrafastScale *
-        spaceHeldScale;
+        spaceHeldScale *
+        higherGravityScale;
       camY +=
         vy *
         motionScale *
@@ -6147,7 +6252,8 @@ function updateCamera() {
         speedBoostScale *
         extremeScale *
         ultrafastScale *
-        spaceHeldScale;
+        spaceHeldScale *
+        higherGravityScale;
     }
     // camera smoothing
     camX += camVX;
@@ -6338,7 +6444,8 @@ function updateCamera() {
     }
 
     if (withinRadius) {
-      giftPositions.splice(i, 1);
+      const lowGravChance = Math.random() < 0.5;
+      if (!lowerGravity[0] || lowGravChance) giftPositions.splice(i, 1);
 
       const insidePylon = insidePylonAt(mouse.x, mouse.y);
 
@@ -6355,7 +6462,13 @@ function updateCamera() {
       }
 
       const value = giftValue(g);
-      if (!disableCollect && !insidePylon && !stopCollect && !spectateMode) {
+      if (
+        !disableCollect &&
+        !insidePylon &&
+        !stopCollect &&
+        !spectateMode &&
+        (!lowerGravity[0] || lowGravChance)
+      ) {
         if (collectedCount >= 2000) {
           idolCount++;
           if (idolCount >= 100 || Math.random() < 0.01) {
@@ -7157,10 +7270,29 @@ function loop(now) {
     slownessCooldown = false;
   }
 
+  // gravity
+  gravityTime[0] -= 0.033;
+  if (gravityTime[0] < 0) {
+    gravityTime[0] = 0;
+    higherGravity[0] = false;
+    lowerGravity[0] = false;
+  }
+  if (lowerGravity[0]) {
+    ctx.save();
+    ctx.fillStyle = "rgba(255, 0, 255, 0.1)";
+    ctx.fillRect(screenX, screenY, w, h);
+    ctx.restore();
+  } else if (higherGravity[0]) {
+    ctx.save();
+    ctx.fillStyle = "rgba(0, 0, 255, 0.1)";
+    ctx.fillRect(screenX, screenY, w, h);
+    ctx.restore();
+  }
+
   // slowness
   if (slowness) {
     ctx.save();
-    ctx.fillStyle = `rgba(255, 0, 0, ${heavyCorrupt ? 0.18 : 0.09})`;
+    ctx.fillStyle = `rgba(255, 0, 0, ${heavyCorrupt ? 0.2 : 0.1})`;
     ctx.fillRect(screenX, screenY, w, h);
     ctx.restore();
   }

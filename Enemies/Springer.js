@@ -41,6 +41,8 @@ function loadAssets() {
 
 export let fasterSpringer = [0];
 export let fastSpringerActive = [false];
+export let auraActive = [false];
+export let theyreHereActive = [false];
 export function setup(host, hardMode, scale = 1) {
   loadAssets();
   const state = {
@@ -75,6 +77,7 @@ export function setup(host, hardMode, scale = 1) {
 
     flashSound: false,
     deathSound: false,
+    theyreHereConverted: false,
   };
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -145,6 +148,13 @@ export function setup(host, hardMode, scale = 1) {
     if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
+    if (theyreHereActive[0] && !state.theyreHereConverted) {
+      state.size *= 2;
+      state.ringMaxRadius *= 2;
+      state.knockbackGrowTime *= 2;
+      state.theyreHereConverted = true;
+    }
+
     const newMultiplier = 1 + fasterSpringer[0];
     if (newMultiplier !== state._speedMultiplier) {
       const ratio = state._speedMultiplier / newMultiplier;
@@ -176,15 +186,15 @@ export function setup(host, hardMode, scale = 1) {
 
         insideRing = dist >= inner && dist <= outer;
 
-        // if (hardMode) {
-        //   const innerRingRadius = ringRadius - state.innerRingDist;
-        //   const innerInner = innerRingRadius - thickness * 8;
-        //   const innerOuter = innerRingRadius;
+        if (auraActive[0]) {
+          const innerRingRadius = ringRadius - state.innerRingDist;
+          const innerInner = innerRingRadius - thickness * 8;
+          const innerOuter = innerRingRadius;
 
-        //   if (dist >= innerInner && dist <= innerOuter) {
-        //     death("Springer");
-        //   }
-        // }
+          if (dist >= innerInner && dist <= innerOuter) {
+            death("Springer");
+          }
+        }
       } else {
         state.knockbacks.splice(i, 1);
         continue;
@@ -297,8 +307,8 @@ export function setup(host, hardMode, scale = 1) {
     ctx.globalAlpha = state.opacity;
 
     if (state.phase === "landing") {
-      const outerR = 28 * scale;
-      const innerR = 18 * scale;
+      const outerR = 28 * scale * (state.theyreHereConverted ? 2 : 1);
+      const innerR = 18 * scale * (state.theyreHereConverted ? 2 : 1);
 
       ctx.fillStyle = "rgba(255,40,40,0.9)";
       ctx.beginPath();
@@ -319,8 +329,8 @@ export function setup(host, hardMode, scale = 1) {
       );
       ctx.fill("evenodd");
 
-      const markW = 14 * scale;
-      const markH = 40 * scale;
+      const markW = 14 * scale * (state.theyreHereConverted ? 2 : 1);
+      const markH = 40 * scale * (state.theyreHereConverted ? 2 : 1);
       const rot = state.timer * 1.5;
 
       ctx.save();
@@ -387,28 +397,28 @@ export function setup(host, hardMode, scale = 1) {
         ctx.stroke();
       }
 
-      // if (hardMode) {
-      //   const innerRadius = Math.max(0, radius - state.innerRingDist);
+      if (auraActive[0]) {
+        const innerRadius = Math.max(0, radius - state.innerRingDist);
 
-      //   const grad2 = ctx.createRadialGradient(
-      //     0,
-      //     0,
-      //     Math.round(Math.max(0, innerRadius - thickness)),
-      //     0,
-      //     0,
-      //     Math.round(innerRadius),
-      //   );
+        const grad2 = ctx.createRadialGradient(
+          0,
+          0,
+          Math.round(Math.max(0, innerRadius - thickness)),
+          0,
+          0,
+          Math.round(innerRadius),
+        );
 
-      //   grad2.addColorStop(0, `rgba(255,0,0,0)`);
-      //   grad2.addColorStop(0.7, `rgba(255,0,0,0)`);
-      //   grad2.addColorStop(0.71, `rgba(255,0,0,${alpha})`);
-      //   grad2.addColorStop(1, `rgba(255,0,0,${alpha})`);
+        grad2.addColorStop(0, `rgba(255,0,0,0)`);
+        grad2.addColorStop(0.7, `rgba(255,0,0,0)`);
+        grad2.addColorStop(0.71, `rgba(255,0,0,${alpha})`);
+        grad2.addColorStop(1, `rgba(255,0,0,${alpha})`);
 
-      //   ctx.fillStyle = grad2;
-      //   ctx.beginPath();
-      //   ctx.arc(0, 0, Math.round(innerRadius), 0, Math.PI * 2);
-      //   ctx.fill();
-      // }
+        ctx.fillStyle = grad2;
+        ctx.beginPath();
+        ctx.arc(0, 0, Math.round(innerRadius), 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       ctx.restore();
     }
@@ -438,7 +448,7 @@ export function setup(host, hardMode, scale = 1) {
               ? Math.round(state.timer * 10)
               : 0) -
           20 -
-          (scale - 1) * 10;
+          (scale * (state.theyreHereConverted ? 2 : 1) - 1) * 10;
 
         ctx.drawImage(
           state.enemyGlow,
@@ -463,7 +473,7 @@ export function setup(host, hardMode, scale = 1) {
             ? Math.round(state.timer * 10)
             : 0) -
         20 -
-        (scale - 1) * 10;
+        (scale * (state.theyreHereConverted ? 2 : 1) - 1) * 10;
 
       ESP(
         state.ringCenterX,

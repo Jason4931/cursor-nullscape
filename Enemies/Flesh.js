@@ -48,15 +48,15 @@ export function setup(host, hardMode) {
     sound: null,
     soundTimer: 0,
 
-    pelletActive: false,
-    pelletX: 0,
-    pelletY: 0,
-    pelletAlreadyOnFloor: false,
-    pelletDirX: 0,
-    pelletDirY: 0,
-    pelletTimer: 0,
-    pelletDuration: 0,
-    pelletSpeed: 200,
+    // pelletActive: false,
+    // pelletX: 0,
+    // pelletY: 0,
+    // pelletAlreadyOnFloor: false,
+    // pelletDirX: 0,
+    // pelletDirY: 0,
+    // pelletTimer: 0,
+    // pelletDuration: 0,
+    // pelletSpeed: 200,
   };
 
   function pickRandomDir() {
@@ -67,20 +67,20 @@ export function setup(host, hardMode) {
     state.randomDuration = 9 + Math.random();
   }
 
-  function spawnPellet() {
-    const angle = Math.random() * Math.PI * 2;
-    state.pelletX = state.x;
-    state.pelletY = state.y;
-    state.pelletAlreadyOnFloor = isCursorOnFloor({
-      x: state.pelletX,
-      y: state.pelletY,
-    });
-    state.pelletDirX = Math.cos(angle);
-    state.pelletDirY = Math.sin(angle);
-    state.pelletTimer = 0;
-    state.pelletDuration = 9 + Math.random();
-    state.pelletActive = true;
-  }
+  // function spawnPellet() {
+  //   const angle = Math.random() * Math.PI * 2;
+  //   state.pelletX = state.x;
+  //   state.pelletY = state.y;
+  //   state.pelletAlreadyOnFloor = isCursorOnFloor({
+  //     x: state.pelletX,
+  //     y: state.pelletY,
+  //   });
+  //   state.pelletDirX = Math.cos(angle);
+  //   state.pelletDirY = Math.sin(angle);
+  //   state.pelletTimer = 0;
+  //   state.pelletDuration = 9 + Math.random();
+  //   state.pelletActive = true;
+  // }
 
   function update(dt) {
     if (!assetsReady()) return;
@@ -185,42 +185,42 @@ export function setup(host, hardMode) {
       fromFlesh: true,
     });
 
-    if (hardMode) {
-      if (!state.pelletActive) {
-        spawnPellet();
-      }
+    // if (hardMode) {
+    //   if (!state.pelletActive) {
+    //     spawnPellet();
+    //   }
 
-      if (state.pelletActive) {
-        state.pelletTimer += dt;
-        state.pelletX += state.pelletDirX * state.pelletSpeed * dt;
-        state.pelletY += state.pelletDirY * state.pelletSpeed * dt;
+    //   if (state.pelletActive) {
+    //     state.pelletTimer += dt;
+    //     state.pelletX += state.pelletDirX * state.pelletSpeed * dt;
+    //     state.pelletY += state.pelletDirY * state.pelletSpeed * dt;
 
-        if (state.pelletAlreadyOnFloor) {
-          if (!isCursorOnFloor({ x: state.pelletX, y: state.pelletY })) {
-            state.pelletAlreadyOnFloor = false;
-            return;
-          }
-        } else {
-          if (
-            state.pelletTimer >= 1 &&
-            isCursorOnFloor({ x: state.pelletX, y: state.pelletY })
-          ) {
-            state.pelletActive = false;
-            fleshPositions.add({
-              x: state.pelletX,
-              y: state.pelletY,
-              until: now + 50000,
-              fromFlesh: true,
-            });
-            return;
-          }
-        }
+    //     if (state.pelletAlreadyOnFloor) {
+    //       if (!isCursorOnFloor({ x: state.pelletX, y: state.pelletY })) {
+    //         state.pelletAlreadyOnFloor = false;
+    //         return;
+    //       }
+    //     } else {
+    //       if (
+    //         state.pelletTimer >= 1 &&
+    //         isCursorOnFloor({ x: state.pelletX, y: state.pelletY })
+    //       ) {
+    //         state.pelletActive = false;
+    //         fleshPositions.add({
+    //           x: state.pelletX,
+    //           y: state.pelletY,
+    //           until: now + 50000,
+    //           fromFlesh: true,
+    //         });
+    //         return;
+    //       }
+    //     }
 
-        if (state.pelletTimer >= state.pelletDuration) {
-          state.pelletActive = false;
-        }
-      }
-    }
+    //     if (state.pelletTimer >= state.pelletDuration) {
+    //       state.pelletActive = false;
+    //     }
+    //   }
+    // }
   }
 
   function draw(ctx) {
@@ -258,28 +258,28 @@ export function setup(host, hardMode) {
     );
     ctx.fillStyle = gradient;
     ctx.fill();
-    if (state.pelletActive) {
-      const jitterX = (Math.random() - 0.5) * 6;
-      const jitterY = (Math.random() - 0.5) * 6;
+    // if (state.pelletActive) {
+    //   const jitterX = (Math.random() - 0.5) * 6;
+    //   const jitterY = (Math.random() - 0.5) * 6;
 
-      const size = 10;
+    //   const size = 10;
 
-      ctx.fillStyle = `rgba(${128 + Math.floor(Math.random() * 128)}, 0, 0, 1)`;
+    //   ctx.fillStyle = `rgba(${128 + Math.floor(Math.random() * 128)}, 0, 0, 1)`;
 
-      ctx.fillRect(
-        Math.round(state.pelletX + jitterX - size / 2),
-        Math.round(state.pelletY + jitterY - size / 2),
-        size,
-        size,
-      );
+    //   ctx.fillRect(
+    //     Math.round(state.pelletX + jitterX - size / 2),
+    //     Math.round(state.pelletY + jitterY - size / 2),
+    //     size,
+    //     size,
+    //   );
 
-      ctx.fillRect(
-        Math.round(state.pelletX - jitterX - size / 2),
-        Math.round(state.pelletY - jitterY - size / 2),
-        size,
-        size,
-      );
-    }
+    //   ctx.fillRect(
+    //     Math.round(state.pelletX - jitterX - size / 2),
+    //     Math.round(state.pelletY - jitterY - size / 2),
+    //     size,
+    //     size,
+    //   );
+    // }
 
     ctx.restore();
   }

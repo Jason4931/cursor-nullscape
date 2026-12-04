@@ -1,5 +1,13 @@
 import { death, mouse } from "../entityHost.js";
-import { TILE, moveCamera, jumppadHit, uldm, playSound } from "../main.js";
+import {
+  TILE,
+  moveCamera,
+  jumppadHit,
+  uldm,
+  playSound,
+  gravityTime,
+  higherGravity,
+} from "../main.js";
 import { createAssetReady } from "./assetReady.js";
 
 const jumppad = new Image();
@@ -8,6 +16,7 @@ function loadAssets() {
   jumppad.src = "./ASSET/Misc/Jumppad.png";
 }
 
+export let waterPadActive = [false];
 export function setup(host, red = false) {
   loadAssets();
   const state = {
@@ -72,6 +81,10 @@ export function setup(host, red = false) {
           dx * TILE * (red ? 1.25 : 0.75),
           dy * TILE * (red ? 1.25 : 0.75),
         );
+        if (waterPadActive[0] && gravityTime[0] == 0) {
+          gravityTime[0] += 10;
+          higherGravity[0] = true;
+        }
         if (red) {
           playSound(`./ASSET/Sound/Global/Grapple_Points_Use.ogg`);
         } else {
