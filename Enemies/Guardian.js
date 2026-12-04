@@ -1,5 +1,12 @@
 import { death, mouse } from "../entityHost.js";
-import { playSound, passageGoldPattern, uldm, ESP } from "../main.js";
+import {
+  playSound,
+  passageGoldPattern,
+  uldm,
+  ESP,
+  WORLD_WIDTH,
+  WORLD_HEIGHT,
+} from "../main.js";
 import { createAssetReady } from "./assetReady.js";
 
 const Guardian_Idle_Animation = [];
@@ -29,6 +36,7 @@ async function loadAssets() {
 }
 
 export let shotgunGuardianActive = [false];
+export let spreadshotActive = [false];
 export function setup(host, hardMode) {
   loadAssets();
   const state = {
@@ -58,10 +66,22 @@ export function setup(host, hardMode) {
     shotsFired: 0,
     shootDuration: 0,
 
+    laserFan: {
+      offsets: [],
+      baseAngle: 0,
+      hit: false,
+    },
+
     bulletSound: null,
   };
 
   const DASH_RADIUS = 640;
+  const LASER_GROW_TIME = 0.333;
+  const LASER_TRACK_END = 0.667;
+  const LASER_WHITE_END = 1;
+  const LASER_ACTIVE_END = 1.1;
+  const LASER_BASE_WIDTH = 2;
+  const LASER_TAPER = 0.02;
 
   function startMove() {
     state.mode = "move";
@@ -104,6 +124,76 @@ export function setup(host, hardMode) {
 
   function easeOut(t) {
     return 1 - Math.pow(1 - t, 3);
+  }
+
+  function startLaserFan() {
+    state.mode = "laserFan";
+    state.timer = 0;
+    state.laserFan.offsets = state.enrage
+      ? [-Math.PI / 3, -Math.PI / 6, 0, Math.PI / 6, Math.PI / 3]
+      : [-Math.PI / 6, 0, Math.PI / 6];
+    state.laserFan.baseAngle = Math.atan2(
+      mouse.y - state.y,
+      mouse.x - state.x,
+    );
+    state.laserFan.hit = false;
+  }
+
+  function beamToWorldEdge(x, y, dx, dy) {
+    let t = Infinity;
+    if (dx > 1e-9) t = Math.min(t, (WORLD_WIDTH - x) / dx);
+    else if (dx < -1e-9) t = Math.min(t, -x / dx);
+    if (dy > 1e-9) t = Math.min(t, (WORLD_HEIGHT - y) / dy);
+    else if (dy < -1e-9) t = Math.min(t, -y / dy);
+    if (!Number.isFinite(t) || t < 0) t = 0;
+    return { x: x + dx * t, y: y + dy * t, length: t };
+  }
+
+  function laserGrowth() {
+    return easeOut(Math.min(1, state.timer / LASER_GROW_TIME));
+  }
+
+  function cursorTouchesLaser(angle) {
+    const dx = Math.cos(angle);
+    const dy = Math.sin(angle);
+    const edge = beamToWorldEdge(state.x, state.y, dx, dy);
+    const mx = mouse.x - state.x;
+    const my = mouse.y - state.y;
+    const along = mx * dx + my * dy;
+    if (along < 0 || along > edge.length) return false;
+    const perpendicular = Math.abs(mx * -dy + my * dx);
+    const halfWidth = (LASER_BASE_WIDTH + along * LASER_TAPER * laserGrowth()) / 2;
+    return perpendicular <= halfWidth;
+  }
+
+  function drawLaserFan(ctx) {
+    const growth = laserGrowth();
+    const color =
+      state.timer < LASER_TRACK_END || state.timer >= LASER_WHITE_END
+        ? "#ff0000"
+        : "#ffffff";
+    ctx.save();
+    ctx.globalAlpha = 1;
+
+    for (const offset of state.laserFan.offsets) {
+      const angle = state.laserFan.baseAngle + offset;
+      const dx = Math.cos(angle);
+      const dy = Math.sin(angle);
+      const edge = beamToWorldEdge(state.x, state.y, dx, dy);
+      const nx = -dy;
+      const ny = dx;
+      const startHalf = LASER_BASE_WIDTH / 2;
+      const endHalf = (LASER_BASE_WIDTH + edge.length * LASER_TAPER * growth) / 2;
+      ctx.beginPath();
+      ctx.moveTo(state.x + nx * startHalf, state.y + ny * startHalf);
+      ctx.lineTo(edge.x + nx * endHalf, edge.y + ny * endHalf);
+      ctx.lineTo(edge.x - nx * endHalf, edge.y - ny * endHalf);
+      ctx.lineTo(state.x - nx * startHalf, state.y - ny * startHalf);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
   function firePellet(
@@ -238,7 +328,8 @@ export function setup(host, hardMode) {
       }
 
       if (state.timer >= state.shootDuration) {
-        startIdle();
+        if (spreadshotActive[0]) startLaserFan();
+        else startIdle();
         if (!state.layerChange[1]) {
           state.layers = state.enrage
             ? GuardianEnragedIdle
@@ -247,6 +338,28 @@ export function setup(host, hardMode) {
           state.layerChange[1] = true;
         }
       }
+    } else if (state.mode === "laserFan") {
+      /* ===== SPREADSHOT LASERS ===== */
+      if (state.timer < LASER_TRACK_END) {
+        state.laserFan.baseAngle = Math.atan2(
+          mouse.y - state.y,
+          mouse.x - state.x,
+        );
+      }
+      if (
+        state.timer >= LASER_WHITE_END &&
+        state.timer < LASER_ACTIVE_END &&
+        !state.laserFan.hit
+      ) {
+        for (const offset of state.laserFan.offsets) {
+          if (cursorTouchesLaser(state.laserFan.baseAngle + offset)) {
+            state.laserFan.hit = true;
+            death("Guardian");
+            break;
+          }
+        }
+      }
+      if (state.timer >= LASER_ACTIVE_END) startIdle();
     } else if (state.mode === "idle") {
       /* ===== IDLE ===== */
       if (state.timer >= state.IDLE_TIME) {
@@ -371,6 +484,10 @@ export function setup(host, hardMode) {
         100,
         100,
       );
+    }
+
+    if (state.mode === "laserFan") {
+      drawLaserFan(ctx);
     }
 
     if (state.shootCirc < 30 && !uldm) {

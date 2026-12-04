@@ -45,6 +45,7 @@ async function loadAssets() {
   await loadBatch(Waterplanetpink, "Waterplanet-pink", 100);
 }
 
+const waterPlanetPositions = [];
 export function setup(host, hardMode) {
   loadAssets();
   const state = {
@@ -118,17 +119,21 @@ export function setup(host, hardMode) {
     },
   };
 
+  waterPlanetPositions.push(state);
+
   function applyMutualRepulsion(dt) {
-    const blue = state.blueMart;
-    const pink = state.pinkMart;
-    if (!blue.initialized || !pink.initialized) return;
+    const ownMarts = [state.blueMart, state.pinkMart];
+    const ownIndex = waterPlanetPositions.indexOf(state);
 
-    const dx = pink.x - blue.x;
-    const dy = pink.y - blue.y;
-    const dist = Math.hypot(dx, dy);
-    const minDist = blue.size * 0.5 + pink.size * 0.5;
+    function repel(first, second) {
+      if (!first.initialized || !second.initialized) return;
 
-    if (dist < minDist) {
+      const dx = second.x - first.x;
+      const dy = second.y - first.y;
+      const dist = Math.hypot(dx, dy);
+      const minDist = first.size * 0.5 + second.size * 0.5;
+      if (dist >= minDist) return;
+
       let nx;
       let ny;
       if (dist < 0.001) {
@@ -143,24 +148,34 @@ export function setup(host, hardMode) {
         MAX_REPEL_ACCEL,
         (minDist - dist) * REPEL_ACCEL_PER_PX,
       );
-      blue.repelVx -= nx * accel * dt;
-      blue.repelVy -= ny * accel * dt;
-      pink.repelVx += nx * accel * dt;
-      pink.repelVy += ny * accel * dt;
+      first.repelVx -= nx * accel * dt;
+      first.repelVy -= ny * accel * dt;
+      second.repelVx += nx * accel * dt;
+      second.repelVy += ny * accel * dt;
+    }
+
+    repel(state.blueMart, state.pinkMart);
+    for (let i = ownIndex + 1; i < waterPlanetPositions.length; i++) {
+      const other = waterPlanetPositions[i];
+      for (const ownMart of ownMarts) {
+        for (const otherMart of [other.blueMart, other.pinkMart]) {
+          repel(ownMart, otherMart);
+        }
+      }
     }
 
     const decay = Math.exp(-REPEL_DAMPING * dt);
-    for (const s of [blue, pink]) {
-      const speed = Math.hypot(s.repelVx, s.repelVy);
+    for (const mart of ownMarts) {
+      const speed = Math.hypot(mart.repelVx, mart.repelVy);
       if (speed > MAX_REPEL_SPEED) {
         const scale = MAX_REPEL_SPEED / speed;
-        s.repelVx *= scale;
-        s.repelVy *= scale;
+        mart.repelVx *= scale;
+        mart.repelVy *= scale;
       }
-      s.x += s.repelVx * dt;
-      s.y += s.repelVy * dt;
-      s.repelVx *= decay;
-      s.repelVy *= decay;
+      mart.x += mart.repelVx * dt;
+      mart.y += mart.repelVy * dt;
+      mart.repelVx *= decay;
+      mart.repelVy *= decay;
     }
   }
 
@@ -191,8 +206,6 @@ export function setup(host, hardMode) {
       }
       if (!s.martSlided && martSlideActive[0]) {
         s.martSlided = true;
-        s.layers = MartSlideAnimation;
-        s.layer = s.layers.length;
         if (s.sound) {
           s.sound();
           s.sound = null;
@@ -231,16 +244,17 @@ export function setup(host, hardMode) {
       dy = mouse.y - s.y;
 
       const dist = Math.hypot(dx, dy);
-
       if (dist <= s.size * 0.5) {
-        if (!martSlideActive[0]) {
-          if (gravityTime[0] == 0) {
-            gravityTime[0] += 15;
-            higherGravity[0] = true;
-          }
-        } else {
+        if (gravityTime[0] == 0) {
+          gravityTime[0] += 15;
+          higherGravity[0] = true;
+        }
+        if (martSlideActive[0]) {
           moveCamera(-s.vx * dt, -s.vy * dt);
         }
+        s.opacity = 0.5;
+      } else {
+        s.opacity = Math.min(1, dist / s.size);
       }
 
       if (s.mode === "target") {
@@ -348,8 +362,6 @@ export function setup(host, hardMode) {
       }
       if (!s.martSlided && martSlideActive[0]) {
         s.martSlided = true;
-        s.layers = MartSlideAnimation;
-        s.layer = s.layers.length;
         if (s.sound) {
           s.sound();
           s.sound = null;
@@ -390,14 +402,16 @@ export function setup(host, hardMode) {
       const dist = Math.hypot(dx, dy);
 
       if (dist <= s.size * 0.5) {
-        if (!martSlideActive[0]) {
-          if (gravityTime[0] == 0) {
-            gravityTime[0] += 15;
-            lowerGravity[0] = true;
-          }
-        } else {
+        if (gravityTime[0] == 0) {
+          gravityTime[0] += 15;
+          lowerGravity[0] = true;
+        }
+        if (martSlideActive[0]) {
           moveCamera(-s.vx * dt, -s.vy * dt);
         }
+        s.opacity = 0.5;
+      } else {
+        s.opacity = Math.min(1, dist / s.size);
       }
 
       if (s.mode === "target") {
@@ -495,10 +509,10 @@ export function setup(host, hardMode) {
     if (s.enemy) {
       ctx.drawImage(
         s.enemy,
-        Math.round(s.x - s.size / 2),
-        Math.round(s.y - s.size / 2),
-        Math.round(s.size),
-        Math.round(s.size),
+        Math.round(s.x - s.size * 0.55),
+        Math.round(s.y - s.size * 0.55),
+        Math.round(s.size * 1.1),
+        Math.round(s.size * 1.1),
       );
     }
     ctx.restore();
@@ -510,15 +524,19 @@ export function setup(host, hardMode) {
     if (s.enemy) {
       ctx.drawImage(
         s.enemy,
-        Math.round(s.x - s.size / 2),
-        Math.round(s.y - s.size / 2),
-        Math.round(s.size),
-        Math.round(s.size),
+        Math.round(s.x - s.size * 0.55),
+        Math.round(s.y - s.size * 0.55),
+        Math.round(s.size * 1.1),
+        Math.round(s.size * 1.1),
       );
     }
     ctx.restore();
   }
 
   const unregister = host.register({ update, draw });
-  return unregister;
+  return () => {
+    unregister();
+    const index = waterPlanetPositions.indexOf(state);
+    if (index !== -1) waterPlanetPositions.splice(index, 1);
+  };
 }

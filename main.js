@@ -85,6 +85,7 @@ import { redactedActive, setup as spawnNIL } from "./Enemies/NIL.js";
 import {
   shotgunGuardianActive,
   setup as spawnGuardian,
+  spreadshotActive,
 } from "./Enemies/Guardian.js";
 import {
   malfunctionActive,
@@ -829,7 +830,7 @@ const ENTITY_POOL = [
     },
     start: 0,
     src: "./ASSET/Enemies/MartSlide.png",
-    desc: "He's building up momentum!",
+    desc: "Mart no longer kills on contact. Mart builds up immense momentum, pushing unsuspecting players that get in the way. Marts can no longer merge.",
     chaosOnly: true,
     curseType: true,
   },
@@ -841,7 +842,7 @@ const ENTITY_POOL = [
     },
     start: 0,
     src: "./ASSET/Enemies/Shotgun.png",
-    desc: "Guardian will fire a spread of bullets rather than a volley.",
+    desc: "Guardian will fire a spread of bullets rather than a volley. Increases Guardian's bullet size.",
     chaosOnly: true,
     curseType: true,
   },
@@ -865,7 +866,7 @@ const ENTITY_POOL = [
     },
     start: 0,
     src: "./ASSET/Enemies/BalletofBlades.png",
-    desc: "Voidbreaker summons more swords around you before striking, be mindful of the order as the swords launch at an extreme rate.",
+    desc: "Voidbreaker now summons multiple volleys of swords around you before striking, striking in the order summoned. Volleys are summoned with an additional sword. The swords launch at an extreme rate. Increases the cooldown.",
     chaosOnly: true,
     curseType: true,
   },
@@ -877,7 +878,7 @@ const ENTITY_POOL = [
     },
     start: 0,
     src: "./ASSET/Enemies/BladeBombardment.png",
-    desc: "Voidbreaker fires more swords at once, the swords themselves are faster, but the summoning is much slower and increases the cooldown.",
+    desc: "Voidbreaker now fires an additional sword and volley, the swords themselves are faster, but summoning is much slower. Increases the cooldown.",
     chaosOnly: true,
     curseType: true,
   },
@@ -888,7 +889,7 @@ const ENTITY_POOL = [
     },
     start: 0,
     src: "./ASSET/Enemies/LostEmbers.png",
-    desc: "Kolóna will no longer show a number while counting. Pay attention.",
+    desc: "Kolóna will no longer show a number while counting.",
     chaosOnly: true,
     curseType: true,
   },
@@ -929,7 +930,17 @@ const ENTITY_POOL = [
     chaosOnly: true,
     curseType: true,
   },
-  // Spreadshot
+  {
+    name: "SpreadShot",
+    spawn: () => {
+      spreadshotActive[0] = true;
+    },
+    start: 0,
+    src: "./ASSET/Enemies/SpreadShot.png",
+    desc: "Guardian now fires 3 spread-out horizontal lasers after shooting a full volley.",
+    chaosOnly: true,
+    curseType: true,
+  },
   {
     name: "Cascade",
     spawn: () => spawnCascade(entityHost, casualMode, hardMode),

@@ -51,7 +51,7 @@ v Lost embers
 v Redacted
 v Rebirth
 v Fast springer
-x Spreadshot
+v Spreadshot
 divine curses
 v They're here
 v Water pad
