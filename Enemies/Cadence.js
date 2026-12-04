@@ -380,7 +380,7 @@ export function setup(host, hardMode, deafMode) {
 
     const size = state.layers == CadenceEnragedPatch5 ? 400 : 200;
     ESP(state.x, state.y, size, "cadence");
-    if (state.enemy) {
+    if (state.enemy && state.enemy.complete && state.enemy.naturalWidth > 0) {
       ctx.drawImage(state.enemy, sx - size / 2, sy - size / 2, size, size);
     }
 

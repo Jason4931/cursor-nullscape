@@ -436,7 +436,9 @@ export function setup(host) {
 
     ctx.globalAlpha = state.opacity;
     ESP(state.x, state.y, 400, "quartz");
-    ctx.drawImage(state.enemy, state.x - 200, state.y - 200, 400, 400);
+    if (state.enemy && state.enemy.complete && state.enemy.naturalWidth > 0) {
+      ctx.drawImage(state.enemy, state.x - 200, state.y - 200, 400, 400);
+    }
 
     ctx.restore();
   }

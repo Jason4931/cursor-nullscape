@@ -339,7 +339,7 @@ export function setup(host, casualMode) {
     if (heavyCorrupt && !uldm) {
       ctx.save();
       ctx.translate(Math.round(state.x), Math.round(state.y));
-      if (state.Flesheddraw) {
+      if (state.Flesheddraw && state.Flesheddraw.complete && state.Flesheddraw.naturalWidth > 0) {
         ctx.drawImage(
           state.Flesheddraw,
           Math.round(-RING_RADIUS * 1.3),
@@ -380,7 +380,7 @@ export function setup(host, casualMode) {
     ctx.restore();
     ctx.save();
     ctx.translate(Math.round(state.x), Math.round(state.y));
-    if (state.Firedraw) {
+    if (state.Firedraw && state.Firedraw.complete && state.Firedraw.naturalWidth > 0) {
       ctx.drawImage(
         state.Firedraw,
         Math.round(-RING_RADIUS * 0.667),
@@ -424,7 +424,7 @@ export function setup(host, casualMode) {
         Math.round(state.y + RING_RADIUS * 1.25),
       );
       ctx.scale(1, Math.max(0, Math.min(1, (state.timer - 0.25) * 4)));
-      if (state.Textdraw) {
+      if (state.Textdraw && state.Textdraw.complete && state.Textdraw.naturalWidth > 0) {
         ctx.drawImage(
           state.Textdraw,
           Math.round(-RING_RADIUS * 1.5),
@@ -437,7 +437,7 @@ export function setup(host, casualMode) {
     }
 
     if (state.phase === "strike" && state.showEntity && state.Eyesdraw) {
-      if (state.Eyesdraw) {
+      if (state.Eyesdraw && state.Eyesdraw.complete && state.Eyesdraw.naturalWidth > 0) {
         ctx.drawImage(
           state.Eyesdraw,
           Math.round(state.x - RING_RADIUS * 0.5),

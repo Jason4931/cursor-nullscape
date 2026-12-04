@@ -506,7 +506,7 @@ export function setup(host, hardMode) {
     ctx.save();
     ctx.globalAlpha = s.opacity;
     ESP(s.x, s.y, s.size, "mart");
-    if (s.enemy) {
+    if (s.enemy && s.enemy.complete && s.enemy.naturalWidth > 0) {
       ctx.drawImage(
         s.enemy,
         Math.round(s.x - s.size * 0.55),
@@ -521,7 +521,7 @@ export function setup(host, hardMode) {
     ctx.save();
     ctx.globalAlpha = s.opacity;
     ESP(s.x, s.y, s.size, "mart");
-    if (s.enemy) {
+    if (s.enemy && s.enemy.complete && s.enemy.naturalWidth > 0) {
       ctx.drawImage(
         s.enemy,
         Math.round(s.x - s.size * 0.55),

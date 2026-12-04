@@ -132,10 +132,7 @@ export function setup(host, hardMode) {
     state.laserFan.offsets = state.enrage
       ? [-Math.PI / 4, -Math.PI / 8, 0, Math.PI / 8, Math.PI / 4]
       : [-Math.PI / 8, 0, Math.PI / 8];
-    state.laserFan.baseAngle = Math.atan2(
-      mouse.y - state.y,
-      mouse.x - state.x,
-    );
+    state.laserFan.baseAngle = Math.atan2(mouse.y - state.y, mouse.x - state.x);
     state.laserFan.hit = false;
   }
 
@@ -162,7 +159,8 @@ export function setup(host, hardMode) {
     const along = mx * dx + my * dy;
     if (along < 0 || along > edge.length) return false;
     const perpendicular = Math.abs(mx * -dy + my * dx);
-    const halfWidth = (LASER_BASE_WIDTH + along * LASER_TAPER * laserGrowth()) / 2;
+    const halfWidth =
+      (LASER_BASE_WIDTH + along * LASER_TAPER * laserGrowth()) / 2;
     return perpendicular <= halfWidth;
   }
 
@@ -183,7 +181,8 @@ export function setup(host, hardMode) {
       const nx = -dy;
       const ny = dx;
       const startHalf = LASER_BASE_WIDTH / 2;
-      const endHalf = (LASER_BASE_WIDTH + edge.length * LASER_TAPER * growth) / 2;
+      const endHalf =
+        (LASER_BASE_WIDTH + edge.length * LASER_TAPER * growth) / 2;
       ctx.beginPath();
       ctx.moveTo(state.x + nx * startHalf, state.y + ny * startHalf);
       ctx.lineTo(edge.x + nx * endHalf, edge.y + ny * endHalf);
@@ -476,7 +475,7 @@ export function setup(host, hardMode) {
     }
 
     ESP(state.x, state.y, 100, "guardian");
-    if (state.enemy) {
+    if (state.enemy && state.enemy.complete && state.enemy.naturalWidth > 0) {
       ctx.drawImage(
         state.enemy,
         Math.round(state.x - 50),

@@ -442,7 +442,7 @@ export function setup(host, casualMode, hardMode) {
         ctx.save();
         ctx.globalAlpha = 0.5 * (1 - trail.age / 0.5);
         ctx.translate(Math.round(trail.x), Math.round(trail.y));
-        if (trail.image) {
+        if (trail.image && trail.image.complete && trail.image.naturalWidth > 0) {
           ctx.drawImage(
             trail.image,
             Math.round(-100 * 0.9),
@@ -455,7 +455,7 @@ export function setup(host, casualMode, hardMode) {
       }
     }
     ESP(state.x, state.y, 200, "voidboundguardian");
-    if (state.enemy) {
+    if (state.enemy && state.enemy.complete && state.enemy.naturalWidth > 0) {
       ctx.drawImage(
         state.enemy,
         Math.round(state.x - 100),

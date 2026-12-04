@@ -416,7 +416,12 @@ export function setup(host, hardMode, stack = 1, position = null) {
       ctx.restore();
     }
 
-    if (state.enemy && !state.explosionTriggered) {
+    if (
+      state.enemy &&
+      state.enemy.complete &&
+      state.enemy.naturalWidth > 0 &&
+      !state.explosionTriggered
+    ) {
       ESP(state.x, state.y, state.size, "redmart");
       ctx.drawImage(
         state.enemy,

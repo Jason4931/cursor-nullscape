@@ -348,7 +348,7 @@ export function setup(host, hardMode, rebirth = null) {
         ctx.save();
         ctx.globalAlpha = 0.5 * (1 - trail.age / 0.5);
         ctx.translate(Math.round(trail.x), Math.round(trail.y));
-        if (trail.image) {
+        if (trail.image && trail.image.complete && trail.image.naturalWidth > 0) {
           ctx.drawImage(
             trail.image,
             Math.round((-state.size / 2) * 0.9),
@@ -365,7 +365,7 @@ export function setup(host, hardMode, rebirth = null) {
     if (state.enemy) {
       const sizescale = state.layers == VBbabyLockOnTarget ? 1.5 : 1.2;
       ESP(state.x, state.y, state.size, "voidboundbaby");
-      if (state.enemy) {
+      if (state.enemy && state.enemy.complete && state.enemy.naturalWidth > 0) {
         ctx.drawImage(
           state.enemy,
           Math.round((-state.size / 2) * sizescale),

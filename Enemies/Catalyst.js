@@ -620,7 +620,7 @@ export function setup(host) {
       }
     }
     ESP(state.x, state.y, 200, "catalyst");
-    if (state.enemy) {
+    if (state.enemy && state.enemy.complete && state.enemy.naturalWidth > 0) {
       ctx.drawImage(
         state.enemy,
         Math.round(state.x - 100),
@@ -642,7 +642,7 @@ export function setup(host) {
         ctx.arc(0, 0, PELLET_RADIUS, 0, Math.PI * 2);
         ctx.fill();
       }
-      if (state.enemy) {
+      if (state.enemy && state.enemy.complete && state.enemy.naturalWidth > 0) {
         ctx.drawImage(
           state.enemy,
           -PELLET_RADIUS / 2,

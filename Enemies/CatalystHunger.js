@@ -294,7 +294,7 @@ export function setup(host, overshootBrake) {
       }
     }
 
-    if (state.enemy) {
+    if (state.enemy && state.enemy.complete && state.enemy.naturalWidth > 0) {
       ctx.drawImage(
         state.enemy,
         Math.round(state.x - 50),

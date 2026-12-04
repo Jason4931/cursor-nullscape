@@ -313,13 +313,15 @@ export function setup(host, stack, hardMode) {
         const height = state.size;
         const width = state.size;
         ESP(state.x, state.y, state.size, "husk");
-        ctx.drawImage(
-          state.enemy,
-          Math.round(p.x - width / 2),
-          Math.round(p.y - height / 2),
-          width,
-          height,
-        );
+        if (state.enemy && state.enemy.complete && state.enemy.naturalWidth > 0) {
+          ctx.drawImage(
+            state.enemy,
+            Math.round(p.x - width / 2),
+            Math.round(p.y - height / 2),
+            width,
+            height,
+          );
+        }
       } else {
         if (!uldm) {
           const grad = ctx.createRadialGradient(
@@ -349,13 +351,15 @@ export function setup(host, stack, hardMode) {
         const height = state.size * 1.25;
         const width = state.size * (2 / 3) * 1.25;
         ESP(state.x, state.y, state.size, "husk");
-        ctx.drawImage(
-          state.enemy,
-          Math.round(p.x - width / 2),
-          Math.round(p.y - height / 2),
-          width,
-          height,
-        );
+        if (state.enemy && state.enemy.complete && state.enemy.naturalWidth > 0) {
+          ctx.drawImage(
+            state.enemy,
+            Math.round(p.x - width / 2),
+            Math.round(p.y - height / 2),
+            width,
+            height,
+          );
+        }
       }
     }
 

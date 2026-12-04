@@ -260,7 +260,9 @@ export function setup(host, hardMode) {
       ctx.translate(Math.round(state.x), Math.round(state.y));
       ctx.rotate((state.rotation * Math.PI) / 180);
       const s = Math.round(state.currentSize);
-      ctx.drawImage(state.enemy, -Math.round(s / 2), -Math.round(s / 2), s, s);
+      if (state.enemy && state.enemy.complete && state.enemy.naturalWidth > 0) {
+        ctx.drawImage(state.enemy, -Math.round(s / 2), -Math.round(s / 2), s, s);
+      }
       ctx.restore();
 
       if (!uldm) {

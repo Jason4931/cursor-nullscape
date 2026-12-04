@@ -320,7 +320,7 @@ export function setup(host, hardMode, stack = 1, position = null) {
     }
 
     ESP(state.x, state.y, state.size, "mart");
-    if (state.enemy) {
+    if (state.enemy && state.enemy.complete && state.enemy.naturalWidth > 0) {
       ctx.drawImage(
         state.enemy,
         Math.round(state.x - state.size / 2),

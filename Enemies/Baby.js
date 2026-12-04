@@ -307,7 +307,7 @@ export function setup(host, hardMode, scale = 1) {
     ctx.save();
     ctx.translate(Math.round(state.x), Math.round(state.y));
     ESP(state.x, state.y, state.size, "baby");
-    if (state.enemy) {
+    if (state.enemy && state.enemy.complete && state.enemy.naturalWidth > 0) {
       ctx.drawImage(
         state.enemy,
         Math.round(-state.size / 2),

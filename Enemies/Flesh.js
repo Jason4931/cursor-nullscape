@@ -231,13 +231,15 @@ export function setup(host, hardMode) {
     ctx.globalAlpha = state.opacity;
 
     ESP(state.x, state.y, state.size, "flesh");
-    ctx.drawImage(
-      state.enemy,
-      Math.round(state.x - state.size / 2),
-      Math.round(state.y - state.size / 2),
-      Math.round(state.size),
-      Math.round(state.size),
-    );
+    if (state.enemy && state.enemy.complete && state.enemy.naturalWidth > 0) {
+      ctx.drawImage(
+        state.enemy,
+        Math.round(state.x - state.size / 2),
+        Math.round(state.y - state.size / 2),
+        Math.round(state.size),
+        Math.round(state.size),
+      );
+    }
     const gradient = ctx.createRadialGradient(
       state.x,
       state.y,

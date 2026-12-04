@@ -358,7 +358,7 @@ export function setup(host, hardMode) {
     const size = state.layers == CadenceEnragedPatch5 ? 400 : 200;
     ctx.save();
     ctx.filter = "sepia(100%) saturate(5000%) hue-rotate(-5deg)";
-    if (state.enemy) {
+    if (state.enemy && state.enemy.complete && state.enemy.naturalWidth > 0) {
       ctx.drawImage(state.enemy, sx - size / 2, sy - size / 2, size, size);
     }
     ctx.restore();

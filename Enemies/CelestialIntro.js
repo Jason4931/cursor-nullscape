@@ -331,7 +331,7 @@ export function setup(host) {
 
       ctx.save();
       ctx.translate(Math.round(x), Math.round(y));
-      if (state.enemy) {
+      if (state.enemy && state.enemy.complete && state.enemy.naturalWidth > 0) {
         ctx.drawImage(
           state.enemy,
           Math.round(-celestialSize / 2),

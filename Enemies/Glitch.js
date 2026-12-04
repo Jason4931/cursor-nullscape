@@ -82,13 +82,15 @@ export function setup(host, insanelyFast = false) {
 
     ctx.translate(state.x, state.y);
     ctx.rotate(Math.random() * Math.PI * 2);
-    ctx.drawImage(
-      state.enemy,
-      Math.round(-state.size / 2),
-      Math.round(-state.size / 2),
-      Math.round(state.size),
-      Math.round(state.size),
-    );
+    if (state.enemy && state.enemy.complete && state.enemy.naturalWidth > 0) {
+      ctx.drawImage(
+        state.enemy,
+        Math.round(-state.size / 2),
+        Math.round(-state.size / 2),
+        Math.round(state.size),
+        Math.round(state.size),
+      );
+    }
 
     ctx.restore();
   }

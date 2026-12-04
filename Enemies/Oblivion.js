@@ -283,7 +283,9 @@ export function setup(host, showFloor, casualMode, hardMode) {
         ctx.save();
         ctx.translate(particle.x, particle.y);
         ctx.rotate(particle.rot);
-        if (particle.img) ctx.drawImage(particle.img, 0, 0);
+        if (particle.img && particle.img.complete && particle.img.naturalWidth > 0) {
+          ctx.drawImage(particle.img, 0, 0);
+        }
         ctx.restore();
       }
     }
@@ -304,13 +306,15 @@ export function setup(host, showFloor, casualMode, hardMode) {
       ctx.globalAlpha = meterAlpha;
       ctx.translate(meterX + meterWidth / 2, meterY + meterHeight / 2);
       ctx.rotate((Math.random() * 2 - 1) * shake * 0.003);
-      ctx.drawImage(
-        state.meter,
-        -meterWidth / 2,
-        -meterHeight / 2,
-        meterWidth,
-        meterHeight,
-      );
+      if (state.meter && state.meter.complete && state.meter.naturalWidth > 0) {
+        ctx.drawImage(
+          state.meter,
+          -meterWidth / 2,
+          -meterHeight / 2,
+          meterWidth,
+          meterHeight,
+        );
+      }
       ctx.restore();
     }
     if (state.deathVfxTime >= 0) {

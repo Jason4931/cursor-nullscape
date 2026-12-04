@@ -23528,7 +23528,7 @@ export function setup(
       ctx.save();
       ctx.translate(state.enemyX, state.enemyY);
       const size = 700 * state.enemyScale;
-      if (state.enemy) {
+      if (state.enemy && state.enemy.complete && state.enemy.naturalWidth > 0) {
         ctx.drawImage(state.enemy, -size / 2, -size / 2, size, size);
       }
       ctx.restore();

@@ -427,13 +427,15 @@ export function setup(host, casualMode, hardMode, deafMode) {
 
     const size = Math.round(state.size * 0.8);
     ESP(state.x, state.y, state.size * 1.2, "telefragger");
-    ctx.drawImage(
-      state.enemy,
-      Math.round(-size / 2),
-      Math.round(-size / 2),
-      size,
-      size,
-    );
+    if (state.enemy && state.enemy.complete && state.enemy.naturalWidth > 0) {
+      ctx.drawImage(
+        state.enemy,
+        Math.round(-size / 2),
+        Math.round(-size / 2),
+        size,
+        size,
+      );
+    }
 
     ctx.restore();
   }

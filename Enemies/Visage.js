@@ -222,13 +222,15 @@ export function setup(host) {
     const cam = getCameraPos();
 
     ESP(state.x, state.y, state.size, "visage");
-    ctx.drawImage(
-      state.enemy,
-      Math.round(state.x - state.size / 2),
-      Math.round(state.y - state.size / 2),
-      Math.round(state.size),
-      Math.round(state.size),
-    );
+    if (state.enemy && state.enemy.complete && state.enemy.naturalWidth > 0) {
+      ctx.drawImage(
+        state.enemy,
+        Math.round(state.x - state.size / 2),
+        Math.round(state.y - state.size / 2),
+        Math.round(state.size),
+        Math.round(state.size),
+      );
+    }
 
     if (state.dying) {
       const t = state.deathTimer;

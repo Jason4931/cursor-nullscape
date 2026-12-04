@@ -322,7 +322,7 @@ export function setup(host, hardMode, immunebell) {
       ctx.save();
       ctx.translate(Math.round(state.x), Math.round(state.y));
       ESP(state.x, state.y, state.size, "bell");
-      if (state.enemy) {
+      if (state.enemy && state.enemy.complete && state.enemy.naturalWidth > 0) {
         ctx.drawImage(
           state.enemy,
           Math.round(-s / 2),

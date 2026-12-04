@@ -316,13 +316,15 @@ export function setup(host, deafMode) {
     ctx.save();
     ctx.globalAlpha = state.opacity;
 
-    ctx.drawImage(
-      state.enemy,
-      Math.round(state.x - state.size / 2),
-      Math.round(state.y - state.size / 2),
-      Math.round(state.size),
-      Math.round(state.size),
-    );
+    if (state.enemy && state.enemy.complete && state.enemy.naturalWidth > 0) {
+      ctx.drawImage(
+        state.enemy,
+        Math.round(state.x - state.size / 2),
+        Math.round(state.y - state.size / 2),
+        Math.round(state.size),
+        Math.round(state.size),
+      );
+    }
 
     const dist = Math.hypot(mouse.x - state.x, mouse.y - state.y);
 
