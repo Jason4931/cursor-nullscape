@@ -130,8 +130,8 @@ export function setup(host, hardMode) {
     state.mode = "laserFan";
     state.timer = 0;
     state.laserFan.offsets = state.enrage
-      ? [-Math.PI / 3, -Math.PI / 6, 0, Math.PI / 6, Math.PI / 3]
-      : [-Math.PI / 6, 0, Math.PI / 6];
+      ? [-Math.PI / 4, -Math.PI / 8, 0, Math.PI / 8, Math.PI / 4]
+      : [-Math.PI / 8, 0, Math.PI / 8];
     state.laserFan.baseAngle = Math.atan2(
       mouse.y - state.y,
       mouse.x - state.x,
@@ -251,10 +251,10 @@ export function setup(host, hardMode) {
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     state.timer += dt;
-    if (hardMode) {
-      state.opacity -= dt;
-      if (state.opacity < 0) state.opacity = 0;
-    }
+    // if (hardMode) {
+    //   state.opacity -= dt;
+    //   if (state.opacity < 0) state.opacity = 0;
+    // }
     state.layer++;
     if (state.layer > state.layers.length) state.layer = 1;
     state.enemy = state.layers[state.layer - 1];
