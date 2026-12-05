@@ -530,7 +530,7 @@ export function setup(host, hardMode) {
       ctx.drawImage(
         s.enemy,
         Math.round(s.x - s.size * 0.6),
-        Math.round(s.y - s.size * 0.6),
+        Math.round(s.y - s.size * 0.65),
         Math.round(s.size * 1.2),
         Math.round(s.size * 1.2),
       );
@@ -561,7 +561,7 @@ export function setup(host, hardMode) {
       ctx.drawImage(
         s.enemy,
         Math.round(s.x - s.size * 0.6),
-        Math.round(s.y - s.size * 0.6),
+        Math.round(s.y - s.size * 0.65),
         Math.round(s.size * 1.2),
         Math.round(s.size * 1.2),
       );
