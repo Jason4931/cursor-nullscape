@@ -529,10 +529,10 @@ export function setup(host, hardMode) {
     if (s.enemy && s.enemy.complete && s.enemy.naturalWidth > 0) {
       ctx.drawImage(
         s.enemy,
-        Math.round(s.x - s.size * 0.5),
-        Math.round(s.y - s.size * 0.5),
-        Math.round(s.size),
-        Math.round(s.size),
+        Math.round(s.x - s.size * 0.6),
+        Math.round(s.y - s.size * 0.6),
+        Math.round(s.size * 1.2),
+        Math.round(s.size * 1.2),
       );
     }
     ctx.restore();
@@ -560,10 +560,10 @@ export function setup(host, hardMode) {
     if (s.enemy && s.enemy.complete && s.enemy.naturalWidth > 0) {
       ctx.drawImage(
         s.enemy,
-        Math.round(s.x - s.size * 0.5),
-        Math.round(s.y - s.size * 0.5),
-        Math.round(s.size),
-        Math.round(s.size),
+        Math.round(s.x - s.size * 0.6),
+        Math.round(s.y - s.size * 0.6),
+        Math.round(s.size * 1.2),
+        Math.round(s.size * 1.2),
       );
     }
     ctx.restore();
