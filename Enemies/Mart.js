@@ -308,7 +308,7 @@ export function setup(host, hardMode, stack = 1, position = null) {
 
       grad.addColorStop(0, "rgba(67,174,255,0)");
       grad.addColorStop(0.5, "rgba(67,174,255,0)");
-      grad.addColorStop(1, "rgba(67,174,255,0.75)");
+      grad.addColorStop(1, "rgba(67,174,255,0.5)");
 
       ctx.beginPath();
       ctx.ellipse(0, 0, w / 2, h / 2, 0, 0, Math.PI * 2);

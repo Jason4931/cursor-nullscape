@@ -81,6 +81,7 @@ export function setup(host, hardMode) {
 
       sound: null,
       wobbleTime: 0,
+      ovalRotation: 0,
       _targetDuration: 9 + Math.random(),
     },
     pinkMart: {
@@ -115,6 +116,7 @@ export function setup(host, hardMode) {
 
       sound: null,
       wobbleTime: 0,
+      ovalRotation: 0,
       _targetDuration: 9 + Math.random(),
     },
   };
@@ -216,6 +218,7 @@ export function setup(host, hardMode) {
       if (s.layer > s.layers.length) s.layer = 1;
       s.enemy = s.layers[s.layer - 1];
 
+      s.ovalRotation += dt * 2;
       s.modeTimer += dt;
       s.wobbleTime += dt;
 
@@ -254,7 +257,7 @@ export function setup(host, hardMode) {
         }
         s.opacity = 0.5;
       } else {
-        s.opacity = Math.min(1, dist / s.size);
+        s.opacity = Math.min(1, Math.max(0.5, dist / (s.size * 1.5)));
       }
 
       if (s.mode === "target") {
@@ -372,6 +375,7 @@ export function setup(host, hardMode) {
       if (s.layer > s.layers.length) s.layer = 1;
       s.enemy = s.layers[s.layer - 1];
 
+      s.ovalRotation += dt * 2;
       s.modeTimer += dt;
       s.wobbleTime += dt;
 
@@ -411,7 +415,7 @@ export function setup(host, hardMode) {
         }
         s.opacity = 0.5;
       } else {
-        s.opacity = Math.min(1, dist / s.size);
+        s.opacity = Math.min(1, Math.max(0.5, dist / (s.size * 1.5)));
       }
 
       if (s.mode === "target") {
@@ -505,14 +509,30 @@ export function setup(host, hardMode) {
     let s = state.blueMart;
     ctx.save();
     ctx.globalAlpha = s.opacity;
+    {
+      ctx.save();
+      ctx.translate(Math.round(s.x), Math.round(s.y));
+      ctx.rotate(s.ovalRotation);
+      const w = s.size * 0.9;
+      const h = s.size;
+      const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, Math.max(w, h) / 2);
+      grad.addColorStop(0, "rgba(0,0,255,0)");
+      grad.addColorStop(0.5, "rgba(0,0,255,0)");
+      grad.addColorStop(1, "rgba(0,0,255,0.5)");
+      ctx.beginPath();
+      ctx.ellipse(0, 0, w / 2, h / 2, 0, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.restore();
+    }
     ESP(s.x, s.y, s.size, "mart");
     if (s.enemy && s.enemy.complete && s.enemy.naturalWidth > 0) {
       ctx.drawImage(
         s.enemy,
-        Math.round(s.x - s.size * 0.55),
-        Math.round(s.y - s.size * 0.55),
-        Math.round(s.size * 1.1),
-        Math.round(s.size * 1.1),
+        Math.round(s.x - s.size * 0.5),
+        Math.round(s.y - s.size * 0.5),
+        Math.round(s.size),
+        Math.round(s.size),
       );
     }
     ctx.restore();
@@ -520,14 +540,30 @@ export function setup(host, hardMode) {
     s = state.pinkMart;
     ctx.save();
     ctx.globalAlpha = s.opacity;
+    {
+      ctx.save();
+      ctx.translate(Math.round(s.x), Math.round(s.y));
+      ctx.rotate(s.ovalRotation);
+      const w = s.size * 0.9;
+      const h = s.size;
+      const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, Math.max(w, h) / 2);
+      grad.addColorStop(0, "rgba(255,0,255,0)");
+      grad.addColorStop(0.5, "rgba(255,0,255,0)");
+      grad.addColorStop(1, "rgba(255,0,255,0.5)");
+      ctx.beginPath();
+      ctx.ellipse(0, 0, w / 2, h / 2, 0, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.restore();
+    }
     ESP(s.x, s.y, s.size, "mart");
     if (s.enemy && s.enemy.complete && s.enemy.naturalWidth > 0) {
       ctx.drawImage(
         s.enemy,
-        Math.round(s.x - s.size * 0.55),
-        Math.round(s.y - s.size * 0.55),
-        Math.round(s.size * 1.1),
-        Math.round(s.size * 1.1),
+        Math.round(s.x - s.size * 0.5),
+        Math.round(s.y - s.size * 0.5),
+        Math.round(s.size),
+        Math.round(s.size),
       );
     }
     ctx.restore();
