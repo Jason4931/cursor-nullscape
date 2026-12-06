@@ -1279,31 +1279,31 @@ function toggle(id, fn) {
   };
 }
 function setGraphicsLow() {
-  REGEN_BUDGET = 8;
+  REGEN_BUDGET = 10;
   REGEN_INTERVAL = 400;
-  DESPAWN_RADIUS = SUPER_TILE * TILE * 6;
-  RESPAWN_RADIUS = SUPER_TILE * TILE * 4.5;
-  RENDER_RADIUS = blindnessMode ? 200 : RESPAWN_RADIUS * 1.3;
+  DESPAWN_RADIUS = SUPER_TILE * TILE * 6 * 3;
+  RESPAWN_RADIUS = SUPER_TILE * TILE * 5 * 3;
+  RENDER_RADIUS = blindnessMode ? 200 : RESPAWN_RADIUS * 1.25;
 }
 function setGraphicsMedium() {
-  REGEN_BUDGET = 12;
+  REGEN_BUDGET = 20;
   REGEN_INTERVAL = 300;
-  DESPAWN_RADIUS = SUPER_TILE * TILE * 7.5;
-  RESPAWN_RADIUS = SUPER_TILE * TILE * 6;
-  RENDER_RADIUS = blindnessMode ? 200 : RESPAWN_RADIUS * 1.3;
+  DESPAWN_RADIUS = SUPER_TILE * TILE * 8 * 3;
+  RESPAWN_RADIUS = SUPER_TILE * TILE * 7 * 3;
+  RENDER_RADIUS = blindnessMode ? 200 : RESPAWN_RADIUS * 1.25;
 }
 function setGraphicsHigh() {
-  REGEN_BUDGET = 18;
-  REGEN_INTERVAL = 180;
-  DESPAWN_RADIUS = SUPER_TILE * TILE * 10;
-  RESPAWN_RADIUS = SUPER_TILE * TILE * 8;
-  RENDER_RADIUS = blindnessMode ? 200 : RESPAWN_RADIUS * 1.3;
+  REGEN_BUDGET = 30;
+  REGEN_INTERVAL = 200;
+  DESPAWN_RADIUS = SUPER_TILE * TILE * 10 * 3;
+  RESPAWN_RADIUS = SUPER_TILE * TILE * 9 * 3;
+  RENDER_RADIUS = blindnessMode ? 200 : RESPAWN_RADIUS * 1.25;
 }
 function setGraphicsUltra() {
-  REGEN_BUDGET = 28;
+  REGEN_BUDGET = 40;
   REGEN_INTERVAL = 100;
-  DESPAWN_RADIUS = SUPER_TILE * TILE * 14;
-  RESPAWN_RADIUS = SUPER_TILE * TILE * 11;
+  DESPAWN_RADIUS = SUPER_TILE * TILE * 12 * 3;
+  RESPAWN_RADIUS = SUPER_TILE * TILE * 11 * 3;
   RENDER_RADIUS = blindnessMode ? 200 : RESPAWN_RADIUS * 10;
 }
 
@@ -1598,7 +1598,7 @@ const GIFT_SIZE = 30;
 let HIT_RADIUS = GIFT_SIZE;
 let cameraRadius = 0.4;
 let dynamicHitRadius;
-const SUPER_TILE = 9;
+const SUPER_TILE = 3;
 let lagDebt = 0;
 let lagFactor = 1;
 
@@ -2241,7 +2241,7 @@ img.addEventListener("click", () => {
 });
 
 /* ===== REGEN THROTTLE ===== */
-let REGEN_BUDGET = 8;
+let REGEN_BUDGET = 10;
 let REGEN_INTERVAL = 400;
 let lastRegenTime = 0;
 
@@ -2257,13 +2257,16 @@ export const TILE = WORLD_WIDTH / MAP_TILES_X;
 let prevMouseWorld = { x: 0, y: 0 };
 
 /* radii use TILE (world units) */
-let DESPAWN_RADIUS = SUPER_TILE * TILE * 6;
-let RESPAWN_RADIUS = SUPER_TILE * TILE * 4.5;
-let RENDER_RADIUS = RESPAWN_RADIUS * 1.3;
+let DESPAWN_RADIUS = SUPER_TILE * TILE * 6 * 3;
+let RESPAWN_RADIUS = SUPER_TILE * TILE * 5 * 3;
+let RENDER_RADIUS = blindnessMode ? 200 : RESPAWN_RADIUS * 1.25;
 
 /* ===== MAP OCCUPANCY ===== */
 const superOccupied = Array.from({ length: SUPER_H }, () =>
   Array(SUPER_W).fill(false),
+);
+const superOwner = Array.from({ length: SUPER_H }, () =>
+  Array(SUPER_W).fill(null),
 );
 
 /* ===== STATE ===== */
@@ -2281,6 +2284,41 @@ let slownessTime = 0;
 /* ===== TILE DATA ===== */
 let giftPositions = [];
 let floorTiles = [];
+const giftIndex = new Map();
+const floorTileIndex = new Map();
+
+function addGift(gift) {
+  giftIndex.set(gift, giftPositions.length);
+  giftPositions.push(gift);
+}
+function removeGift(gift) {
+  const i = giftIndex.get(gift);
+  if (i === undefined) return;
+  const last = giftPositions.length - 1;
+  if (i !== last) {
+    const swapped = giftPositions[last];
+    giftPositions[i] = swapped;
+    giftIndex.set(swapped, i);
+  }
+  giftPositions.pop();
+  giftIndex.delete(gift);
+}
+function addFloorTile(tile) {
+  floorTileIndex.set(tile, floorTiles.length);
+  floorTiles.push(tile);
+}
+function removeFloorTile(tile) {
+  const i = floorTileIndex.get(tile);
+  if (i === undefined) return;
+  const last = floorTiles.length - 1;
+  if (i !== last) {
+    const swapped = floorTiles[last];
+    floorTiles[i] = swapped;
+    floorTileIndex.set(swapped, i);
+  }
+  floorTiles.pop();
+  floorTileIndex.delete(tile);
+}
 
 /* ===== PATTERN STATE ===== */
 const patternsState = new Map();
@@ -3000,11 +3038,12 @@ function countPatterns(length) {
 }
 
 function findReplacementSlot(mouseWorld) {
+  const r2 = (DESPAWN_RADIUS * 1.2) ** 2;
   for (const p of patternsState.values()) {
-    const c = patternCenter(p.sx, p.sy);
-    const d = Math.hypot(c.x - mouseWorld.x, c.y - mouseWorld.y);
+    const dx = (p.sx * SUPER_TILE + SUPER_TILE / 2) * TILE - mouseWorld.x;
+    const dy = (p.sy * SUPER_TILE + SUPER_TILE / 2) * TILE - mouseWorld.y;
 
-    if (d > DESPAWN_RADIUS * 1.2) {
+    if (dx * dx + dy * dy > r2) {
       return p;
     }
   }
@@ -3012,44 +3051,24 @@ function findReplacementSlot(mouseWorld) {
 }
 
 function forceSpawn3x3(mouseWorld) {
-  const base3x3 = PATTERNS.filter(
-    (p) => p.length / SUPER_TILE === 3 && p[0].length / SUPER_TILE === 3,
-  );
-
-  if (!base3x3.length) return;
+  ensurePatternCaches();
+  if (!base3x3Patterns.length) return;
 
   const target = findReplacementSlot(mouseWorld);
   if (!target) return;
 
   destroyPattern(target);
 
-  const shuffled = pickPatternsBySize(base3x3);
-  for (let i = 0; i < shuffled.length; i++) {
-    const base = shuffled[i];
-    const baseIndex = PATTERNS.indexOf(base);
-    let pat = pickBiasedRotatedPattern(
-      baseIndex,
-      target.sx,
-      target.sy,
-      patternsState,
-    );
-    // fallback for initial / no-neighbor / no-9 cases
-    if (!pat) {
-      pat = pickRotatedPattern(baseIndex);
-    }
-
-    if (canPlaceSuper(target.sx, target.sy, pat)) {
-      placeSuper(target.sx, target.sy, pat);
-      break;
-    }
+  const shuffled = pickPatternsBySize(base3x3Patterns);
+  const chosen = choosePattern(shuffled, target.sx, target.sy);
+  if (chosen) {
+    placeSuper(target.sx, target.sy, chosen.pattern);
+    markPatternUsed(chosen.base);
   }
 }
-function forceSpawn5x5(mouseWorld) {
-  const base5x5 = PATTERNS.filter(
-    (p) => p.length / SUPER_TILE === 5 && p[0].length / SUPER_TILE === 5,
-  );
-
-  if (!base5x5.length) return;
+function forceSpawnHighrise(mouseWorld) {
+  ensurePatternCaches();
+  if (!baseHighrisePatterns.length) return;
 
   const target = findReplacementSlot(mouseWorld);
   if (!target) return;
@@ -3058,15 +3077,12 @@ function forceSpawn5x5(mouseWorld) {
 
   const slots = new Map();
   for (const pattern of patternsState.values()) {
-    const hasHighriseTiles = pattern.pattern.some((row) =>
-      row.some((tile) => tile >= 31 && tile <= 42),
-    );
-    if (!hasHighriseTiles) continue;
+    if (!pattern.isHighrise) continue;
 
     const adjacentSlots = [
-      { sx: pattern.sx - 5, sy: pattern.sy },
+      { sx: pattern.sx - 15, sy: pattern.sy },
       { sx: pattern.sx + pattern.pw, sy: pattern.sy },
-      { sx: pattern.sx, sy: pattern.sy - 5 },
+      { sx: pattern.sx, sy: pattern.sy - 15 },
       { sx: pattern.sx, sy: pattern.sy + pattern.ph },
     ];
     for (const slot of adjacentSlots) {
@@ -3082,34 +3098,15 @@ function forceSpawn5x5(mouseWorld) {
   );
   adjacentSlots.push({ sx: target.sx, sy: target.sy });
 
-  const shuffled = pickPatternsBySize(base5x5);
-  let fallback = null;
-
+  const shuffled = pickPatternsBySize(baseHighrisePatterns);
   for (const slot of adjacentSlots) {
-    for (const base of shuffled) {
-      const baseIndex = PATTERNS.indexOf(base);
-      const pat = pickBiasedRotatedPattern(
-        baseIndex,
-        slot.sx,
-        slot.sy,
-        patternsState,
-      );
-
-      if (pat && canPlaceSuper(slot.sx, slot.sy, pat)) {
-        placeSuper(slot.sx, slot.sy, pat);
-        return;
-      }
-
-      if (!fallback) {
-        const candidate = pat || pickRotatedPattern(baseIndex);
-        if (canPlaceSuper(slot.sx, slot.sy, candidate)) {
-          fallback = { sx: slot.sx, sy: slot.sy, pattern: candidate };
-        }
-      }
+    const chosen = choosePattern(shuffled, slot.sx, slot.sy);
+    if (chosen) {
+      placeSuper(slot.sx, slot.sy, chosen.pattern);
+      markPatternUsed(chosen.base);
+      return;
     }
   }
-
-  if (fallback) placeSuper(fallback.sx, fallback.sy, fallback.pattern);
 }
 
 function superRangeFromRadius(x, y, r) {
@@ -3127,30 +3124,53 @@ function superRangeFromRadius(x, y, r) {
 }
 
 function pickRotatedPattern(index) {
+  ensurePatternCaches();
   const variants = ROTATED_PATTERNS[index];
+  if (!variants) return null;
   return variants[(Math.random() * 4) | 0];
 }
 function pickBiasedRotatedPattern(baseIndex, sx, sy, patternsState) {
+  ensurePatternCaches();
   const variants = ROTATED_PATTERNS[baseIndex];
+  if (!variants) return null;
   const scores = [];
   const sample = variants[0];
   const width = sample[0].length / SUPER_TILE;
   const height = sample.length / SUPER_TILE;
   const adjacent = { left: [], right: [], top: [], bottom: [] };
 
-  for (const neighbor of patternsState.values()) {
-    const rightEdge = neighbor.sx + neighbor.pw;
-    const bottomEdge = neighbor.sy + neighbor.ph;
-    const verticalOverlap = neighbor.sy < sy + height && bottomEdge > sy;
-    const horizontalOverlap = neighbor.sx < sx + width && rightEdge > sx;
+  const collect = (key, x0, y0, x1, y1) => {
+    const owners = new Set();
+    for (let y = y0; y <= y1; y++) {
+      if (y < 0 || y >= SUPER_H) continue;
+      for (let x = x0; x <= x1; x++) {
+        if (x < 0 || x >= SUPER_W) continue;
+        const owner = superOwner[y][x];
+        if (owner) owners.add(owner);
+      }
+    }
+    const matches = [];
+    for (const neighbor of owners) {
+      const rightEdge = neighbor.sx + neighbor.pw;
+      const bottomEdge = neighbor.sy + neighbor.ph;
+      const verticalOverlap = neighbor.sy < sy + height && bottomEdge > sy;
+      const horizontalOverlap = neighbor.sx < sx + width && rightEdge > sx;
+      if (
+        (key === "left" && rightEdge === sx && verticalOverlap) ||
+        (key === "right" && sx + width === neighbor.sx && verticalOverlap) ||
+        (key === "top" && bottomEdge === sy && horizontalOverlap) ||
+        (key === "bottom" && sy + height === neighbor.sy && horizontalOverlap)
+      ) {
+        matches.push(neighbor);
+      }
+    }
+    adjacent[key] = matches;
+  };
 
-    if (rightEdge === sx && verticalOverlap) adjacent.left.push(neighbor);
-    if (sx + width === neighbor.sx && verticalOverlap)
-      adjacent.right.push(neighbor);
-    if (bottomEdge === sy && horizontalOverlap) adjacent.top.push(neighbor);
-    if (sy + height === neighbor.sy && horizontalOverlap)
-      adjacent.bottom.push(neighbor);
-  }
+  collect("left", sx - 1, sy, sx - 1, sy + height - 1);
+  collect("right", sx + width, sy, sx + width, sy + height - 1);
+  collect("top", sx, sy - 1, sx + width - 1, sy - 1);
+  collect("bottom", sx, sy + height, sx + width - 1, sy + height);
 
   const left = adjacent.left;
   const right = adjacent.right;
@@ -3169,15 +3189,14 @@ function pickBiasedRotatedPattern(baseIndex, sx, sy, patternsState) {
 
     const h = pat.length;
     const w = pat[0].length;
-    const connectors = new Set([8, 9, 29, 39, 58, 59, 78, 79]);
 
     for (const neighbor of left) {
       const offsetY = (sy - neighbor.sy) * SUPER_TILE;
       const edgeX = neighbor.pattern[0].length - 1;
       for (let y = 0; y < h; y++) {
         if (
-          connectors.has(neighbor.pattern[offsetY + y]?.[edgeX]) &&
-          connectors.has(pat[y][0])
+          CONNECTOR_TILES.has(neighbor.pattern[offsetY + y]?.[edgeX]) &&
+          CONNECTOR_TILES.has(pat[y][0])
         )
           score++;
       }
@@ -3187,8 +3206,8 @@ function pickBiasedRotatedPattern(baseIndex, sx, sy, patternsState) {
       const offsetY = (sy - neighbor.sy) * SUPER_TILE;
       for (let y = 0; y < h; y++) {
         if (
-          connectors.has(neighbor.pattern[offsetY + y]?.[0]) &&
-          connectors.has(pat[y][w - 1])
+          CONNECTOR_TILES.has(neighbor.pattern[offsetY + y]?.[0]) &&
+          CONNECTOR_TILES.has(pat[y][w - 1])
         )
           score++;
       }
@@ -3199,8 +3218,8 @@ function pickBiasedRotatedPattern(baseIndex, sx, sy, patternsState) {
       const edgeY = neighbor.pattern.length - 1;
       for (let x = 0; x < w; x++) {
         if (
-          connectors.has(neighbor.pattern[edgeY]?.[offsetX + x]) &&
-          connectors.has(pat[0][x])
+          CONNECTOR_TILES.has(neighbor.pattern[edgeY]?.[offsetX + x]) &&
+          CONNECTOR_TILES.has(pat[0][x])
         )
           score++;
       }
@@ -3210,8 +3229,8 @@ function pickBiasedRotatedPattern(baseIndex, sx, sy, patternsState) {
       const offsetX = (sx - neighbor.sx) * SUPER_TILE;
       for (let x = 0; x < w; x++) {
         if (
-          connectors.has(neighbor.pattern[0]?.[offsetX + x]) &&
-          connectors.has(pat[h - 1][x])
+          CONNECTOR_TILES.has(neighbor.pattern[0]?.[offsetX + x]) &&
+          CONNECTOR_TILES.has(pat[h - 1][x])
         )
           score++;
       }
@@ -3239,17 +3258,9 @@ function spawnCatalystIntro() {
   setGiftMultiplier(1);
   SHAKE = true;
   changePatterns("final");
-  ROTATED_PATTERNS = PATTERNS.map((base) => {
-    const r0 = base;
-    const r1 = rotateMatrix90(r0);
-    const r2 = rotateMatrix90(r1);
-    const r3 = rotateMatrix90(r2);
-    return [r0, r1, r2, r3];
-  });
+  rebuildPatternCaches();
 
-  const base3x3 = PATTERNS.filter(
-    (p) => p.length / SUPER_TILE === 3 && p[0].length / SUPER_TILE === 3,
-  );
+  const base3x3 = base3x3Patterns;
   if (!base3x3.length) return;
   const existing3x3 = [];
   for (const p of patternsState.values()) {
@@ -3261,26 +3272,10 @@ function spawnCatalystIntro() {
     destroyPattern(target);
 
     const shuffled = pickPatternsBySize(base3x3);
-
-    for (let i = 0; i < shuffled.length; i++) {
-      const base = shuffled[i];
-      const baseIndex = PATTERNS.indexOf(base);
-
-      let pat = pickBiasedRotatedPattern(
-        baseIndex,
-        target.sx,
-        target.sy,
-        patternsState,
-      );
-
-      if (!pat) {
-        pat = pickRotatedPattern(baseIndex);
-      }
-
-      if (canPlaceSuper(target.sx, target.sy, pat)) {
-        placeSuper(target.sx, target.sy, pat);
-        break;
-      }
+    const chosen = choosePattern(shuffled, target.sx, target.sy);
+    if (chosen) {
+      placeSuper(target.sx, target.sy, chosen.pattern);
+      markPatternUsed(chosen.base);
     }
   }
 
@@ -4042,14 +4037,97 @@ export function activatePurification() {
 }
 
 /* ===== PRECOMPUTE ROTATED PATTERNS ===== */
-let ROTATED_PATTERNS = PATTERNS.map((base) => {
-  const r0 = base;
-  const r1 = rotateMatrix90(r0);
-  const r2 = rotateMatrix90(r1);
-  const r3 = rotateMatrix90(r2);
-  return [r0, r1, r2, r3];
-});
-let lastPatternSource = PATTERNS;
+let ROTATED_PATTERNS = [];
+let patternIndex = new Map();
+let base3x3Patterns = [];
+let baseHighrisePatterns = [];
+let lastPatternSource = null;
+const CONNECTOR_TILES = new Set([8, 9, 29, 39, 58, 59, 78, 79]);
+
+function rebuildPatternCaches() {
+  ROTATED_PATTERNS = PATTERNS.map((base) => {
+    const r0 = base;
+    const r1 = rotateMatrix90(r0);
+    const r2 = rotateMatrix90(r1);
+    const r3 = rotateMatrix90(r2);
+    return [r0, r1, r2, r3];
+  });
+  patternIndex = new Map(PATTERNS.map((p, i) => [p, i]));
+  base3x3Patterns = PATTERNS.filter(
+    (p) => p.length / SUPER_TILE === 3 && p[0].length / SUPER_TILE === 3,
+  );
+  baseHighrisePatterns = PATTERNS.filter(
+    (p) => p.length / SUPER_TILE === 15 && p[0].length / SUPER_TILE === 15,
+  );
+  lastPatternSource = PATTERNS;
+}
+function ensurePatternCaches() {
+  if (lastPatternSource !== PATTERNS) rebuildPatternCaches();
+}
+ensurePatternCaches();
+
+const recentBases = [];
+const recentBaseSet = new Set();
+const RECENT_BASE_LIMIT = 12;
+
+function markPatternUsed(base) {
+  if (recentBaseSet.has(base)) return;
+  recentBases.push(base);
+  recentBaseSet.add(base);
+  if (recentBases.length > RECENT_BASE_LIMIT) {
+    recentBaseSet.delete(recentBases.shift());
+  }
+}
+
+function buildSelectionPool(shuffled) {
+  const pool = [];
+  const poolSize = Math.min(shuffled.length, 96);
+  for (let i = 0; i < poolSize; i++) {
+    const r = Math.random();
+    let lo = 0;
+    let hi = shuffled.length;
+    if (r < 0.7) {
+      hi = Math.min(24, shuffled.length);
+    } else if (r < 0.9) {
+      lo = Math.min(24, shuffled.length);
+      hi = Math.min(72, shuffled.length);
+    } else {
+      lo = Math.min(72, shuffled.length);
+      hi = Math.min(200, shuffled.length);
+    }
+    if (hi <= lo) {
+      lo = 0;
+      hi = shuffled.length;
+    }
+    pool.push(shuffled[lo + ((Math.random() * (hi - lo)) | 0)]);
+  }
+  return pool;
+}
+
+function choosePattern(pool, sx, sy, skipRecent = true) {
+  const start = (Math.random() * pool.length) | 0;
+  const limit = Math.min(pool.length, 24);
+  for (let pass = skipRecent ? 0 : 1; pass < 2; pass++) {
+    for (let i = 0; i < limit; i++) {
+      const base = pool[(start + i) % pool.length];
+      if (pass === 0 && recentBaseSet.has(base)) continue;
+      const baseIndex = patternIndex.get(base);
+      if (baseIndex === undefined) continue;
+      const pat = pickBiasedRotatedPattern(baseIndex, sx, sy, patternsState);
+      if (!pat) continue;
+      if (pat.length % SUPER_TILE !== 0 || pat[0].length % SUPER_TILE !== 0)
+        continue;
+      if (canPlaceSuper(sx, sy, pat)) return { base, pattern: pat };
+    }
+  }
+  const base = pool[start];
+  const baseIndex = patternIndex.get(base);
+  if (baseIndex !== undefined) {
+    const pat = pickRotatedPattern(baseIndex);
+    if (pat && canPlaceSuper(sx, sy, pat)) return { base, pattern: pat };
+  }
+  return null;
+}
 
 /* ===== PATTERN PLACEMENT ===== */
 function canPlaceSuper(sx, sy, pattern) {
@@ -4061,6 +4139,8 @@ function canPlaceSuper(sx, sy, pattern) {
   for (let y = 0; y < ph; y++)
     for (let x = 0; x < pw; x++)
       if (superOccupied[sy + y][sx + x]) return false;
+
+  if (sx > 0 && sy > 0 && sx + pw < SUPER_W && sy + ph < SUPER_H) return true;
 
   // --- NEW EDGE SAFETY CHECK ---
   for (let ty = 0; ty < pattern.length; ty++) {
@@ -4087,6 +4167,11 @@ function canPlaceSuper(sx, sy, pattern) {
 function placeSuper(sx, sy, pattern) {
   const ph = pattern.length;
   const pw = pattern[0].length;
+  const isHighrise = pattern.some((row) =>
+    row.some((tile) => tile >= 31 && tile <= 42),
+  );
+  const ownedTiles = [];
+  const ownedGifts = [];
 
   let gifts = 0;
 
@@ -4149,7 +4234,7 @@ function placeSuper(sx, sy, pattern) {
         pattern[y][x] === 78 ||
         pattern[y][x] === 79
       ) {
-        floorTiles.push({
+        const tile = {
           x: wx,
           y: wy,
           sx,
@@ -4229,7 +4314,9 @@ function placeSuper(sx, sy, pattern) {
             Math.random(),
           ],
           collapsing: [false, false],
-        });
+        };
+        addFloorTile(tile);
+        ownedTiles.push(tile);
       }
 
       const isTripmineEnabled =
@@ -4288,14 +4375,16 @@ function placeSuper(sx, sy, pattern) {
           type = "gift"; // original
         }
 
-        giftPositions.push({
+        const gift = {
           x: wx,
           y: wy,
           sx,
           sy,
           type, // "gift", "gold", or "tripmine"
           golden: type === "gold",
-        });
+        };
+        addGift(gift);
+        ownedGifts.push(gift);
 
         if (type !== "tripmine") gifts++; // tripmine does not count
       }
@@ -4326,7 +4415,7 @@ function placeSuper(sx, sy, pattern) {
     }
   }
 
-  patternsState.set(`${sx},${sy}`, {
+  const state = {
     sx,
     sy,
     pw: spw,
@@ -4337,7 +4426,17 @@ function placeSuper(sx, sy, pattern) {
     has4or5: coords4or5.length > 0,
     coords4or5,
     passageGoldPattern: passageGoldPattern > 0,
-  });
+    tiles: ownedTiles,
+    gifts: ownedGifts,
+    isHighrise,
+  };
+  patternsState.set(`${sx},${sy}`, state);
+  for (let y = 0; y < sph; y++) {
+    for (let x = 0; x < spw; x++) {
+      if (sx + x < SUPER_W && sy + y < SUPER_H)
+        superOwner[sy + y][sx + x] = state;
+    }
+  }
   if (passageGoldPattern > 0) {
     passageGoldPattern--;
     if (passageGoldPattern === 0) {
@@ -4356,11 +4455,15 @@ function placeSuper(sx, sy, pattern) {
 function destroyPattern(p) {
   if (!p) return;
 
-  floorTiles = floorTiles.filter((t) => t.sx !== p.sx || t.sy !== p.sy);
-  giftPositions = giftPositions.filter((g) => g.sx !== p.sx || g.sy !== p.sy);
+  if (p.tiles) for (const tile of p.tiles) removeFloorTile(tile);
+  if (p.gifts) for (const gift of p.gifts) removeGift(gift);
 
-  for (let y = 0; y < p.ph; y++)
-    for (let x = 0; x < p.pw; x++) superOccupied[p.sy + y][p.sx + x] = false;
+  for (let y = 0; y < p.ph; y++) {
+    for (let x = 0; x < p.pw; x++) {
+      superOccupied[p.sy + y][p.sx + x] = false;
+      superOwner[p.sy + y][p.sx + x] = null;
+    }
+  }
 
   patternsState.delete(`${p.sx},${p.sy}`);
 }
@@ -6456,7 +6559,7 @@ function updateCamera() {
 
     if (withinRadius) {
       const lowGravChance = Math.random() < 0.5;
-      if (!lowerGravity[0] || lowGravChance) giftPositions.splice(i, 1);
+      if (!lowerGravity[0] || lowGravChance) removeGift(g);
 
       const insidePylon = insidePylonAt(mouse.x, mouse.y);
 
@@ -6586,6 +6689,22 @@ function updateCamera() {
             if (cheatDetector) disableProgression = true;
             activateShield();
             spawnCelestialIntro();
+            isSeamineEnabled = true;
+            for (let i = 1; i <= 10; i++) {
+              if (i <= 5) {
+                jumppadSpawns.push(spawnJumpPad(entityHost));
+              } else if (i <= 8) {
+                spawnJumpPad(entityHost, true);
+              } else {
+                spawnTriaOrb(entityHost);
+              }
+            }
+            spawnSeamine(entityHost, casualMode, hardMode);
+            spawnSeamine(entityHost, casualMode, hardMode);
+            spawnSeamine(entityHost, casualMode, hardMode);
+            spawnGrindrail(entityHost);
+            spawnGrindrail(entityHost);
+            spawnGrindrail(entityHost);
           }
           for (let i = 1; i <= 10; i++) {
             if (i <= 5) {
@@ -6762,7 +6881,8 @@ function updateCamera() {
     }
   }
   if (bonusGifts.size > 0) {
-    giftPositions = giftPositions.filter((g) => !bonusGifts.has(g));
+    for (const g of bonusGifts) removeGift(g);
+    bonusGifts.clear();
   }
   if (collectedCount >= 100 && settingsEnabled) {
     settingsBtn.style.opacity = "0";
@@ -6772,27 +6892,12 @@ function updateCamera() {
   }
 
   /* despawn cleared patterns */
+  const despawnR2 = DESPAWN_RADIUS * DESPAWN_RADIUS;
   for (const p of [...patternsState.values()]) {
     if (!p.cleared) continue;
-    const c = patternCenter(p.sx, p.sy);
-    if (Math.hypot(c.x - mouse.x, c.y - mouse.y) > DESPAWN_RADIUS)
-      destroyPattern(p);
-  }
-
-  const current3x3 = countPatterns(3);
-  if (current3x3 < 5) {
-    forceSpawn3x3(mouse);
-  }
-  const current5x5 = countPatterns(5);
-  if (highriseEnabled && current5x5 < 5) {
-    forceSpawn5x5(mouse);
-  } else if (!highriseEnabled) {
-    for (const p of [...patternsState.values()]) {
-      if (p.pattern[0].length == 45 && p.pattern.length == 45) {
-        destroyPattern(p);
-        break;
-      }
-    }
+    const dx = (p.sx * SUPER_TILE + SUPER_TILE / 2) * TILE - mouse.x;
+    const dy = (p.sy * SUPER_TILE + SUPER_TILE / 2) * TILE - mouse.y;
+    if (dx * dx + dy * dy > despawnR2) destroyPattern(p);
   }
 
   /* regenerate empty slots (THROTTLED + BUDGETED) */
@@ -6805,45 +6910,47 @@ function updateCamera() {
     }
   }
 
-  // Throttle regeneration
   if (now - lastRegenTime > REGEN_INTERVAL) {
     lastRegenTime = now;
+    ensurePatternCaches();
+
+    const current3x3 = countPatterns(3);
+    if (current3x3 < 45) forceSpawn3x3(mouse);
+    const currentHighrise = countPatterns(15);
+    if (highriseEnabled && currentHighrise < 5) {
+      forceSpawnHighrise(mouse);
+    } else if (!highriseEnabled) {
+      for (const p of [...patternsState.values()]) {
+        if (p.pattern[0].length == 45 && p.pattern.length == 45) {
+          destroyPattern(p);
+          break;
+        }
+      }
+    }
 
     let regenLeft = REGEN_BUDGET;
-
     const { minSX, maxSX, minSY, maxSY } = superRangeFromRadius(
       mouse.x,
       mouse.y,
       RESPAWN_RADIUS,
     );
+    const respawnR2 = RESPAWN_RADIUS * RESPAWN_RADIUS;
+    const pool = buildSelectionPool(pickPatternsBySize(PATTERNS));
 
     for (let sy = minSY; sy <= maxSY && regenLeft > 0; sy++) {
       for (let sx = minSX; sx <= maxSX && regenLeft > 0; sx++) {
         if (superOccupied[sy][sx]) continue;
 
         const c = patternCenter(sx, sy);
-        if (Math.hypot(c.x - mouse.x, c.y - mouse.y) > RESPAWN_RADIUS) continue;
+        const dx = c.x - mouse.x;
+        const dy = c.y - mouse.y;
+        if (dx * dx + dy * dy > respawnR2) continue;
 
-        const shuffled = pickPatternsBySize(PATTERNS);
-        for (let i = 0; i < shuffled.length; i++) {
-          const base = shuffled[i];
-          const baseIndex = PATTERNS.indexOf(base);
-          const pat = pickBiasedRotatedPattern(
-            baseIndex,
-            sx,
-            sy,
-            patternsState,
-          );
-          if (!pat) continue;
-
-          if (pat.length % SUPER_TILE !== 0 || pat[0].length % SUPER_TILE !== 0)
-            continue;
-
-          if (canPlaceSuper(sx, sy, pat)) {
-            placeSuper(sx, sy, pat);
-            regenLeft--;
-            break;
-          }
+        const chosen = choosePattern(pool, sx, sy);
+        if (chosen) {
+          placeSuper(sx, sy, chosen.pattern);
+          markPatternUsed(chosen.base);
+          regenLeft--;
         }
       }
     }
@@ -6865,16 +6972,7 @@ function loop(now) {
 
   loop.lastTime = now;
 
-  if (lastPatternSource !== PATTERNS) {
-    lastPatternSource = PATTERNS;
-    ROTATED_PATTERNS = PATTERNS.map((base) => {
-      const r0 = base;
-      const r1 = rotateMatrix90(r0);
-      const r2 = rotateMatrix90(r1);
-      const r3 = rotateMatrix90(r2);
-      return [r0, r1, r2, r3];
-    });
-  }
+  ensurePatternCaches();
 
   if (dies) {
     requestAnimationFrame(loop);
