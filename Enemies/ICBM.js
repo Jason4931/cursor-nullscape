@@ -239,7 +239,7 @@ export function setup(host, hardMode) {
       ctx.drawImage(marker, -size / 2, -size / 2, size, size);
 
       if (state.nuclearRadius > 0 && nuclearBombActive[0]) {
-        ctx.globalAlpha *= 0.1;
+        ctx.globalAlpha *= 0.25;
         ctx.rotate(-state.timer * Math.PI * 2);
         const nuclearSize = Math.round(state.nuclearRadius * 2);
         ctx.drawImage(
@@ -261,7 +261,13 @@ export function setup(host, hardMode) {
       ctx.rotate((state.rotation * Math.PI) / 180);
       const s = Math.round(state.currentSize);
       if (state.enemy && state.enemy.complete && state.enemy.naturalWidth > 0) {
-        ctx.drawImage(state.enemy, -Math.round(s / 2), -Math.round(s / 2), s, s);
+        ctx.drawImage(
+          state.enemy,
+          -Math.round(s / 2),
+          -Math.round(s / 2),
+          s,
+          s,
+        );
       }
       ctx.restore();
 
