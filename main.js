@@ -2756,6 +2756,15 @@ export function setSlowness(v) {
     slownessTime = 0;
   }
 }
+export function applyLightFlesh() {
+  if (!slowness || heavyCorrupt) {
+    playSound("./ASSET/Sound/Enemies/Flesh/Flesh_Effect_Apply.ogg");
+  }
+  slowness = true;
+  heavyCorrupt = false;
+  slownessCooldown = false;
+  slownessTime = 0;
+}
 function updateCorruptionState() {
   heavyCorruptContact = false;
   for (const f of [...fleshContactPositions]) {

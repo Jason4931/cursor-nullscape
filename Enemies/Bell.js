@@ -3,6 +3,7 @@ import {
   playSound,
   cleanseZones,
   setSlowness,
+  applyLightFlesh,
   TILE,
   bellHit,
   moveCamera,
@@ -156,6 +157,7 @@ export function setup(host, hardMode, immunebell) {
           until: performance.now() + 25000,
           fromFlesh: true,
         });
+        applyLightFlesh();
       } else {
         cleanseZones.push({
           x: state.x,
@@ -361,10 +363,8 @@ export function setup(host, hardMode, immunebell) {
         }
       }
 
-      if (hardMode || uldm) {
-        if (uldm) {
-          ctx.globalAlpha *= 2;
-        }
+      if (uldm) {
+        ctx.globalAlpha *= 2;
         ctx.fillStyle = "black";
         ctx.fillRect(
           0,
