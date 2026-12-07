@@ -3348,7 +3348,7 @@ function spawnCatalystIntro() {
   if (!base3x3.length) return;
   const existing3x3 = [];
   for (const p of patternsState.values()) {
-    if (p.pw === 3 && p.ph === 3) {
+    if (p.pw === 9 && p.ph === 9) {
       existing3x3.push(p);
     }
   }
@@ -4138,7 +4138,7 @@ function rebuildPatternCaches() {
   });
   patternIndex = new Map(PATTERNS.map((p, i) => [p, i]));
   base3x3Patterns = PATTERNS.filter(
-    (p) => p.length / SUPER_TILE === 3 && p[0].length / SUPER_TILE === 3,
+    (p) => p.length / SUPER_TILE === 9 && p[0].length / SUPER_TILE === 9,
   );
   baseHighrisePatterns = PATTERNS.filter(
     (p) => p.length / SUPER_TILE === 15 && p[0].length / SUPER_TILE === 15,
@@ -7031,8 +7031,8 @@ function updateCamera() {
     lastRegenTime = now;
     ensurePatternCaches();
 
-    const current3x3 = countPatterns(3);
-    if (current3x3 < 45) forceSpawn3x3(mouse);
+    const current3x3 = countPatterns(9);
+    if (current3x3 < 5) forceSpawn3x3(mouse);
     const currentHighrise = countPatterns(15);
     if (highriseEnabled && currentHighrise < 5) {
       forceSpawnHighrise(mouse);
