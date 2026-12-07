@@ -255,7 +255,7 @@ export function setup(host) {
           document.body.classList.add("full-bnw");
           setTimeout(() => {
             document.body.classList.remove("full-bnw");
-          }, 60000);
+          }, 10000);
         }, 200);
         death("Visage");
       }
