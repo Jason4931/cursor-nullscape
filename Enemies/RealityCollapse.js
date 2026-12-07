@@ -128,7 +128,7 @@ export function setup(host, fast = false) {
 
         const dist = Math.hypot(mouse.x - cx, mouse.y - cy);
 
-        if (dist < 45) {
+        if (dist < 45 && state.phaseT <= 0.1) {
           death("RealityCollapse");
         }
       }

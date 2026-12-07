@@ -265,6 +265,7 @@ let spawnedPylon = false;
 let spawnedCatalyst = false;
 let jumppadActive = false;
 let idolCount = 0;
+let idolLines = [];
 let SHAKE = false;
 let transformAllGift = false;
 let allGold = false;
@@ -1599,6 +1600,7 @@ let HIT_RADIUS = GIFT_SIZE;
 let cameraRadius = 0.4;
 let dynamicHitRadius;
 const SUPER_TILE = 3;
+const PATTERN_RENDER_DELAY = 100;
 let lagDebt = 0;
 let lagFactor = 1;
 
@@ -3060,7 +3062,7 @@ function forceSpawn3x3(mouseWorld) {
   destroyPattern(target);
 
   const shuffled = pickPatternsBySize(base3x3Patterns);
-  const chosen = choosePattern(shuffled, target.sx, target.sy);
+  const chosen = choosePattern(shuffled, target.sx, target.sy, true, false);
   if (chosen) {
     placeSuper(target.sx, target.sy, chosen.pattern);
     markPatternUsed(chosen.base);
@@ -3100,13 +3102,44 @@ function forceSpawnHighrise(mouseWorld) {
 
   const shuffled = pickPatternsBySize(baseHighrisePatterns);
   for (const slot of adjacentSlots) {
-    const chosen = choosePattern(shuffled, slot.sx, slot.sy);
+    const chosen = choosePattern(shuffled, slot.sx, slot.sy, true, false);
     if (chosen) {
       placeSuper(slot.sx, slot.sy, chosen.pattern);
       markPatternUsed(chosen.base);
       return;
     }
   }
+}
+
+function getAdjacentPatterns(sx, sy, pw = 1, ph = 1) {
+  const adjacent = { left: [], right: [], top: [], bottom: [] };
+  const collect = (key, x0, y0, x1, y1) => {
+    const owners = new Set();
+    for (let y = y0; y <= y1; y++) {
+      if (y < 0 || y >= SUPER_H) continue;
+      for (let x = x0; x <= x1; x++) {
+        if (x < 0 || x >= SUPER_W) continue;
+        const owner = superOwner[y][x];
+        if (owner) owners.add(owner);
+      }
+    }
+    adjacent[key] = [...owners];
+  };
+  collect("left", sx - 1, sy, sx - 1, sy + ph - 1);
+  collect("right", sx + pw, sy, sx + pw, sy + ph - 1);
+  collect("top", sx, sy - 1, sx + pw - 1, sy - 1);
+  collect("bottom", sx, sy + ph, sx + pw - 1, sy + ph);
+  return adjacent;
+}
+
+function hasNeighbor(sx, sy, pw = 1, ph = 1) {
+  const adjacent = getAdjacentPatterns(sx, sy, pw, ph);
+  return (
+    adjacent.left.length > 0 ||
+    adjacent.right.length > 0 ||
+    adjacent.top.length > 0 ||
+    adjacent.bottom.length > 0
+  );
 }
 
 function superRangeFromRadius(x, y, r) {
@@ -3133,64 +3166,54 @@ function pickBiasedRotatedPattern(baseIndex, sx, sy, patternsState) {
   ensurePatternCaches();
   const variants = ROTATED_PATTERNS[baseIndex];
   if (!variants) return null;
-  const scores = [];
-  const sample = variants[0];
-  const width = sample[0].length / SUPER_TILE;
-  const height = sample.length / SUPER_TILE;
-  const adjacent = { left: [], right: [], top: [], bottom: [] };
 
-  const collect = (key, x0, y0, x1, y1) => {
-    const owners = new Set();
-    for (let y = y0; y <= y1; y++) {
-      if (y < 0 || y >= SUPER_H) continue;
-      for (let x = x0; x <= x1; x++) {
-        if (x < 0 || x >= SUPER_W) continue;
-        const owner = superOwner[y][x];
-        if (owner) owners.add(owner);
-      }
-    }
-    const matches = [];
-    for (const neighbor of owners) {
-      const rightEdge = neighbor.sx + neighbor.pw;
-      const bottomEdge = neighbor.sy + neighbor.ph;
-      const verticalOverlap = neighbor.sy < sy + height && bottomEdge > sy;
-      const horizontalOverlap = neighbor.sx < sx + width && rightEdge > sx;
-      if (
-        (key === "left" && rightEdge === sx && verticalOverlap) ||
-        (key === "right" && sx + width === neighbor.sx && verticalOverlap) ||
-        (key === "top" && bottomEdge === sy && horizontalOverlap) ||
-        (key === "bottom" && sy + height === neighbor.sy && horizontalOverlap)
-      ) {
-        matches.push(neighbor);
-      }
-    }
-    adjacent[key] = matches;
-  };
-
-  collect("left", sx - 1, sy, sx - 1, sy + height - 1);
-  collect("right", sx + width, sy, sx + width, sy + height - 1);
-  collect("top", sx, sy - 1, sx + width - 1, sy - 1);
-  collect("bottom", sx, sy + height, sx + width - 1, sy + height);
-
-  const left = adjacent.left;
-  const right = adjacent.right;
-  const top = adjacent.top;
-  const bot = adjacent.bottom;
-  const hasNeighbor = left.length || right.length || top.length || bot.length;
-
-  // bootstrap: no constraints yet
-  if (!hasNeighbor) {
-    return pickRotatedPattern(baseIndex);
-  }
+  let bestScore = 0;
+  let bestList = [];
 
   for (let i = 0; i < 4; i++) {
     const pat = variants[i];
-    let score = 0;
-
     const h = pat.length;
     const w = pat[0].length;
+    const width = w / SUPER_TILE;
+    const height = h / SUPER_TILE;
+    const adjacent = { left: [], right: [], top: [], bottom: [] };
 
-    for (const neighbor of left) {
+    const collect = (key, x0, y0, x1, y1) => {
+      const owners = new Set();
+      for (let y = y0; y <= y1; y++) {
+        if (y < 0 || y >= SUPER_H) continue;
+        for (let x = x0; x <= x1; x++) {
+          if (x < 0 || x >= SUPER_W) continue;
+          const owner = superOwner[y][x];
+          if (owner) owners.add(owner);
+        }
+      }
+      const matches = [];
+      for (const neighbor of owners) {
+        const rightEdge = neighbor.sx + neighbor.pw;
+        const bottomEdge = neighbor.sy + neighbor.ph;
+        const verticalOverlap = neighbor.sy < sy + height && bottomEdge > sy;
+        const horizontalOverlap = neighbor.sx < sx + width && rightEdge > sx;
+        if (
+          (key === "left" && rightEdge === sx && verticalOverlap) ||
+          (key === "right" && sx + width === neighbor.sx && verticalOverlap) ||
+          (key === "top" && bottomEdge === sy && horizontalOverlap) ||
+          (key === "bottom" && sy + height === neighbor.sy && horizontalOverlap)
+        ) {
+          matches.push(neighbor);
+        }
+      }
+      adjacent[key] = matches;
+    };
+
+    collect("left", sx - 1, sy, sx - 1, sy + height - 1);
+    collect("right", sx + width, sy, sx + width, sy + height - 1);
+    collect("top", sx, sy - 1, sx + width - 1, sy - 1);
+    collect("bottom", sx, sy + height, sx + width - 1, sy + height);
+
+    let score = 0;
+
+    for (const neighbor of adjacent.left) {
       const offsetY = (sy - neighbor.sy) * SUPER_TILE;
       const edgeX = neighbor.pattern[0].length - 1;
       for (let y = 0; y < h; y++) {
@@ -3202,7 +3225,7 @@ function pickBiasedRotatedPattern(baseIndex, sx, sy, patternsState) {
       }
     }
 
-    for (const neighbor of right) {
+    for (const neighbor of adjacent.right) {
       const offsetY = (sy - neighbor.sy) * SUPER_TILE;
       for (let y = 0; y < h; y++) {
         if (
@@ -3213,7 +3236,7 @@ function pickBiasedRotatedPattern(baseIndex, sx, sy, patternsState) {
       }
     }
 
-    for (const neighbor of top) {
+    for (const neighbor of adjacent.top) {
       const offsetX = (sx - neighbor.sx) * SUPER_TILE;
       const edgeY = neighbor.pattern.length - 1;
       for (let x = 0; x < w; x++) {
@@ -3225,7 +3248,7 @@ function pickBiasedRotatedPattern(baseIndex, sx, sy, patternsState) {
       }
     }
 
-    for (const neighbor of bot) {
+    for (const neighbor of adjacent.bottom) {
       const offsetX = (sx - neighbor.sx) * SUPER_TILE;
       for (let x = 0; x < w; x++) {
         if (
@@ -3236,24 +3259,76 @@ function pickBiasedRotatedPattern(baseIndex, sx, sy, patternsState) {
       }
     }
 
-    scores[i] = score;
-  }
-
-  let bestScore = 0;
-  let bestList = [];
-
-  for (let i = 0; i < 4; i++) {
-    if (scores[i] > bestScore) {
-      bestScore = scores[i];
+    if (score > bestScore) {
+      bestScore = score;
       bestList = [i];
-    } else if (scores[i] === bestScore && bestScore > 0) {
+    } else if (score === bestScore && score > 0) {
       bestList.push(i);
     }
   }
 
-  if (bestScore === 0) return null;
-  return variants[bestList[(Math.random() * bestList.length) | 0]];
+  const chosen = bestList.length
+    ? bestList[(Math.random() * bestList.length) | 0]
+    : (Math.random() * 4) | 0;
+  return { pattern: variants[chosen], score: bestScore };
 }
+
+function countPatternConnections(p) {
+  const pat = p.pattern;
+  const h = pat.length;
+  const w = pat[0].length;
+  const adjacent = getAdjacentPatterns(p.sx, p.sy, p.pw, p.ph);
+  let score = 0;
+
+  for (const neighbor of adjacent.left) {
+    const offsetY = (p.sy - neighbor.sy) * SUPER_TILE;
+    const edgeX = neighbor.pattern[0].length - 1;
+    for (let y = 0; y < h; y++) {
+      if (
+        CONNECTOR_TILES.has(neighbor.pattern[offsetY + y]?.[edgeX]) &&
+        CONNECTOR_TILES.has(pat[y][0])
+      )
+        score++;
+    }
+  }
+
+  for (const neighbor of adjacent.right) {
+    const offsetY = (p.sy - neighbor.sy) * SUPER_TILE;
+    for (let y = 0; y < h; y++) {
+      if (
+        CONNECTOR_TILES.has(neighbor.pattern[offsetY + y]?.[0]) &&
+        CONNECTOR_TILES.has(pat[y][w - 1])
+      )
+        score++;
+    }
+  }
+
+  for (const neighbor of adjacent.top) {
+    const offsetX = (p.sx - neighbor.sx) * SUPER_TILE;
+    const edgeY = neighbor.pattern.length - 1;
+    for (let x = 0; x < w; x++) {
+      if (
+        CONNECTOR_TILES.has(neighbor.pattern[edgeY]?.[offsetX + x]) &&
+        CONNECTOR_TILES.has(pat[0][x])
+      )
+        score++;
+    }
+  }
+
+  for (const neighbor of adjacent.bottom) {
+    const offsetX = (p.sx - neighbor.sx) * SUPER_TILE;
+    for (let x = 0; x < w; x++) {
+      if (
+        CONNECTOR_TILES.has(neighbor.pattern[0]?.[offsetX + x]) &&
+        CONNECTOR_TILES.has(pat[h - 1][x])
+      )
+        score++;
+    }
+  }
+
+  return score;
+}
+
 function spawnCatalystIntro() {
   setGiftMultiplier(1);
   SHAKE = true;
@@ -3272,7 +3347,7 @@ function spawnCatalystIntro() {
     destroyPattern(target);
 
     const shuffled = pickPatternsBySize(base3x3);
-    const chosen = choosePattern(shuffled, target.sx, target.sy);
+    const chosen = choosePattern(shuffled, target.sx, target.sy, true, false);
     if (chosen) {
       placeSuper(target.sx, target.sy, chosen.pattern);
       markPatternUsed(chosen.base);
@@ -4104,7 +4179,7 @@ function buildSelectionPool(shuffled) {
   return pool;
 }
 
-function choosePattern(pool, sx, sy, skipRecent = true) {
+function choosePattern(pool, sx, sy, skipRecent = true, requireConnection = true) {
   const start = (Math.random() * pool.length) | 0;
   const limit = Math.min(pool.length, 24);
   for (let pass = skipRecent ? 0 : 1; pass < 2; pass++) {
@@ -4113,8 +4188,10 @@ function choosePattern(pool, sx, sy, skipRecent = true) {
       if (pass === 0 && recentBaseSet.has(base)) continue;
       const baseIndex = patternIndex.get(base);
       if (baseIndex === undefined) continue;
-      const pat = pickBiasedRotatedPattern(baseIndex, sx, sy, patternsState);
-      if (!pat) continue;
+      const picked = pickBiasedRotatedPattern(baseIndex, sx, sy, patternsState);
+      if (!picked) continue;
+      if (requireConnection && picked.score < 1) continue;
+      const pat = picked.pattern;
       if (pat.length % SUPER_TILE !== 0 || pat[0].length % SUPER_TILE !== 0)
         continue;
       if (canPlaceSuper(sx, sy, pat)) return { base, pattern: pat };
@@ -4123,7 +4200,8 @@ function choosePattern(pool, sx, sy, skipRecent = true) {
   const base = pool[start];
   const baseIndex = patternIndex.get(base);
   if (baseIndex !== undefined) {
-    const pat = pickRotatedPattern(baseIndex);
+    const picked = pickBiasedRotatedPattern(baseIndex, sx, sy, patternsState);
+    const pat = picked ? picked.pattern : pickRotatedPattern(baseIndex);
     if (pat && canPlaceSuper(sx, sy, pat)) return { base, pattern: pat };
   }
   return null;
@@ -4167,9 +4245,16 @@ function canPlaceSuper(sx, sy, pattern) {
 function placeSuper(sx, sy, pattern) {
   const ph = pattern.length;
   const pw = pattern[0].length;
-  const isHighrise = pattern.some((row) =>
-    row.some((tile) => tile >= 31 && tile <= 42),
-  );
+  let isHighrise = false;
+  let hasConnectors = false;
+  let isPassage = false;
+  for (const row of pattern) {
+    for (const tile of row) {
+      if (tile >= 31 && tile <= 42) isHighrise = true;
+      if (CONNECTOR_TILES.has(tile)) hasConnectors = true;
+      if (tile >= 51 && tile <= 59) isPassage = true;
+    }
+  }
   const ownedTiles = [];
   const ownedGifts = [];
 
@@ -4239,6 +4324,7 @@ function placeSuper(sx, sy, pattern) {
           y: wy,
           sx,
           sy,
+          bornAt: performance.now(),
           passageGoldPattern: passageGoldPattern > 0,
           diorite: pattern[y][x] === 10 || pattern[y][x] === 14,
           wood:
@@ -4380,6 +4466,7 @@ function placeSuper(sx, sy, pattern) {
           y: wy,
           sx,
           sy,
+          bornAt: performance.now(),
           type, // "gift", "gold", or "tripmine"
           golden: type === "gold",
         };
@@ -4429,6 +4516,8 @@ function placeSuper(sx, sy, pattern) {
     tiles: ownedTiles,
     gifts: ownedGifts,
     isHighrise,
+    hasConnectors,
+    isPassage,
   };
   patternsState.set(`${sx},${sy}`, state);
   for (let y = 0; y < sph; y++) {
@@ -4546,6 +4635,7 @@ export function pickRandomPlaced4or5(minRadius = 0) {
 /* ===== DRAW ===== */
 function drawGrid() {
   cursorOnCorruptedTile = false;
+  const drawNow = performance.now();
 
   const visibleX = -camX;
   const visibleY = -camY;
@@ -4720,6 +4810,7 @@ function drawGrid() {
       ctx.closePath();
     };
     for (const t of floorTiles) {
+      if (drawNow - t.bornAt < PATTERN_RENDER_DELAY) continue;
       if (
         t.x + TILE < visibleX ||
         t.x > visibleX + visibleW ||
@@ -4847,6 +4938,7 @@ function drawGrid() {
       }
     }
     for (const t of floorTiles) {
+      if (drawNow - t.bornAt < PATTERN_RENDER_DELAY) continue;
       if (
         t.x + TILE < visibleX ||
         t.x > visibleX + visibleW ||
@@ -4993,6 +5085,7 @@ function drawGrid() {
       }
     }
     for (const t of floorTiles) {
+      if (drawNow - t.bornAt < PATTERN_RENDER_DELAY) continue;
       if (
         t.x + TILE < visibleX ||
         t.x > visibleX + visibleW ||
@@ -5315,6 +5408,7 @@ function drawGrid() {
       }
     }
     for (const t of floorTiles) {
+      if (drawNow - t.bornAt < PATTERN_RENDER_DELAY) continue;
       if (
         t.x + TILE < visibleX ||
         t.x > visibleX + visibleW ||
@@ -5739,6 +5833,7 @@ function drawGrid() {
   // gifts (center inside the tile)
   if (gift.complete) {
     for (const g of giftPositions) {
+      if (drawNow - g.bornAt < PATTERN_RENDER_DELAY) continue;
       if (
         g.x + TILE < visibleX ||
         g.x > visibleX + visibleW ||
@@ -5796,6 +5891,7 @@ function drawGrid() {
       return a?.wall[1] === 76 && b?.wall[1] === 76;
     };
     for (const t of floorTiles) {
+      if (drawNow - t.bornAt < PATTERN_RENDER_DELAY) continue;
       if (
         t.x + TILE < visibleX ||
         t.x > visibleX + visibleW ||
@@ -6612,6 +6708,18 @@ function updateCamera() {
               collectedCount += giftValue(gift);
               clearGiftPattern(gift);
             }
+            const idolTime = performance.now();
+            const originX = g.x + TILE / 2;
+            const originY = g.y + TILE / 2;
+            for (const { gift } of bonusCandidates) {
+              idolLines.push({
+                x1: originX,
+                y1: originY,
+                x2: gift.x + TILE / 2,
+                y2: gift.y + TILE / 2,
+                t: idolTime,
+              });
+            }
           }
         }
         collectedCount += value;
@@ -6936,9 +7044,11 @@ function updateCamera() {
     );
     const respawnR2 = RESPAWN_RADIUS * RESPAWN_RADIUS;
     const pool = buildSelectionPool(pickPatternsBySize(PATTERNS));
+    const touching = [];
+    const isolated = [];
 
-    for (let sy = minSY; sy <= maxSY && regenLeft > 0; sy++) {
-      for (let sx = minSX; sx <= maxSX && regenLeft > 0; sx++) {
+    for (let sy = minSY; sy <= maxSY; sy++) {
+      for (let sx = minSX; sx <= maxSX; sx++) {
         if (superOccupied[sy][sx]) continue;
 
         const c = patternCenter(sx, sy);
@@ -6946,9 +7056,16 @@ function updateCamera() {
         const dy = c.y - mouse.y;
         if (dx * dx + dy * dy > respawnR2) continue;
 
-        const chosen = choosePattern(pool, sx, sy);
+        (hasNeighbor(sx, sy) ? touching : isolated).push({ sx, sy });
+      }
+    }
+
+    for (const slots of [touching, isolated]) {
+      for (const slot of slots) {
+        if (regenLeft <= 0) break;
+        const chosen = choosePattern(pool, slot.sx, slot.sy);
         if (chosen) {
-          placeSuper(sx, sy, chosen.pattern);
+          placeSuper(slot.sx, slot.sy, chosen.pattern);
           markPatternUsed(chosen.base);
           regenLeft--;
         }
@@ -6999,6 +7116,27 @@ function loop(now) {
     );
   }
   drawGrid();
+  const cleanupR2 = DESPAWN_RADIUS * DESPAWN_RADIUS;
+  for (const p of [...patternsState.values()]) {
+    if (p.isHighrise || !p.hasConnectors) continue;
+    const dx = (p.sx * SUPER_TILE + SUPER_TILE / 2) * TILE - mouse.x;
+    const dy = (p.sy * SUPER_TILE + SUPER_TILE / 2) * TILE - mouse.y;
+    if (dx * dx + dy * dy > cleanupR2) continue;
+    if (!hasNeighbor(p.sx, p.sy, p.pw, p.ph)) continue;
+    if (countPatternConnections(p) > 0) continue;
+    if (p.isPassage && p.passageGoldPattern) {
+      passageGoldPattern += 1;
+      changePatterns("passage");
+      ROTATED_PATTERNS = PATTERNS.map((base) => {
+        const r0 = base;
+        const r1 = rotateMatrix90(r0);
+        const r2 = rotateMatrix90(r1);
+        const r3 = rotateMatrix90(r2);
+        return [r0, r1, r2, r3];
+      });
+    }
+    destroyPattern(p);
+  }
 
   entityCtx.setTransform(1, 0, 0, 1, 0, 0);
   entityCtx2.setTransform(1, 0, 0, 1, 0, 0);
@@ -7349,6 +7487,26 @@ function loop(now) {
       tripmineExplosion = null;
       death("Tripmine", "#FF00FF");
     }
+  }
+
+  if (idolLines.length > 0) {
+    ctx.save();
+    ctx.strokeStyle = "white";
+    ctx.lineWidth = 2;
+    for (let i = idolLines.length - 1; i >= 0; i--) {
+      const line = idolLines[i];
+      const age = performance.now() - line.t;
+      if (age >= 250) {
+        idolLines.splice(i, 1);
+        continue;
+      }
+      ctx.globalAlpha = 1 - age / 250;
+      ctx.beginPath();
+      ctx.moveTo(line.x1, line.y1);
+      ctx.lineTo(line.x2, line.y2);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   heavyCorruptContact = false;
