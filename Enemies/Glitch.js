@@ -95,6 +95,6 @@ export function setup(host, insanelyFast = false) {
     ctx.restore();
   }
 
-  const unregister = host.register({ update, draw });
+  const unregister = host.register({ update, draw, name: "Glitch" });
   return unregister;
 }

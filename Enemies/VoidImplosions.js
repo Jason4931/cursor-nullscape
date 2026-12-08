@@ -260,6 +260,6 @@ export function setup(host) {
   }
 
   respawnCircles();
-  const unregister = host.register({ update, draw });
+  const unregister = host.register({ update, draw, name: "VoidImplosions" });
   return unregister;
 }

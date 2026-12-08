@@ -366,6 +366,6 @@ export function setup(host, stack, hardMode) {
     ctx.restore();
   }
 
-  const unregister = host.register({ update, draw });
+  const unregister = host.register({ update, draw, name: "Husk" });
   return unregister;
 }

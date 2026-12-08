@@ -417,6 +417,6 @@ export function setup(host) {
     ctx.restore();
   }
 
-  const unregister = host.register({ update, draw });
+  const unregister = host.register({ update, draw, name: "Sigil" });
   return unregister;
 }

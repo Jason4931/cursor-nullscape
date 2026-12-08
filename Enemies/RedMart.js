@@ -445,7 +445,7 @@ export function setup(host, hardMode, stack = 1, position = null) {
     ctx.restore();
   }
 
-  const unregister = host.register({ update, draw });
+  const unregister = host.register({ update, draw, name: "RedMart" });
   entry.unregister = unregister;
 
   const list = RedMartStack("get");

@@ -829,6 +829,6 @@ export function setup(host, casualMode, hardMode) {
     }
   }
 
-  const unregister = host.register({ update, draw });
+  const unregister = host.register({ update, draw, name: "Corrupted" });
   return unregister;
 }

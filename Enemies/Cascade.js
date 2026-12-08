@@ -369,6 +369,6 @@ export function setup(host, casualMode, hardMode) {
     ctx.restore();
   }
 
-  const unregister = host.register({ update, draw });
+  const unregister = host.register({ update, draw, name: "Cascade" });
   return unregister;
 }

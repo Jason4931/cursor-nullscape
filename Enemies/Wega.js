@@ -319,7 +319,7 @@ export function setup(host) {
     ctx.restore();
   }
 
-  const unregister = host.register({ update, draw });
+  const unregister = host.register({ update, draw, name: "Wega" });
   return () => {
     const index = wegaPositions.indexOf(state);
     if (index !== -1) wegaPositions.splice(index, 1);

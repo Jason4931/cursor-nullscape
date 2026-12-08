@@ -440,6 +440,6 @@ export function setup(host, casualMode, hardMode, deafMode) {
     ctx.restore();
   }
 
-  const unregister = host.register({ update, draw });
+  const unregister = host.register({ update, draw, name: "Telefragger" });
   return unregister;
 }

@@ -130,6 +130,6 @@ export function setup(host) {
     }
   }
 
-  const unregister = host.register({ update, draw });
+  const unregister = host.register({ update, draw, name: "Locust" });
   return unregister;
 }

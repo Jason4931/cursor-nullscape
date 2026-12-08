@@ -462,6 +462,6 @@ export function setup(host, hardMode, deafMode) {
   }
 
   rollDelay();
-  const unregister = host.register({ update, draw });
+  const unregister = host.register({ update, draw, name: "Cadence" });
   return unregister;
 }

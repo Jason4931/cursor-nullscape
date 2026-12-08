@@ -215,6 +215,6 @@ export function setup(host, casualMode, hardMode) {
     state.y = mouse.y + Math.sin(angle) * distance;
   }
 
-  const unregister = host.register({ update, draw });
+  const unregister = host.register({ update, draw, name: "Blackhole" });
   return unregister;
 }

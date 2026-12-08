@@ -666,6 +666,6 @@ export function setup(host, hardMode) {
 
   startMove();
 
-  const unregister = host.register({ update, draw });
+  const unregister = host.register({ update, draw, name: "Guardian" });
   return unregister;
 }

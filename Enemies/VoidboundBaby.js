@@ -379,6 +379,6 @@ export function setup(host, hardMode, rebirth = null) {
     ctx.restore();
   }
 
-  const unregister = host.register({ update, draw });
+  const unregister = host.register({ update, draw, name: "VoidboundBaby" });
   return unregister;
 }

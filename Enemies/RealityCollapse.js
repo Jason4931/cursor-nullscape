@@ -304,6 +304,6 @@ export function setup(host, fast = false) {
     ctx.restore();
   }
 
-  const unregister = host.register({ update, draw });
+  const unregister = host.register({ update, draw, name: "RealityCollapse" });
   return unregister;
 }

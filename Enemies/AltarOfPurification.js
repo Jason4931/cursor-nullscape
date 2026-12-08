@@ -243,7 +243,7 @@ export function setup(host, hardMode) {
     ctx.restore();
   }
 
-  const unregister = host.register({ update, draw });
+  const unregister = host.register({ update, draw, name: "AltarOfPurification" });
 
   return () => {
     entityCanvas2.removeEventListener("click", onClick);

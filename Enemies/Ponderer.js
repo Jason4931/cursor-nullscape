@@ -194,5 +194,5 @@ export function setup(host, hardMode) {
     ctx.restore();
   }
 
-  return host.register({ update, draw });
+  return host.register({ update, draw, name: "Ponderer" });
 }

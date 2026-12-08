@@ -660,6 +660,6 @@ export function setup(host, casualMode, hardMode) {
 
   startMove();
 
-  const unregister = host.register({ update, draw });
+  const unregister = host.register({ update, draw, name: "VoidboundGuardian" });
   return unregister;
 }

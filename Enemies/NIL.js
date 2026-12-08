@@ -382,6 +382,6 @@ export function setup(host, deafMode) {
     ctx.restore();
   }
 
-  const unregister = host.register({ update, draw });
+  const unregister = host.register({ update, draw, name: "NIL" });
   return unregister;
 }

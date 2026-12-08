@@ -320,6 +320,6 @@ export function setup(host, hardMode, scale = 1) {
     ctx.restore();
   }
 
-  const unregister = host.register({ update, draw });
+  const unregister = host.register({ update, draw, name: "Baby" });
   return unregister;
 }

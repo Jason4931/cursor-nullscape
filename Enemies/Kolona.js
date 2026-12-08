@@ -65,6 +65,7 @@ export function setup(host, casualMode) {
     const unregister = host.register({
       update: () => {},
       draw: () => {},
+      name: "Kolona",
     });
     return unregister;
   } else {
@@ -451,6 +452,6 @@ export function setup(host, casualMode) {
     ctx.restore();
   }
 
-  const unregister = host.register({ update, draw });
+  const unregister = host.register({ update, draw, name: "Kolona" });
   return unregister;
 }

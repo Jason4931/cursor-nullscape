@@ -151,6 +151,6 @@ export function setup(host, value, color = "#ff0088") {
     ctx.restore();
   }
 
-  const unregister = host.register({ update, draw, name: "CelestialIntro" });
+  const unregister = host.register({ update, draw, name: "CelestialCutscene" });
   return unregister;
 }

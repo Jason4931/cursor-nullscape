@@ -437,6 +437,6 @@ export function setup(host, hardMode) {
   }
 
   rollDelay();
-  const unregister = host.register({ update, draw });
+  const unregister = host.register({ update, draw, name: "EvilCadence" });
   return unregister;
 }
