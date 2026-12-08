@@ -275,7 +275,10 @@ let disableTripmine = false;
 let disableCollect = false;
 let disablespawn = false;
 let disableKnockback = false;
-let immunebell = false;
+let immunedebuff = false;
+let permanentpanic = false;
+let idolbuff = false;
+let togglebelleffect = false;
 let deathOpacity = 0;
 let lastCursorInfectAt = 0;
 let huskCount = 0;
@@ -388,7 +391,7 @@ export const cleanseZones = [];
 const ENTITY_POOL = [
   {
     name: "Bell",
-    spawn: () => spawnBell(entityHost, hardMode, immunebell),
+    spawn: () => spawnBell(entityHost, hardMode, togglebelleffect),
     start: 0,
     src: "./ASSET/Enemies/Bell.png",
     desc: "A mostly harmless bell; rings on contact and cleanses flesh. Don't ring it too much.",
@@ -1618,6 +1621,7 @@ window.addEventListener("keydown", (e) => {
       topLeftInput.style.display = "block";
       topLeftInput.focus();
     } else {
+      applyCommand();
       topLeftInput.value = "";
       topLeftInput.style.display = "none";
       topLeftInput.blur();
@@ -1627,6 +1631,7 @@ window.addEventListener("keydown", (e) => {
     bypassCheatCount++;
     if (bypassCheatCount >= 10) {
       cheatDetector = false;
+      differPickBias = 100;
     }
   }
   if (e.key.toLowerCase() === "m") {
@@ -1715,323 +1720,328 @@ const altars = [
   },
 ];
 export let soundStopped = false;
-const topLeftInput = document.getElementById("spawn-input");
-topLeftInput.addEventListener("keydown", function (event) {
-  if (event.key === "Enter") {
-    let rawInput = topLeftInput.value.trim().toLowerCase();
-    if (rawInput === "\\") topLeftInput.value = "";
-    const match = rawInput.match(/^(\d+)(.+)$/);
-    let spawnCount = 1;
-    let input = rawInput;
-    if (match) {
-      spawnCount = parseInt(match[1], 10);
-      input = match[2];
-    }
-    if (input === "\\") topLeftInput.value = "";
-    const entity =
-      ENTITY_POOL.find((e) => e.name.toLowerCase() === input) ||
-      ENTITY_POOL.find((e) => e.altName?.toLowerCase() === input) ||
-      input.toLowerCase() === "catalyst" ||
-      input.toLowerCase() === "pylons" ||
-      input.toLowerCase() === "truepylons" ||
-      input.toLowerCase() === "seamine" ||
-      input.toLowerCase() === "jumppad" ||
-      input.toLowerCase() === "realitycollapse" ||
-      input.toLowerCase() === "grindrail" ||
-      input.toLowerCase() === "beacon" ||
-      input.toLowerCase().startsWith("altar");
-    if (entity) {
-      let spawned = 0;
-      const interval = setInterval(() => {
-        if (spawned >= spawnCount) {
-          clearInterval(interval);
-          return;
-        }
-        spawned++;
-        if (input.toLowerCase() === "catalyst") {
-          spawnCatalyst(entityHost);
-          spawnCatalystIntro();
-          registerEntitySpawn("Catalyst", "./ASSET/Enemies/CatalystIcon.png");
-        } else if (input.toLowerCase() === "pylons") {
-          spawnPylons(entityHost);
-        } else if (input.toLowerCase() === "truepylons") {
-          spawnTruePylons(entityHost);
-        } else if (input.toLowerCase() === "seamine") {
-          spawnSeamine(entityHost, casualMode, hardMode);
-        } else if (input.toLowerCase() === "grindrail") {
-          spawnGrindrail(entityHost);
-        } else if (input.toLowerCase() === "beacon") {
-          spawnBeacon(entityHost, deafMode);
-        } else if (input.toLowerCase() === "jumppad") {
-          for (let i = 1; i <= 10; i++) {
-            if (i <= 5) {
-              jumppadSpawns.push(spawnJumpPad(entityHost));
-            } else if (i <= 8) {
-              spawnJumpPad(entityHost, true);
-            } else {
-              spawnTriaOrb(entityHost);
-            }
-          }
-        } else if (input.toLowerCase() === "realitycollapse") {
-          spawnRealityCollapse(entityHost, true);
-          spawnRealityCollapse(entityHost);
-        } else if (input.toLowerCase().startsWith("altar")) {
-          const name = input.slice(5).trim().toLowerCase();
-          if (!name) {
-            altars.forEach((altar) => altar.spawn(entityHost, hardMode));
+function applyCommand() {
+  let rawInput = topLeftInput.value.trim().toLowerCase();
+  if (rawInput === "\\") topLeftInput.value = "";
+  const match = rawInput.match(/^(\d+)(.+)$/);
+  let spawnCount = 1;
+  let input = rawInput;
+  if (match) {
+    spawnCount = parseInt(match[1], 10);
+    input = match[2];
+  }
+  if (input === "\\") topLeftInput.value = "";
+  const entity =
+    ENTITY_POOL.find((e) => e.name.toLowerCase() === input) ||
+    ENTITY_POOL.find((e) => e.altName?.toLowerCase() === input) ||
+    input.toLowerCase() === "catalyst" ||
+    input.toLowerCase() === "pylons" ||
+    input.toLowerCase() === "truepylons" ||
+    input.toLowerCase() === "seamine" ||
+    input.toLowerCase() === "jumppad" ||
+    input.toLowerCase() === "realitycollapse" ||
+    input.toLowerCase() === "grindrail" ||
+    input.toLowerCase() === "beacon" ||
+    input.toLowerCase().startsWith("altar");
+  if (entity) {
+    let spawned = 0;
+    const interval = setInterval(() => {
+      if (spawned >= spawnCount) {
+        clearInterval(interval);
+        return;
+      }
+      spawned++;
+      if (input.toLowerCase() === "catalyst") {
+        spawnCatalyst(entityHost);
+        spawnCatalystIntro();
+        registerEntitySpawn("Catalyst", "./ASSET/Enemies/CatalystIcon.png");
+      } else if (input.toLowerCase() === "pylons") {
+        spawnPylons(entityHost);
+      } else if (input.toLowerCase() === "truepylons") {
+        spawnTruePylons(entityHost);
+      } else if (input.toLowerCase() === "seamine") {
+        spawnSeamine(entityHost, casualMode, hardMode);
+      } else if (input.toLowerCase() === "grindrail") {
+        spawnGrindrail(entityHost);
+      } else if (input.toLowerCase() === "beacon") {
+        spawnBeacon(entityHost, deafMode);
+      } else if (input.toLowerCase() === "jumppad") {
+        for (let i = 1; i <= 10; i++) {
+          if (i <= 5) {
+            jumppadSpawns.push(spawnJumpPad(entityHost));
+          } else if (i <= 8) {
+            spawnJumpPad(entityHost, true);
           } else {
-            const altar = altars.find((a) => a.name === name);
-            if (altar) {
-              altar.spawn(entityHost, hardMode);
-            }
+            spawnTriaOrb(entityHost);
           }
-        } else if (entity.name === "Random") {
-          const randUnlocked = chaosMode
-            ? ENTITY_POOL.filter((e) => {
-                if (e.name === "Celestial" || e.name === "Catalyst")
-                  return false;
-                if (e.name === "Random") return false;
-                if (e.curseType) return false;
-                return true;
-              })
-            : ENTITY_POOL.filter((e) => {
-                if (e.chaosOnly) return false;
-                if (e.name === "Random") return false;
-                if (collectedCount < e.start) return false;
-                if (e.unstackable) return false;
-                return true;
-              });
-          if (randUnlocked.length !== 0) {
-            let randPick =
-              randUnlocked[(Math.random() * randUnlocked.length) | 0];
-            randPick.spawn();
-            registerEntitySpawn(entity.name, entity.src);
-          }
+        }
+      } else if (input.toLowerCase() === "realitycollapse") {
+        spawnRealityCollapse(entityHost, true);
+        spawnRealityCollapse(entityHost);
+      } else if (input.toLowerCase().startsWith("altar")) {
+        const name = input.slice(5).trim().toLowerCase();
+        if (!name) {
+          altars.forEach((altar) => altar.spawn(entityHost, hardMode));
         } else {
-          entity.spawn();
+          const altar = altars.find((a) => a.name === name);
+          if (altar) {
+            altar.spawn(entityHost, hardMode);
+          }
+        }
+      } else if (entity.name === "Random") {
+        const randUnlocked = chaosMode
+          ? ENTITY_POOL.filter((e) => {
+              if (e.name === "Celestial" || e.name === "Catalyst") return false;
+              if (e.name === "Random") return false;
+              if (e.curseType) return false;
+              return true;
+            })
+          : ENTITY_POOL.filter((e) => {
+              if (e.chaosOnly) return false;
+              if (e.name === "Random") return false;
+              if (collectedCount < e.start) return false;
+              if (e.unstackable) return false;
+              return true;
+            });
+        if (randUnlocked.length !== 0) {
+          let randPick =
+            randUnlocked[(Math.random() * randUnlocked.length) | 0];
+          randPick.spawn();
           registerEntitySpawn(entity.name, entity.src);
         }
-      }, spawnEntityRate);
-      topLeftInput.value = "";
-    }
-    const msgMatch = topLeftInput.value.trim().match(/^msg\(([\s\S]*)\)$/i);
-    if (msgMatch) {
-      const value = msgMatch[1];
-      set("crnsc-message", value);
+      } else {
+        entity.spawn();
+        registerEntitySpawn(entity.name, entity.src);
+      }
+    }, spawnEntityRate);
+    topLeftInput.value = "";
+  }
+  const msgMatch = topLeftInput.value.trim().match(/^msg\(([\s\S]*)\)$/i);
+  if (msgMatch) {
+    const value = msgMatch[1];
+    set("crnsc-message", value);
+    setTimeout(() => {
+      set("crnsc-message", "ce5f87fe-78ea-4779-9530-6c842ca30da6");
+      lastValue = "ce5f87fe-78ea-4779-9530-6c842ca30da6";
+    }, 2000);
+    topLeftInput.value = "";
+  }
+  if (input.toLowerCase().startsWith("globalspawn")) {
+    const entity = ENTITY_POOL.find(
+      (e) =>
+        e.name.toLowerCase() ===
+        input.slice("globalspawn".length).toLowerCase(),
+    );
+    if (entity) {
+      set("crnsc-spawnentity", entity.name.toLowerCase());
       setTimeout(() => {
-        set("crnsc-message", "ce5f87fe-78ea-4779-9530-6c842ca30da6");
-        lastValue = "ce5f87fe-78ea-4779-9530-6c842ca30da6";
+        set("crnsc-spawnentity", "ce5f87fe-78ea-4779-9530-6c842ca30da6");
+        lastValueEntity = "ce5f87fe-78ea-4779-9530-6c842ca30da6";
       }, 2000);
       topLeftInput.value = "";
     }
-    if (input.toLowerCase().startsWith("globalspawn")) {
-      const entity = ENTITY_POOL.find(
-        (e) =>
-          e.name.toLowerCase() ===
-          input.slice("globalspawn".length).toLowerCase(),
-      );
-      if (entity) {
-        set("crnsc-spawnentity", entity.name.toLowerCase());
+  }
+  if (input === "silencecelestial") {
+    spawnCelestial(entityHost, casualMode, hardMode, false, true);
+    topLeftInput.value = "";
+  }
+  if (input === "truecelestial") {
+    spawnCelestialIntro();
+    topLeftInput.value = "";
+  }
+  if (input === "celestialending") {
+    startCelestialOutro(entityHost);
+    topLeftInput.value = "";
+  }
+  if (input === "toggledeath" || input === "noclip") {
+    toggleToggleDeath();
+    topLeftInput.value = "";
+  }
+  if (input === "disablespawn" || input === "togglespawn") {
+    disablespawn = !disablespawn;
+    topLeftInput.value = "";
+  }
+  if (input === "disableknockback" || input === "toggleknockback") {
+    disableKnockback = !disableKnockback;
+    topLeftInput.value = "";
+  }
+  if (input === "shield") {
+    activateShield();
+    topLeftInput.value = "";
+  }
+  if (input === "highrise") {
+    highriseEnabled = !highriseEnabled;
+    topLeftInput.value = "";
+  }
+  if (input === "icetile") {
+    isIceTileEnabled = true;
+    if (!disableIceTile) {
+      changePatterns("ice");
+      ROTATED_PATTERNS = PATTERNS.map((base) => {
+        const r0 = base;
+        const r1 = rotateMatrix90(r0);
+        const r2 = rotateMatrix90(r1);
+        const r3 = rotateMatrix90(r2);
+        return [r0, r1, r2, r3];
+      });
+    }
+    topLeftInput.value = "";
+  }
+  if (input === "garden") {
+    if (!spawnedGardenBiome) {
+      spawnedGardenBiome = true;
+      changePatterns("garden");
+      ROTATED_PATTERNS = PATTERNS.map((base) => {
+        const r0 = base;
+        const r1 = rotateMatrix90(r0);
+        const r2 = rotateMatrix90(r1);
+        const r3 = rotateMatrix90(r2);
+        return [r0, r1, r2, r3];
+      });
+    }
+    topLeftInput.value = "";
+  }
+  if (input === "commandlist") {
+    document.getElementById("spawn-input-commands").style.opacity = 1;
+    topLeftInput.value = "";
+  }
+  if (input === "biggerradius") {
+    if (HIT_RADIUS === GIFT_SIZE) {
+      HIT_RADIUS = GIFT_SIZE * 10;
+    } else {
+      HIT_RADIUS = GIFT_SIZE;
+    }
+    topLeftInput.value = "";
+  }
+  if (input === "togglebelleffect" || input === "belleffect") {
+    togglebelleffect = !togglebelleffect;
+    topLeftInput.value = "";
+  }
+  if (input === "immunedebuff") {
+    immunedebuff = !immunedebuff;
+    topLeftInput.value = "";
+  }
+  if (input === "panic") {
+    permanentpanic = !permanentpanic;
+    topLeftInput.value = "";
+  }
+  if (input === "idolbuff") {
+    idolbuff = !idolbuff;
+    topLeftInput.value = "";
+  }
+  if (input === "revive" || input === "rev") {
+    revive();
+    soundStopped = false;
+    topLeftInput.value = "";
+  }
+  if (input === "oneofeach") {
+    for (const entity of ENTITY_POOL) {
+      if (typeof entity.spawn !== "function" || entity.chaosOnly) continue;
+      entity.spawn();
+      if (entity.name === "Catalyst") spawnCatalystIntro();
+      if (entity.src) registerEntitySpawn(entity.name, entity.src);
+    }
+    topLeftInput.value = "";
+  }
+  if (input === "oneofeach+") {
+    for (const entity of ENTITY_POOL) {
+      if (typeof entity.spawn !== "function") continue;
+      entity.spawn();
+      if (entity.name === "Catalyst") spawnCatalystIntro();
+      if (entity.src) registerEntitySpawn(entity.name, entity.src);
+    }
+    topLeftInput.value = "";
+  }
+  if (input === "differpick") {
+    differPickBias = 100;
+    topLeftInput.value = "";
+  }
+  if (input === "spectate") {
+    spectateMode = !spectateMode;
+    spectateTargetId = null;
+    spectateTargetChangedAt = 0;
+    refreshPlayerPolling();
+    topLeftInput.value = "";
+  }
+  if (input === "youwillnotsurvivethis") {
+    let i = 0;
+    let interval = setInterval(() => {
+      i++;
+      spawnGlitch(entityHost, true);
+      if (i >= 10) clearInterval(interval);
+    }, 100);
+    topLeftInput.value = "";
+  }
+  if (input === "suicide" || input === "die") {
+    death("Suicide");
+    topLeftInput.value = "";
+  }
+  if (input === "slowmode") {
+    slowmode = !slowmode;
+    topLeftInput.value = "";
+  }
+  if (input === "fastmode") {
+    ultrafastmode = !ultrafastmode;
+    topLeftInput.value = "";
+  }
+  for (const altar of altars) {
+    if (input === altar.name) {
+      for (let i = 0; i < spawnCount; i++) {
         setTimeout(() => {
-          set("crnsc-spawnentity", "ce5f87fe-78ea-4779-9530-6c842ca30da6");
-          lastValueEntity = "ce5f87fe-78ea-4779-9530-6c842ca30da6";
-        }, 2000);
-        topLeftInput.value = "";
-      }
-    }
-    //DELETE AFTER RELEASE
-    if (input === "silencecelestial") {
-      spawnCelestial(entityHost, casualMode, hardMode, false, true);
-      topLeftInput.value = "";
-    }
-    if (input === "truecelestial" || input === "spawncelestialintro") {
-      spawnCelestialIntro();
-      topLeftInput.value = "";
-    }
-    if (input === "celestialending") {
-      startCelestialOutro(entityHost);
-      topLeftInput.value = "";
-    }
-    if (input === "toggledeath" || input === "noclip") {
-      toggleToggleDeath();
-      topLeftInput.value = "";
-    }
-    if (input === "disablespawn" || input === "togglespawn") {
-      disablespawn = !disablespawn;
-      topLeftInput.value = "";
-    }
-    if (input === "disableknockback" || input === "toggleknockback") {
-      disableKnockback = !disableKnockback;
-      topLeftInput.value = "";
-    }
-    if (input === "shield") {
-      activateShield();
-      topLeftInput.value = "";
-    }
-    if (input === "highrise") {
-      highriseEnabled = !highriseEnabled;
-      topLeftInput.value = "";
-    }
-    if (input === "icetile") {
-      isIceTileEnabled = true;
-      if (!disableIceTile) {
-        changePatterns("ice");
-        ROTATED_PATTERNS = PATTERNS.map((base) => {
-          const r0 = base;
-          const r1 = rotateMatrix90(r0);
-          const r2 = rotateMatrix90(r1);
-          const r3 = rotateMatrix90(r2);
-          return [r0, r1, r2, r3];
-        });
+          altar.activate();
+        }, i * 100);
       }
       topLeftInput.value = "";
+      break;
     }
-    if (input === "garden") {
-      if (!spawnedGardenBiome) {
-        spawnedGardenBiome = true;
-        changePatterns("garden");
-        ROTATED_PATTERNS = PATTERNS.map((base) => {
-          const r0 = base;
-          const r1 = rotateMatrix90(r0);
-          const r2 = rotateMatrix90(r1);
-          const r3 = rotateMatrix90(r2);
-          return [r0, r1, r2, r3];
-        });
-      }
-      topLeftInput.value = "";
-    }
-    if (input === "commandlist") {
-      document.getElementById("spawn-input-commands").style.opacity = 1;
-      topLeftInput.value = "";
-    }
-    if (input === "biggerradius") {
-      if (HIT_RADIUS === GIFT_SIZE) {
-        HIT_RADIUS = GIFT_SIZE * 10;
-      } else {
-        HIT_RADIUS = GIFT_SIZE;
-      }
-      topLeftInput.value = "";
-    }
-    if (input === "immunebell") {
-      immunebell = !immunebell;
-      topLeftInput.value = "";
-    }
-    if (input === "revive" || input === "rev") {
-      revive();
-      soundStopped = false;
-      topLeftInput.value = "";
-    }
-    if (input === "oneofeach") {
-      for (const entity of ENTITY_POOL) {
-        if (typeof entity.spawn !== "function" || entity.chaosOnly) continue;
-        entity.spawn();
-        if (entity.name === "Catalyst") spawnCatalystIntro();
-        if (entity.src) registerEntitySpawn(entity.name, entity.src);
-      }
-      topLeftInput.value = "";
-    }
-    if (input === "oneofeach+") {
-      for (const entity of ENTITY_POOL) {
-        if (typeof entity.spawn !== "function") continue;
-        entity.spawn();
-        if (entity.name === "Catalyst") spawnCatalystIntro();
-        if (entity.src) registerEntitySpawn(entity.name, entity.src);
-      }
-      topLeftInput.value = "";
-    }
-    if (input === "differpick") {
-      differPickBias = 100;
-      cheatDetector = false;
-      disableProgression = false;
-      firstDisableProgression = false;
-      cheattimer = 0;
-      topLeftInput.value = "";
-      topLeftInput.style.display = "none";
-      topLeftInput.blur();
-    }
-    if (input === "spectate") {
-      spectateMode = !spectateMode;
-      spectateTargetId = null;
-      spectateTargetChangedAt = 0;
-      refreshPlayerPolling();
-      topLeftInput.value = "";
-    }
-    if (input === "youwillnotsurvivethis") {
-      let i = 0;
-      let interval = setInterval(() => {
-        i++;
-        spawnGlitch(entityHost, true);
-        if (i >= 10) clearInterval(interval);
-      }, 100);
-      topLeftInput.value = "";
-    }
-    if (input === "suicide") {
-      death("Suicide");
-      topLeftInput.value = "";
-    }
-    if (input === "slowmode") {
-      slowmode = !slowmode;
-      topLeftInput.value = "";
-    }
-    if (input === "ultrafastmode" || input === "fastmode") {
-      ultrafastmode = !ultrafastmode;
-      topLeftInput.value = "";
-    }
-    for (const altar of altars) {
-      if (input === altar.name) {
-        for (let i = 0; i < spawnCount; i++) {
-          setTimeout(() => {
-            altar.activate();
-          }, i * 100);
-        }
-        topLeftInput.value = "";
+  }
+  const setgiftmultiplierMatch = input.match(/^setgiftmultiplier\(([\d.]+)\)$/);
+  if (setgiftmultiplierMatch) {
+    setGiftMultiplier(parseFloat(setgiftmultiplierMatch[1]));
+    topLeftInput.value = "";
+  }
+  const entityspawndelayMatch = input.match(/^entityspawndelay\((\d+)\)$/);
+  if (entityspawndelayMatch) {
+    spawnEntityRate = parseInt(entityspawndelayMatch[1], 10);
+    topLeftInput.value = "";
+  }
+  const patternMatch = input.match(/^patternspawn\((\d+)\)$/);
+  if (patternMatch) {
+    const index = parseInt(patternMatch[1], 10);
+    const base = AllPatterns[index];
+    if (!base) return;
+
+    const sx = Math.floor(mouse.x / (SUPER_TILE * TILE));
+    const sy = Math.floor(mouse.y / (SUPER_TILE * TILE));
+
+    // find existing pattern at this super tile
+    let target = null;
+    for (const p of patternsState.values()) {
+      if (p.sx === sx && p.sy === sy) {
+        target = p;
         break;
       }
     }
-    const setgiftmultiplierMatch = input.match(
-      /^setgiftmultiplier\(([\d.]+)\)$/,
-    );
-    if (setgiftmultiplierMatch) {
-      setGiftMultiplier(parseFloat(setgiftmultiplierMatch[1]));
-      topLeftInput.value = "";
-    }
-    const entityspawndelayMatch = input.match(/^entityspawndelay\((\d+)\)$/);
-    if (entityspawndelayMatch) {
-      spawnEntityRate = parseInt(entityspawndelayMatch[1], 10);
-      topLeftInput.value = "";
-    }
-    const patternMatch = input.match(/^patternspawn\((\d+)\)$/);
-    if (patternMatch) {
-      const index = parseInt(patternMatch[1], 10);
-      const base = AllPatterns[index];
-      if (!base) return;
 
-      const sx = Math.floor(mouse.x / (SUPER_TILE * TILE));
-      const sy = Math.floor(mouse.y / (SUPER_TILE * TILE));
+    if (target) {
+      destroyPattern(target);
 
-      // find existing pattern at this super tile
-      let target = null;
-      for (const p of patternsState.values()) {
-        if (p.sx === sx && p.sy === sy) {
-          target = p;
-          break;
+      for (let y = 0; y < target.ph; y++) {
+        for (let x = 0; x < target.pw; x++) {
+          superOccupied[target.sy + y][target.sx + x] = false;
         }
       }
-
-      if (target) {
-        destroyPattern(target);
-
-        for (let y = 0; y < target.ph; y++) {
-          for (let x = 0; x < target.pw; x++) {
-            superOccupied[target.sy + y][target.sx + x] = false;
-          }
-        }
-      }
-
-      placeSuper(sx, sy, base);
-
-      topLeftInput.value = "";
     }
+
+    placeSuper(sx, sy, base);
+
+    topLeftInput.value = "";
+  }
+}
+const topLeftInput = document.getElementById("spawn-input");
+topLeftInput.addEventListener("keydown", function (event) {
+  if (event.key === "Enter") {
+    applyCommand();
   }
 });
 let reducedMotionHoldActive = false;
@@ -4188,7 +4198,13 @@ function buildSelectionPool(shuffled) {
   return pool;
 }
 
-function choosePattern(pool, sx, sy, skipRecent = true, requireConnection = true) {
+function choosePattern(
+  pool,
+  sx,
+  sy,
+  skipRecent = true,
+  requireConnection = true,
+) {
   const start = (Math.random() * pool.length) | 0;
   const limit = Math.min(pool.length, 24);
   for (let pass = skipRecent ? 0 : 1; pass < 2; pass++) {
@@ -6296,7 +6312,8 @@ function updateCamera() {
   let edgeFactorX = 0;
   let edgeFactorY = 0;
 
-  MAX_SPEED = 25 + collectedCount / 200 + (panic[0] ? 12.5 : 0);
+  MAX_SPEED =
+    25 + collectedCount / 200 + (panic[0] || permanentpanic ? 12.5 : 0);
 
   if (scorched) {
     const cx = mouse._clientX - w * 0.5;
@@ -6389,7 +6406,7 @@ function updateCamera() {
     (1 + edgeFactor * edgeMultiplier * 0.5) *
     Math.min(1.5, 1 + aggroMagnet / 52) *
     (1 + debuffMagnet / 8) *
-    (panic[0] ? 1.5 : 1);
+    (panic[0] || permanentpanic ? 1.5 : 1);
 
   if (lastTouchedIce && performance.now() - lastTouchedIce > 1000) {
     lastTouchedIce = null;
@@ -6664,7 +6681,7 @@ function updateCamera() {
 
     if (withinRadius) {
       const lowGravChance = Math.random() < 0.5;
-      if (!lowerGravity[0] || lowGravChance) removeGift(g);
+      if ((!lowerGravity[0] || lowGravChance) && !spectateMode) removeGift(g);
 
       const insidePylon = insidePylonAt(mouse.x, mouse.y);
 
@@ -6688,9 +6705,9 @@ function updateCamera() {
         !spectateMode &&
         (!lowerGravity[0] || lowGravChance)
       ) {
-        if (collectedCount >= 2000) {
+        if (collectedCount >= 2000 || idolbuff) {
           idolCount++;
-          if (idolCount >= 100 || Math.random() < 0.01) {
+          if (idolCount >= (idolbuff ? 1 : 100) || Math.random() < 0.01) {
             idolCount = 0;
             playSound("./ASSET/Sound/Global/GiftIdol_Collect.ogg");
             const bonusCandidates = giftPositions
@@ -7534,7 +7551,7 @@ function loop(now) {
   updateCorruptionState();
 
   // panic
-  if (panic[0]) {
+  if (panic[0] || permanentpanic || immunedebuff) {
     clearTimeout(scorchedTimeout);
     scorched = false;
     scorchedTime = 0;

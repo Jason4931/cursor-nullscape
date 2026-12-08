@@ -44,7 +44,7 @@ async function loadAssets() {
 export let dontTouchMeActive = [false];
 export let bloodyBellActive = [false];
 export let accurateBellActive = [false];
-export function setup(host, hardMode, immunebell) {
+export function setup(host, hardMode, togglebelleffect) {
   loadAssets();
   const state = {
     opacity: 1,
@@ -336,7 +336,7 @@ export function setup(host, hardMode, immunebell) {
       ctx.restore();
     }
 
-    if (state.hitActive && !immunebell) {
+    if (state.hitActive && !togglebelleffect) {
       const fade = 1 - state.hitTimer / state.hitCooldown;
 
       const strength = 120 * fade;
