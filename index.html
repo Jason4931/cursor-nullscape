@@ -977,15 +977,23 @@
         id="spawn-input-commands"
         style="
           position: absolute;
-          top: 3.5vw;
+          top: 4vw;
           left: 1vw;
           font-size: 0.8vw;
+          background-color: #0004;
+          border-radius: 0.5vw;
+          padding: 1vw;
           color: white;
           font-family: monospace;
           cursor: default;
           display: block;
           opacity: 0;
           z-index: 2000;
+          max-height: 50vh;
+          overflow-y: auto;
+          pointer-events: none;
+          scrollbar-width: thin;
+          scrollbar-color: #fff8 transparent;
         "
       >
         commandlist<br />
@@ -1070,7 +1078,6 @@
         >)<br />
         globalspawn<span style="color: #f88">{entityname}</span><br />
         spectate<br />
-        <span style="opacity: 1%">youwillnotsurvivethis</span>
       </p>
       <div id="entity-panel" class="init">
         <div id="entity-panel-content"></div>

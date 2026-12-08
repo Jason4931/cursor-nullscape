@@ -1902,7 +1902,9 @@ function applyCommand() {
     topLeftInput.value = "";
   }
   if (input === "commandlist") {
-    document.getElementById("spawn-input-commands").style.opacity = 1;
+    const commandList = document.getElementById("spawn-input-commands");
+    commandList.style.opacity = 1;
+    commandList.style.pointerEvents = "auto";
     topLeftInput.value = "";
   }
   if (input === "biggerradius") {
@@ -8010,7 +8012,12 @@ function loop(now) {
   document.getElementById("spawn-input").style.display === "block"
     ? (document.getElementById("spawn-input-text").style.display = "block")
     : (document.getElementById("spawn-input-text").style.display = "none");
-  document.getElementById("spawn-input-commands").style.opacity -= 0.001;
+  const commandList = document.getElementById("spawn-input-commands");
+  commandList.style.opacity = Math.max(
+    0,
+    commandList.style.opacity - 1 / (30 * 60),
+  );
+  if (commandList.style.opacity <= 0) commandList.style.pointerEvents = "none";
   if (disableProgression) {
     if (!firstDisableProgression) {
       cheattimer = 300;
