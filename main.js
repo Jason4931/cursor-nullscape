@@ -3063,6 +3063,7 @@ function countPatterns(length) {
 function findReplacementSlot(mouseWorld) {
   const r2 = (DESPAWN_RADIUS * 1.2) ** 2;
   for (const p of patternsState.values()) {
+    if (p.collapsing) continue;
     const dx = (p.sx * SUPER_TILE + SUPER_TILE / 2) * TILE - mouseWorld.x;
     const dy = (p.sy * SUPER_TILE + SUPER_TILE / 2) * TILE - mouseWorld.y;
 
@@ -3360,7 +3361,7 @@ function spawnCatalystIntro() {
   if (!base3x3.length) return;
   const existing3x3 = [];
   for (const p of patternsState.values()) {
-    if (p.pw === 9 && p.ph === 9) {
+    if (!p.collapsing && p.pw === 9 && p.ph === 9) {
       existing3x3.push(p);
     }
   }
@@ -4030,7 +4031,7 @@ export function activatePassage(echo = false) {
     return;
   }
   lastAltar = "Passage";
-  passageGoldPattern += 15;
+  passageGoldPattern += 20;
   changePatterns("passage");
   ROTATED_PATTERNS = PATTERNS.map((base) => {
     const r0 = base;
@@ -4545,6 +4546,8 @@ function placeSuper(sx, sy, pattern) {
     isHighrise,
     hasConnectors,
     isPassage,
+    collapsing: false,
+    collapseTimers: [],
   };
   patternsState.set(`${sx},${sy}`, state);
   for (let y = 0; y < sph; y++) {
@@ -4571,17 +4574,26 @@ function placeSuper(sx, sy, pattern) {
 function destroyPattern(p) {
   if (!p) return;
 
+  if (p.collapseTimers) {
+    for (const id of p.collapseTimers) clearTimeout(id);
+    p.collapseTimers.length = 0;
+  }
+
+  const key = `${p.sx},${p.sy}`;
+  if (patternsState.get(key) !== p) return;
+
   if (p.tiles) for (const tile of p.tiles) removeFloorTile(tile);
   if (p.gifts) for (const gift of p.gifts) removeGift(gift);
 
   for (let y = 0; y < p.ph; y++) {
     for (let x = 0; x < p.pw; x++) {
+      if (superOwner[p.sy + y][p.sx + x] !== p) continue;
       superOccupied[p.sy + y][p.sx + x] = false;
       superOwner[p.sy + y][p.sx + x] = null;
     }
   }
 
-  patternsState.delete(`${p.sx},${p.sy}`);
+  patternsState.delete(key);
 }
 
 let lastMouseX;
@@ -6315,7 +6327,8 @@ function updateCamera() {
   let edgeFactorY = 0;
 
   MAX_SPEED =
-    25 + collectedCount / 200 + (panic[0] || permanentpanic ? 12.5 : 0);
+    (25 + Math.min(25, collectedCount / 200)) *
+    (panic[0] || permanentpanic ? 1.5 : 1);
 
   if (scorched) {
     const cx = mouse._clientX - w * 0.5;
@@ -7030,7 +7043,7 @@ function updateCamera() {
   /* despawn cleared patterns */
   const despawnR2 = DESPAWN_RADIUS * DESPAWN_RADIUS;
   for (const p of [...patternsState.values()]) {
-    if (!p.cleared) continue;
+    if (!p.cleared || p.collapsing) continue;
     const dx = (p.sx * SUPER_TILE + SUPER_TILE / 2) * TILE - mouse.x;
     const dy = (p.sy * SUPER_TILE + SUPER_TILE / 2) * TILE - mouse.y;
     if (dx * dx + dy * dy > despawnR2) destroyPattern(p);
@@ -7057,6 +7070,7 @@ function updateCamera() {
       forceSpawnHighrise(mouse);
     } else if (!highriseEnabled) {
       for (const p of [...patternsState.values()]) {
+        if (p.collapsing) continue;
         if (p.pattern[0].length == 45 && p.pattern.length == 45) {
           destroyPattern(p);
           break;
@@ -7146,7 +7160,7 @@ function loop(now) {
   drawGrid();
   const cleanupR2 = DESPAWN_RADIUS * DESPAWN_RADIUS;
   for (const p of [...patternsState.values()]) {
-    if (p.isHighrise || !p.hasConnectors) continue;
+    if (p.collapsing || p.isHighrise || !p.hasConnectors) continue;
     const dx = (p.sx * SUPER_TILE + SUPER_TILE / 2) * TILE - mouse.x;
     const dy = (p.sy * SUPER_TILE + SUPER_TILE / 2) * TILE - mouse.y;
     if (dx * dx + dy * dy > cleanupR2) continue;
@@ -7467,6 +7481,10 @@ function loop(now) {
     ctx.arc(mouse.x, mouse.y, 50, 0, Math.PI * 2);
     ctx.fillStyle = g;
     ctx.fill();
+    ctx.save();
+    ctx.fillStyle = "rgba(255, 128, 0, 0.1)";
+    ctx.fillRect(screenX, screenY, w, h);
+    ctx.restore();
   }
 
   // lag detection
@@ -8132,24 +8150,30 @@ const unlock = () => {
 window.addEventListener("click", unlock);
 document.getElementById("intro-screen").addEventListener("click", unlock);
 
+function schedulePatternCollapse(p) {
+  if (!p || p.collapsing) return;
+  const key = `${p.sx},${p.sy}`;
+  if (patternsState.get(key) !== p) return;
+
+  p.collapsing = true;
+  for (const tile of p.tiles) tile.collapsing = [true, false];
+
+  const collapseTimer = setTimeout(() => {
+    if (patternsState.get(key) !== p) return;
+    for (const tile of p.tiles) tile.collapsing = [false, true];
+    const destroyTimer = setTimeout(() => {
+      destroyPattern(p);
+    }, 1000);
+    p.collapseTimers.push(destroyTimer);
+  }, 2000);
+  p.collapseTimers.push(collapseTimer);
+}
+
 setInterval(() => {
-  for (const [key, p] of patternsState) {
+  for (const p of patternsState.values()) {
+    if (p.collapsing) continue;
     if (p.passageGoldPattern) {
-      for (const tile of floorTiles) {
-        if (tile.sx === p.sx && tile.sy === p.sy) {
-          tile.collapsing = [true, false];
-        }
-      }
-      setTimeout(() => {
-        for (const tile of floorTiles) {
-          if (tile.sx === p.sx && tile.sy === p.sy) {
-            tile.collapsing = [false, true];
-          }
-        }
-        setTimeout(() => {
-          destroyPattern(p);
-        }, 1000);
-      }, 2000);
+      schedulePatternCollapse(p);
       break;
     }
   }
@@ -8160,28 +8184,15 @@ setInterval(() => {
   function isOutside(x, y) {
     return x < viewX || x > viewX + viewW || y < viewY || y > viewY + viewH;
   }
-  for (const [key, p] of patternsState) {
+  for (const p of patternsState.values()) {
+    if (p.collapsing) continue;
     const c = patternCenter(p.sx, p.sy);
     if (isOutside(c.x, c.y)) {
-      for (const tile of floorTiles) {
-        if (tile.sx === p.sx && tile.sy === p.sy) {
-          tile.collapsing = [true, false];
-        }
-      }
-      setTimeout(() => {
-        for (const tile of floorTiles) {
-          if (tile.sx === p.sx && tile.sy === p.sy) {
-            tile.collapsing = [false, true];
-          }
-        }
-        setTimeout(() => {
-          destroyPattern(p);
-        }, 1000);
-      }, 2000);
+      schedulePatternCollapse(p);
       break;
     }
   }
-}, 6000);
+}, 1000);
 
 let originalVolume = [0, 0];
 export function onFinalContact() {

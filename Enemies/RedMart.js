@@ -254,6 +254,8 @@ export function setup(host, hardMode, stack = 1, position = null) {
       if (martSlideActive[0] && !state.explode && !state.explosionTriggered) {
         moveCamera(-state.vx * dt, -state.vy * dt);
       }
+    }
+    if (dist <= state.size * (martSlideActive[0] ? 0.5 : 1)) {
       if (
         !state.explode &&
         state.cooldownTimer <= 0 &&
