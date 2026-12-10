@@ -10,6 +10,7 @@ import {
   uldm,
   ESP,
   fleshPositions,
+  togglebelleffect,
 } from "../main.js";
 import { createAssetReady } from "./assetReady.js";
 
@@ -44,14 +45,14 @@ async function loadAssets() {
 export let dontTouchMeActive = [false];
 export let bloodyBellActive = [false];
 export let accurateBellActive = [false];
-export function setup(host, hardMode, togglebelleffect) {
+export function setup(host, hardMode) {
   loadAssets();
   const state = {
     opacity: 1,
     layers: Bell_New_Idle_Animated,
     enemy: null,
     layer: 0,
-    layerChange: [false, false],
+    layerChange: false,
 
     x: 0,
     y: 0,
@@ -107,6 +108,11 @@ export function setup(host, hardMode, togglebelleffect) {
       state.accurateBellConverted = true;
     }
 
+    if ((state.layers == BloodyBell_Ring || state.layers == Bell_Ring_Anim) && state.layer == state.layers.length) {
+      state.layers = bloodyBellActive[0]
+        ? BloodyBell_Idle
+        : Bell_New_Idle_Animated;
+    }
     state.layer++;
     if (state.layer > state.layers.length) state.layer = 1;
     state.enemy = state.layers[state.layer - 1];
@@ -173,25 +179,15 @@ export function setup(host, hardMode, togglebelleffect) {
 
     if (state.hitActive) {
       state.hitTimer += dt;
-      if (!state.layerChange[0]) {
+      if (!state.layerChange) {
         state.layers = bloodyBellActive[0] ? BloodyBell_Ring : Bell_Ring_Anim;
-        state.layer = state.layers.length;
-        state.layerChange[0] = true;
-      }
-      if (state.hitTimer >= 1.2 && !state.layerChange[1]) {
-        state.layers = bloodyBellActive[0]
-          ? BloodyBell_Idle
-          : Bell_New_Idle_Animated;
-        state.layer = state.layers.length;
-        state.layerChange[1] = true;
+        state.layer = 0;
+        state.layerChange = true;
       }
       if (state.hitTimer >= state.hitCooldown) {
         state.hitActive = false;
-        setTimeout(() => {
-          toggleBellLeniency(false);
-          state.layerChange[0] = false;
-          state.layerChange[1] = false;
-        }, 1000);
+        toggleBellLeniency(false);
+        state.layerChange = false;
       }
     }
 

@@ -980,7 +980,7 @@
           top: 4vw;
           left: 1vw;
           font-size: 0.8vw;
-          background-color: #0004;
+          background-color: #0001;
           border-radius: 0.5vw;
           padding: 1vw;
           color: white;
@@ -997,6 +997,8 @@
         "
       >
         commandlist<br />
+        <span style="color: #88f">This is optional</span><span> | </span>
+        <span style="color: #f88">This is required</span>
         <span
           style="display: block; border-top: 1px solid #fff8; margin: 0.5vw 0"
         ></span>
@@ -1026,8 +1028,8 @@
         <span
           style="display: block; border-top: 1px solid #fff8; margin: 0.5vw 0"
         ></span>
-        <span style="color: #f88">{entityname}</span><br />
-        <span style="color: #f88">{count}{entityname}</span><br />
+        <span style="color: #88f">{count}</span
+        ><span style="color: #f88">{entityname}</span><br />
         entityspawndelay(<span style="color: #f88">{num}</span>)<br />
         oneofeach<br />
         oneofeach+<br />
@@ -1036,10 +1038,9 @@
           style="display: block; border-top: 1px solid #fff8; margin: 0.5vw 0"
         ></span>
         altar<br />
-        <span style="color: #f88">{altarname}</span><br />
-        <span style="color: #f88">{count}{altarname}</span><br />
-        altar<span style="color: #f88">{altarname}</span><br />
-        <span style="color: #f88">{count}</span>altar<span style="color: #f88"
+        <span style="color: #88f">{count}</span
+        ><span style="color: #f88">{altarname}</span><br />
+        <span style="color: #88f">{count}</span>altar<span style="color: #f88"
           >{altarname}</span
         ><br />
         <span
@@ -1058,22 +1059,17 @@
         truecelestial<br />
         celestialending<br />
         beacon<br />
-        realitycollapse<br />
-        seamine<br />
-        jumppad<br />
-        grindrail<br />
+        <span style="color: #88f">{count}</span>realitycollapse<br />
+        <span style="color: #88f">{count}</span>seamine<br />
+        <span style="color: #88f">{count}</span>jumppad<br />
+        <span style="color: #88f">{count}</span>grindrail<br />
+        <span style="color: #88f">{count}</span>instrument<br />
         <span
           style="display: block; border-top: 1px solid #fff8; margin: 0.5vw 0"
         ></span>
         msg(<span style="color: #f88">{text}</span>)<br />
         msg([<span style="color: #f88">{#ffffff}</span>]<span
           style="color: #f88"
-          >{text}</span
-        >)<br />
-        msg([rgb(<span style="color: #f88">{255}</span>,<span
-          style="color: #f88"
-          >{255}</span
-        >,<span style="color: #f88">{255}</span>)]<span style="color: #f88"
           >{text}</span
         >)<br />
         globalspawn<span style="color: #f88">{entityname}</span><br />

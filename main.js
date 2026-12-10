@@ -278,7 +278,6 @@ let disableKnockback = false;
 let immunedebuff = false;
 let permanentpanic = false;
 let idolbuff = false;
-let togglebelleffect = false;
 let deathOpacity = 0;
 let lastCursorInfectAt = 0;
 let huskCount = 0;
@@ -327,6 +326,8 @@ export let spaceHeld = false;
 let spaceKeyHeld = false;
 let wasdCursorOffsetX = 0;
 let wasdCursorOffsetY = 0;
+let wasdLastDirX = 0;
+let wasdLastDirY = 0;
 let spaceHeldScale = 1;
 export const keysPressed = {};
 export let shiftlockEase = 1;
@@ -343,6 +344,7 @@ export let beaconed = false;
 export let despawnCatalyst = false;
 export let despawnCelestial = false;
 export let bellHit = { count: 0 };
+export let togglebelleffect = false;
 export let gravityTime = [0];
 export let higherGravity = [false];
 export let lowerGravity = [false];
@@ -391,7 +393,7 @@ export const cleanseZones = [];
 const ENTITY_POOL = [
   {
     name: "Bell",
-    spawn: () => spawnBell(entityHost, hardMode, togglebelleffect),
+    spawn: () => spawnBell(entityHost, hardMode),
     start: 0,
     src: "./ASSET/Enemies/Bell.png",
     desc: "A mostly harmless bell; rings on contact and cleanses flesh. Don't ring it too much.",
@@ -1742,6 +1744,7 @@ function applyCommand() {
     input.toLowerCase() === "realitycollapse" ||
     input.toLowerCase() === "grindrail" ||
     input.toLowerCase() === "beacon" ||
+    input.toLowerCase() === "instrument" ||
     input.toLowerCase().startsWith("altar");
   if (entity) {
     let spawned = 0;
@@ -1778,6 +1781,8 @@ function applyCommand() {
       } else if (input.toLowerCase() === "realitycollapse") {
         spawnRealityCollapse(entityHost, true);
         spawnRealityCollapse(entityHost);
+      } else if (input.toLowerCase() === "instrument") {
+        instrumentToSpawn[0] += 1;
       } else if (input.toLowerCase().startsWith("altar")) {
         const name = input.slice(5).trim().toLowerCase();
         if (!name) {
@@ -3983,7 +3988,7 @@ export function activateChance(mode = "normal", outcome = null) {
       break;
     case 12:
       // Oh The Symphony (1 instrument)
-      instrumentToSpawn[0] = mode == "high" ? 2 : 1;
+      instrumentToSpawn[0] += mode == "high" ? 2 : 1;
       break;
   }
   return [chance, resultDet];
@@ -6330,7 +6335,7 @@ function updateCamera() {
     (25 + Math.min(25, collectedCount / 200)) *
     (panic[0] || permanentpanic ? 1.5 : 1);
 
-  if (scorched) {
+  if (scorched && !wasdMode) {
     const cx = mouse._clientX - w * 0.5;
     const cy = mouse._clientY - h * 0.5;
 
@@ -6395,6 +6400,16 @@ function updateCamera() {
       ) {
         vx = 0;
         edgeFactorX = 0;
+      }
+      if (vx !== 0 || vy !== 0) {
+        wasdLastDirX = vx;
+        wasdLastDirY = vy;
+      }
+      if (scorched && vx === 0 && vy === 0) {
+        vx = wasdLastDirX;
+        vy = wasdLastDirY;
+        edgeFactorX = vx !== 0 ? 1 : 0;
+        edgeFactorY = vy !== 0 ? 1 : 0;
       }
     }
   }
@@ -7475,14 +7490,14 @@ function loop(now) {
       mouse.y,
       50,
     );
-    g.addColorStop(0, `rgba(255, 128, 0, ${0.25 + Math.random() * 0.25})`);
-    g.addColorStop(1, `rgba(255, 128, 0, 0)`);
+    g.addColorStop(0, `rgba(255, 64, 0, ${0.25 + Math.random() * 0.25})`);
+    g.addColorStop(1, `rgba(255, 64, 0, 0)`);
     ctx.beginPath();
     ctx.arc(mouse.x, mouse.y, 50, 0, Math.PI * 2);
     ctx.fillStyle = g;
     ctx.fill();
     ctx.save();
-    ctx.fillStyle = "rgba(255, 128, 0, 0.1)";
+    ctx.fillStyle = "rgba(255, 64, 0, 0.2)";
     ctx.fillRect(screenX, screenY, w, h);
     ctx.restore();
   }

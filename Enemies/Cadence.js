@@ -55,25 +55,30 @@ export function setup(host, hardMode, deafMode) {
     layers: Cadence_idle_patch_5,
     enemy: null,
     layer: 0,
-    layerChange: [false, false],
     layerspeed: 100,
 
-    mode: "idle",
+    agrotimer: 0,
+    chasing: false,
+    chaseToken: 0,
     timer: 0,
     nextDelay: 0,
 
     instruments: [],
     arrowAngle: 0,
 
-    soundState: 1,
+    soundState: null,
     sound: null,
     instrumentSounds: [null, null, null],
   };
+  let wasCapped = false;
 
-  const SPAWN_MIN = 9.5;
-  const SPAWN_MAX = 10.5;
+  const SPAWN_MIN = 14.5;
+  const SPAWN_MAX = 15.5;
   const AGRO_SPEED = hardMode ? 1350 : 900;
   const PICKUP_RADIUS = 56;
+  const AGRO_MAX = 30;
+  const CAP = hardMode ? 2 : 3;
+  const RISE_THRESHOLD = hardMode ? 1 : 2;
 
   function rollDelay() {
     state.nextDelay = SPAWN_MIN + Math.random() * (SPAWN_MAX - SPAWN_MIN);
@@ -97,28 +102,43 @@ export function setup(host, hardMode, deafMode) {
     });
   }
 
-  function resetToIdle() {
-    if (state.mode === "agro") {
-      state.mode = "idleWait";
-      setTimeout(() => {
-        playSound(
-          "./ASSET/Sound/Enemies/Cadence/Cadence_ChaseStop.ogg",
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          true,
-        );
-        if (!state.layerChange[1]) {
-          state.layers = Cadence_idle_patch_5;
-          state.layer = state.layers.length;
-          state.layerChange[1] = true;
-          state.layerChange[0] = false;
-        }
-        state.mode = "idle";
-      }, 1000);
-    }
-    rollDelay();
+  function getLevel() {
+    const t = state.agrotimer;
+    if (t >= AGRO_MAX) return 5;
+    if (t > 20) return 4;
+    if (t > 10) return 3;
+    if (t > 0) return 2;
+    return 1;
+  }
+
+  function enterChase() {
+    state.chasing = true;
+    const token = ++state.chaseToken;
+    playSound(
+      "./ASSET/Sound/Enemies/Cadence/Cadence_ChaseImpact.ogg",
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      true,
+    );
+    state.layers = Cadence_enraged_opening;
+    state.layer = state.layers.length;
+    state.layerspeed = 0;
+    setTimeout(() => {
+      if (!state.chasing || state.chaseToken !== token) return;
+      state.layers = CadenceEnragedPatch5;
+      state.layer = state.layers.length;
+      state.layerspeed = 0;
+    }, 500);
+  }
+
+  function exitChase() {
+    state.chasing = false;
+    state.chaseToken++;
+    state.layers = Cadence_idle_patch_5;
+    state.layer = state.layers.length;
+    state.layerspeed = 0;
   }
 
   function getNearestInstrument() {
@@ -141,11 +161,26 @@ export function setup(host, hardMode, deafMode) {
   function update(dt) {
     if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
+
+    const count = state.instruments.length;
+
+    if (count >= RISE_THRESHOLD) {
+      state.agrotimer = Math.min(AGRO_MAX, state.agrotimer + dt);
+    } else {
+      state.agrotimer = Math.max(0, state.agrotimer - 2 * dt);
+    }
+
+    if (state.agrotimer >= AGRO_MAX && !state.chasing) {
+      enterChase();
+    } else if (state.agrotimer < AGRO_MAX && state.chasing) {
+      exitChase();
+    }
+
+    const level = Math.min(4, getLevel());
     state.layerspeed += dt;
     if (
-      state.layerspeed >= 1 / Math.pow(state.instruments.length + 1, 2) ||
-      state.mode == "agro" ||
-      state.mode === "idleWait"
+      state.layerspeed >= 1 / Math.pow(level, 2) ||
+      state.chasing
     ) {
       state.layer++;
       if (state.layer > state.layers.length) state.layer = 1;
@@ -153,7 +188,6 @@ export function setup(host, hardMode, deafMode) {
       state.layerspeed = 0;
     }
 
-    state.timer += dt;
     if (
       state.instruments.length >= 1 &&
       (state.instruments.length == 1 ? !state.instruments[0].pickedUp : true)
@@ -187,7 +221,6 @@ export function setup(host, hardMode, deafMode) {
           if (it.img === harp)
             playSound("./ASSET/Sound/Enemies/Cadence/CollectHarp.wav");
           else playSound("./ASSET/Sound/Enemies/Cadence/CollectViolin.wav");
-          resetToIdle();
         }
         if (!state.instrumentSounds[i])
           state.instrumentSounds[i] = playSound(
@@ -203,37 +236,29 @@ export function setup(host, hardMode, deafMode) {
       }
     }
 
-    if (state.mode === "idle") {
-      if (state.timer >= state.nextDelay || instrumentToSpawn[0] > 0) {
-        if (state.instruments.length < (hardMode ? 2 : 3)) {
-          instrumentToSpawn[0] = Math.max(0, instrumentToSpawn[0] - 1);
-          spawnInstrument();
-          rollDelay();
-        } else {
-          state.mode = "agro";
-          playSound(
-            "./ASSET/Sound/Enemies/Cadence/Cadence_ChaseImpact.ogg",
-            undefined,
-            undefined,
-            undefined,
-            undefined,
-            true,
-          );
-          if (!state.layerChange[0]) {
-            state.layers = Cadence_enraged_opening;
-            state.layer = state.layers.length;
-            state.layerChange[0] = true;
-            state.layerChange[1] = false;
-            setTimeout(() => {
-              state.layers = CadenceEnragedPatch5;
-              state.layer = state.layers.length;
-            }, 500);
-          }
-        }
+    const capped = state.instruments.length >= CAP;
+    if (capped) {
+      state.timer = 0;
+    } else {
+      if (wasCapped) rollDelay();
+      state.timer += dt;
+      if (state.timer >= state.nextDelay) {
+        spawnInstrument();
+        rollDelay();
+      }
+    }
+    wasCapped = capped;
+
+    if (instrumentToSpawn[0] > 0) {
+      instrumentToSpawn[0] = Math.max(0, instrumentToSpawn[0] - 1);
+      spawnInstrument();
+      if (state.instruments.length >= CAP) {
+        state.timer = 0;
+        wasCapped = true;
       }
     }
 
-    if (state.mode === "agro" || state.mode === "idleWait") {
+    if (state.chasing) {
       const dx = mouse.x - state.x;
       const dy = mouse.y - state.y;
       const len = Math.hypot(dx, dy) || 1;
@@ -246,41 +271,25 @@ export function setup(host, hardMode, deafMode) {
       }
     }
 
-    if (state.mode === "idle") {
-      if (state.soundState != state.instruments.length && state.sound) {
-        state.sound();
-        state.sound = null;
-      }
-      state.soundState = state.instruments.length;
-      if (!state.sound)
-        state.sound = playSound(
-          `./ASSET/Sound/Enemies/Cadence/Cad_lv${state.instruments.length + (hardMode ? 2 : 1)}.wav`,
-          undefined,
-          undefined,
-          undefined,
-          () => {
-            state.sound = null;
-          },
-          true,
-        );
-    } else {
-      if (state.soundState != (hardMode ? 3 : 4) && state.sound) {
-        state.sound();
-        state.sound = null;
-      }
-      state.soundState = hardMode ? 3 : 4;
-      if (!state.sound)
-        state.sound = playSound(
-          "./ASSET/Sound/Enemies/Cadence/CadenceChase.ogg",
-          undefined,
-          undefined,
-          undefined,
-          () => {
-            state.sound = null;
-          },
-          true,
-        );
+    const soundKey = state.chasing ? "chase" : level;
+    if (state.soundState !== soundKey && state.sound) {
+      state.sound();
+      state.sound = null;
     }
+    state.soundState = soundKey;
+    if (!state.sound)
+      state.sound = playSound(
+        state.chasing
+          ? "./ASSET/Sound/Enemies/Cadence/CadenceChase.ogg"
+          : `./ASSET/Sound/Enemies/Cadence/Cad_lv${level}.wav`,
+        undefined,
+        undefined,
+        undefined,
+        () => {
+          state.sound = null;
+        },
+        true,
+      );
   }
 
   const LINK_R = 5;
@@ -353,7 +362,7 @@ export function setup(host, hardMode, deafMode) {
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
     ctx.save();
 
-    if (state.mode === "agro" || state.mode === "idleWait") {
+    if (state.chasing) {
       const strength = 6;
       const sx = (Math.random() * 2 - 1) * strength;
       const sy = (Math.random() * 2 - 1) * strength;
