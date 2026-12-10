@@ -94,6 +94,7 @@ export function createEntityHost(canvas, ctx, ctx2, backctx) {
     let celestialcutscene = [];
     let terminusGaze = [];
     let beacon;
+    let voidE;
     for (const e of entities) {
       if (e.name === "Pylons" || e.name === "TruePylons") {
         e.draw?.(backctx);
@@ -117,6 +118,9 @@ export function createEntityHost(canvas, ctx, ctx2, backctx) {
       ) {
         if (e.name === "Beacon") {
           beacon = e;
+          continue;
+        } else if (e.name === "Void") {
+          voidE = e;
           continue;
         } else if (e.name === "Pylons" || e.name === "TruePylons") {
           continue;
@@ -152,6 +156,7 @@ export function createEntityHost(canvas, ctx, ctx2, backctx) {
     for (const e of celestialcutscene) {
       e?.draw?.(ctx2);
     }
+    voidE?.draw?.(ctx2);
     beacon?.draw?.(ctx2);
   }
 
