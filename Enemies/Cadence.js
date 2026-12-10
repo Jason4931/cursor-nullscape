@@ -163,6 +163,7 @@ export function setup(host, hardMode, deafMode) {
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
 
     const count = state.instruments.length;
+    const wasChasing = state.chasing;
 
     if (count >= RISE_THRESHOLD) {
       state.agrotimer = Math.min(AGRO_MAX, state.agrotimer + dt);
@@ -237,7 +238,7 @@ export function setup(host, hardMode, deafMode) {
     }
 
     const capped = state.instruments.length >= CAP;
-    if (capped) {
+    if (capped || wasChasing) {
       state.timer = 0;
     } else {
       if (wasCapped) rollDelay();
