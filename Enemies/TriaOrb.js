@@ -57,15 +57,16 @@ export function setup(host) {
         const dy = mouse.y - cy;
         const dist = Math.hypot(dx, dy);
 
+        const len = dist || 1;
         if (dist > PAD_SIZE * 3) {
-          const len = dist || 1;
-
           moveCamera((dx / len) * TILE * -1.25, (dy / len) * TILE * -1.25);
 
           p.active = false;
           playSound("./ASSET/Sound/Global/Tria_Orb_Launch.ogg");
           p.shrinking = true;
           p.radiusT = 0;
+        } else {
+          moveCamera((dx / len) * TILE * 0.01, (dy / len) * TILE * 0.01);
         }
 
         continue;

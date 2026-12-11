@@ -191,15 +191,16 @@ let chaosMode =
   chaosEncountered && (JSON.parse(localStorage.getItem("chaos")) ?? false);
 let celestialMode =
   celestialEncountered &&
-  !chaosMode &&
   (JSON.parse(localStorage.getItem("celestial")) ?? false);
 if (!chaosEncountered) {
   chaosMode = false;
   localStorage.removeItem("chaos");
+  document.getElementById("chaos-mode").style.display = "none";
 }
 if (!celestialEncountered) {
   celestialMode = false;
   localStorage.removeItem("celestial");
+  document.getElementById("celestial-mode").style.display = "none";
 }
 if (chaosMode) localStorage.removeItem("celestial");
 if (celestialMode) localStorage.removeItem("chaos");
@@ -208,8 +209,6 @@ if (localStorage.getItem("difficulty") !== String(difficultyIndex))
 const diffLabel = document.getElementById("diff-label");
 const diffContent = document.getElementById("diff-content");
 const diffRequirement = document.getElementById("diff-requirement");
-const chaosRequirement = document.getElementById("chaos-requirement");
-const celestialRequirement = document.getElementById("celestial-requirement");
 const chaosToggle = document.getElementById("toggle-chaos");
 const celestialToggle = document.getElementById("toggle-celestial");
 chaosToggle.disabled = !chaosEncountered;
@@ -220,10 +219,6 @@ document
 document
   .getElementById("celestial-mode")
   .classList.toggle("option-disabled", !celestialEncountered);
-chaosRequirement.hidden = chaosEncountered;
-celestialRequirement.hidden = celestialEncountered;
-chaosRequirement.textContent = "Req: Activate Altar of Chaos";
-celestialRequirement.textContent = "Req: Encounter Celestial";
 const diffLeft = document.getElementById("diff-left");
 const diffRight = document.getElementById("diff-right");
 function applyDifficulty(firstLoad = false, direction = 0) {
@@ -239,7 +234,6 @@ function applyDifficulty(firstLoad = false, direction = 0) {
     diffRequirement.textContent = requirement;
     diffRequirement.hidden = !locked;
     diffLabel.textContent = previewDiff;
-    diffLabel.style.opacity = locked ? "0.5" : "1";
     diffLabel.style.color =
       difficultyPreviewIndex === 0
         ? "#0f0"

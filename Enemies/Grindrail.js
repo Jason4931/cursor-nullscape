@@ -1,5 +1,12 @@
 import { mouse } from "../entityHost.js";
-import { setGrindrailScale, uldm, WORLD_WIDTH, WORLD_HEIGHT } from "../main.js";
+import {
+  setGrindrailScale,
+  uldm,
+  WORLD_WIDTH,
+  WORLD_HEIGHT,
+  moveCamera,
+  TILE,
+} from "../main.js";
 
 function generatePath(canvas) {
   const points = [];
@@ -80,6 +87,11 @@ export function setup(host) {
         if (dx * dx + dy * dy <= TOUCH_RADIUS * TOUCH_RADIUS) {
           touching = true;
           break;
+        }
+        if (dx * dx + dy * dy <= TOUCH_RADIUS * TOUCH_RADIUS * 10) {
+          const dist = Math.hypot(dx, dy);
+          const len = dist || 1;
+          moveCamera((dx / len) * TILE * 0.01, (dy / len) * TILE * 0.01);
         }
       }
 
