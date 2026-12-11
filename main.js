@@ -746,12 +746,14 @@ const ENTITY_POOL = [
     altName: "Belchboy",
     spawn: () => spawnLocust(entityHost),
     start: 0,
+    src: "./ASSET/Enemies/Placeholder.png",
     chaosOnly: true,
   },
   {
     name: "RealityBreak",
     spawn: () => spawnRealityCollapse(entityHost, true),
     start: 0,
+    src: "./ASSET/Enemies/Placeholder.png",
     chaosOnly: true,
   },
   {
@@ -3026,7 +3028,7 @@ function renderPanel() {
     const img = document.createElement("img");
     img.src = data.img;
     img.alt = name;
-    img.title = `${name}: ${data.desc}`;
+    img.title = `${name}${data.desc ? `⠀|⠀${data.desc}` : ""}`;
 
     slot.appendChild(img);
 
