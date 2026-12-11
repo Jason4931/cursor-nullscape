@@ -811,9 +811,43 @@
       }
 
       .diff-mask {
-        width: 4.5vw;
+        width: 5vw;
         overflow: hidden;
         position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+
+      .diff-content {
+        width: 100%;
+        transition:
+          transform 0.25s ease,
+          opacity 0.2s ease;
+      }
+
+      .diff-requirement,
+      .mode-requirement {
+        margin: 0 0 0.2vw;
+        color: #aaa;
+        font-family: monospace;
+        font-size: 0.55vw;
+        white-space: normal;
+      }
+
+      .mode-option-group {
+        margin-bottom: 0.6vw;
+      }
+
+      .option-disabled {
+        opacity: 0.5;
+      }
+
+      .option-disabled label,
+      .option-disabled .slider-toggle-chaos,
+      .option-disabled .slider-toggle-celestial {
+        cursor: default;
       }
 
       .diff-label {
@@ -1103,7 +1137,8 @@
             style="
               display: flex;
               align-items: center;
-              gap: 1vw;
+              gap: 0.4vw;
+              height: 40px;
               font-family: monospace;
               font-size: 1.1vw;
               user-select: none;
@@ -1112,25 +1147,34 @@
             <div id="diff-left" class="diff-arrow">&lt;</div>
 
             <div class="diff-mask">
-              <div id="diff-label" class="diff-label">Casual</div>
+              <div id="diff-content" class="diff-content">
+                <p id="diff-requirement" class="diff-requirement" hidden></p>
+                <div id="diff-label" class="diff-label">Casual</div>
+              </div>
             </div>
 
             <div id="diff-right" class="diff-arrow">&gt;</div>
           </div>
         </div>
-        <div class="setting-row" id="chaos-mode">
-          <span style="color: #600; font-weight: bolder">C H A O S</span>
-          <label class="toggle">
-            <input type="checkbox" id="toggle-chaos" />
-            <span class="slider-toggle-chaos"></span>
-          </label>
+        <div class="mode-option-group">
+          <p id="chaos-requirement" class="mode-requirement" hidden></p>
+          <div class="setting-row" id="chaos-mode">
+            <span style="color: #600; font-weight: bolder">C H A O S</span>
+            <label class="toggle">
+              <input type="checkbox" id="toggle-chaos" />
+              <span class="slider-toggle-chaos"></span>
+            </label>
+          </div>
         </div>
-        <div class="setting-row" id="celestial-mode">
-          <span style="color: #f0f; font-weight: bolder">Celestial</span>
-          <label class="toggle">
-            <input type="checkbox" id="toggle-celestial" />
-            <span class="slider-toggle-celestial"></span>
-          </label>
+        <div class="mode-option-group">
+          <p id="celestial-requirement" class="mode-requirement" hidden></p>
+          <div class="setting-row" id="celestial-mode">
+            <span style="color: #f0f; font-weight: bolder">Celestial</span>
+            <label class="toggle">
+              <input type="checkbox" id="toggle-celestial" />
+              <span class="slider-toggle-celestial"></span>
+            </label>
+          </div>
         </div>
         <hr />
         <div class="setting-row">

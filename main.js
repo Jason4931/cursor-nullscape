@@ -173,67 +173,114 @@ let deafMode = JSON.parse(localStorage.getItem("deaf-mode")) ?? true;
 let cheatDetector = true;
 
 /* ===== DIFFICULTY ===== */
-const beaten =
-  localStorage.getItem("lv50-casual") != null ||
-  localStorage.getItem("lv50-normal") != null ||
-  localStorage.getItem("lv50-hard") != null;
-const difficulties = beaten
-  ? ["Casual", "Standard", "Extreme"]
-  : ["Casual", "Standard"];
-let difficultyIndex = localStorage.getItem("difficulty") ?? 0; // default = Casual
+const lv15casual = localStorage.getItem("lv15-casual") != null;
+const lv15normal = localStorage.getItem("lv15-normal") != null;
+const difficulties = ["Casual", "Standard", "Extreme"];
+const highestUnlockedDifficulty = lv15normal ? 2 : lv15casual ? 1 : 0;
+const savedDifficulty = Number(localStorage.getItem("difficulty")) || 0;
+let difficultyIndex = Math.max(
+  0,
+  Math.min(savedDifficulty, highestUnlockedDifficulty),
+);
+let difficultyPreviewIndex = difficultyIndex;
 let casualMode = difficultyIndex === 0;
 let hardMode = difficultyIndex === 2;
-let celestialMode = beaten
-  ? (JSON.parse(localStorage.getItem("celestial")) ?? false)
-  : false;
-let chaosMode = beaten
-  ? (JSON.parse(localStorage.getItem("chaos")) ?? false)
-  : false;
-if (!beaten) document.getElementById("chaos-mode").style.display = "none";
-if (
-  !beaten ||
-  (!JSON.parse(localStorage.getItem("celestialEncounter")) ?? true)
-)
-  document.getElementById("celestial-mode").style.display = "none";
+const chaosEncountered = localStorage.getItem("chaosEncounter") != null;
+const celestialEncountered = localStorage.getItem("celestialEncounter") != null;
+let chaosMode =
+  chaosEncountered && (JSON.parse(localStorage.getItem("chaos")) ?? false);
+let celestialMode =
+  celestialEncountered &&
+  !chaosMode &&
+  (JSON.parse(localStorage.getItem("celestial")) ?? false);
+if (!chaosEncountered) {
+  chaosMode = false;
+  localStorage.removeItem("chaos");
+}
+if (!celestialEncountered) {
+  celestialMode = false;
+  localStorage.removeItem("celestial");
+}
+if (chaosMode) localStorage.removeItem("celestial");
+if (celestialMode) localStorage.removeItem("chaos");
+if (localStorage.getItem("difficulty") !== String(difficultyIndex))
+  localStorage.setItem("difficulty", difficultyIndex);
 const diffLabel = document.getElementById("diff-label");
+const diffContent = document.getElementById("diff-content");
+const diffRequirement = document.getElementById("diff-requirement");
+const chaosRequirement = document.getElementById("chaos-requirement");
+const celestialRequirement = document.getElementById("celestial-requirement");
+const chaosToggle = document.getElementById("toggle-chaos");
+const celestialToggle = document.getElementById("toggle-celestial");
+chaosToggle.disabled = !chaosEncountered;
+celestialToggle.disabled = !celestialEncountered;
+document
+  .getElementById("chaos-mode")
+  .classList.toggle("option-disabled", !chaosEncountered);
+document
+  .getElementById("celestial-mode")
+  .classList.toggle("option-disabled", !celestialEncountered);
+chaosRequirement.hidden = chaosEncountered;
+celestialRequirement.hidden = celestialEncountered;
+chaosRequirement.textContent = "Req: Activate Altar of Chaos";
+celestialRequirement.textContent = "Req: Encounter Celestial";
 const diffLeft = document.getElementById("diff-left");
 const diffRight = document.getElementById("diff-right");
 function applyDifficulty(firstLoad = false, direction = 0) {
-  const diff = difficulties[difficultyIndex];
+  const previewDiff = difficulties[difficultyPreviewIndex];
+  const locked = difficultyPreviewIndex > highestUnlockedDifficulty;
+  const requirement =
+    difficultyPreviewIndex === 2
+      ? "Req: Reach lvl-15 Standard"
+      : difficultyPreviewIndex === 1
+        ? "Req: Reach lvl-15 Casual"
+        : "";
+  const updatePreview = () => {
+    diffRequirement.textContent = requirement;
+    diffRequirement.hidden = !locked;
+    diffLabel.textContent = previewDiff;
+    diffLabel.style.opacity = locked ? "0.5" : "1";
+    diffLabel.style.color =
+      difficultyPreviewIndex === 0
+        ? "#0f0"
+        : difficultyPreviewIndex === 1
+          ? "#fff"
+          : "#f00";
+  };
+
   if (direction !== 0) {
-    diffLabel.style.transform =
+    diffContent.style.transform =
       direction > 0 ? "translateX(-100%)" : "translateX(100%)";
-    diffLabel.style.opacity = "0";
+    diffContent.style.opacity = "0";
 
     setTimeout(() => {
-      diffLabel.textContent = diff;
-
-      diffLabel.style.transition = "none";
-      diffLabel.style.transform =
+      updatePreview();
+      diffContent.style.transition = "none";
+      diffContent.style.transform =
         direction > 0 ? "translateX(100%)" : "translateX(-100%)";
-
-      diffLabel.offsetWidth;
-
-      diffLabel.style.transition =
-        "transform 0.25s ease, opacity 0.2s ease, color 0.2s ease";
-      diffLabel.style.transform = "translateX(0)";
-      diffLabel.style.opacity = "1";
+      diffContent.offsetWidth;
+      diffContent.style.transition = "transform 0.25s ease, opacity 0.2s ease";
+      diffContent.style.transform = "translateX(0)";
+      diffContent.style.opacity = "1";
     }, 200);
   } else {
-    diffLabel.textContent = diff;
+    updatePreview();
   }
-  casualMode = diff === "Casual";
-  hardMode = diff === "Extreme";
+
+  difficultyIndex = Math.min(difficultyPreviewIndex, highestUnlockedDifficulty);
+  const activeDiff = difficulties[difficultyIndex];
+  casualMode = activeDiff === "Casual";
+  hardMode = activeDiff === "Extreme";
   if (!firstLoad) localStorage.setItem("difficulty", difficultyIndex);
   checkDiff();
 }
 diffLeft.addEventListener("click", () => {
-  difficultyIndex =
-    (difficultyIndex - 1 + difficulties.length) % difficulties.length;
+  difficultyPreviewIndex =
+    (difficultyPreviewIndex - 1 + difficulties.length) % difficulties.length;
   applyDifficulty(false, -1);
 });
 diffRight.addEventListener("click", () => {
-  difficultyIndex = (difficultyIndex + 1) % difficulties.length;
+  difficultyPreviewIndex = (difficultyPreviewIndex + 1) % difficulties.length;
   applyDifficulty(false, 1);
 });
 applyDifficulty(true);
@@ -1141,17 +1188,6 @@ document.getElementById("music-volume").value = musicVolume;
 graphicsSlider.dispatchEvent(new Event("input"));
 
 function checkDiff() {
-  if (chaosMode) {
-    diffLabel.style.color = "#600";
-  } else if (celestialMode) {
-    diffLabel.style.color = "#f0f";
-  } else if (casualMode) {
-    diffLabel.style.color = "#0f0";
-  } else if (hardMode) {
-    diffLabel.style.color = "#f00";
-  } else {
-    diffLabel.style.color = "#fff";
-  }
   if (casualMode) {
     document.getElementById("entity-panel-diff").textContent =
       `Casual${chaosMode ? " (CHAOS)" : celestialMode ? " (Celestial)" : ""}`;
@@ -1180,6 +1216,11 @@ graphicsSlider.addEventListener("input", () => {
   else setGraphicsUltra();
 });
 toggle("toggle-chaos", (v) => {
+  if (!chaosEncountered) {
+    chaosToggle.checked = false;
+    localStorage.removeItem("chaos");
+    return;
+  }
   chaosMode = v;
   if (v) {
     celestialMode = false;
@@ -1189,6 +1230,11 @@ toggle("toggle-chaos", (v) => {
   checkDiff();
 });
 toggle("toggle-celestial", (v) => {
+  if (!celestialEncountered) {
+    celestialToggle.checked = false;
+    localStorage.removeItem("celestial");
+    return;
+  }
   celestialMode = v;
   if (v) {
     chaosMode = false;
@@ -1696,6 +1742,7 @@ let disableProgression = false;
 let firstDisableProgression = false;
 let cheattimer = 0;
 let tipstimer = 0;
+let unlocktimer = 0;
 const altars = [
   { name: "chance", activate: () => activateChance(), spawn: spawnAltarChance },
   { name: "echo", activate: () => activateEcho(), spawn: spawnAltarEcho },
@@ -3390,6 +3437,8 @@ function spawnCatalystIntro() {
   }, 15000);
 }
 export function spawnCelestialIntro() {
+  if (!celestialEncountered)
+    localStorage.setItem("unlock-msg", "Celestial Mode");
   localStorage.setItem("celestialEncounter", "true");
   stopAllSounds();
   soundStopped = false;
@@ -3818,6 +3867,8 @@ export function activatePurgatory() {
   }
 }
 export function activateChaos() {
+  if (!chaosEncountered) localStorage.setItem("unlock-msg", "Chaos Mode");
+  localStorage.setItem("chaosEncounter", "true");
   giftMultiplier += 1;
   ENTITY_SPAWN(undefined, undefined, true);
 }
@@ -7969,8 +8020,47 @@ function loop(now) {
     ctx.restore();
   }
 
+  //unlock
+  if (unlocktimer > 0 && localStorage.getItem("unlock-msg") != null) {
+    unlocktimer--;
+    ctx.save();
+
+    const boxHeight = 100;
+
+    const boxX = cam.x + w * 0.25;
+    const boxY = cam.y + h * 0.5 - boxHeight * 0.5;
+
+    let text;
+    let color = "#0a3cff";
+    text = `${localStorage.getItem("unlock-msg")} Unlocked!`;
+    if (unlocktimer < 5 && unlocktimer > 3) color = "#ff0a0a";
+    if (unlocktimer < 2 && unlocktimer > 0) color = "#ff0a0a";
+
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = `${color}80`;
+    ctx.fillRect(boxX, boxY, w * 0.5, boxHeight);
+    ctx.strokeStyle = color;
+    ctx.strokeRect(boxX, boxY, w * 0.5, boxHeight);
+    ctx.lineWidth = 2;
+    ctx.font = "20px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#fff";
+    ctx.strokeText(text, boxX + w * 0.25, boxY + boxHeight / 2);
+    ctx.fillText(text, boxX + w * 0.25, boxY + boxHeight / 2);
+
+    ctx.restore();
+    if (unlocktimer == 0) {
+      localStorage.removeItem("unlock-msg");
+    }
+  }
+
   //tips
-  if (tipstimer > 0 && !beaten && !disableProgression) {
+  const lv50reached =
+    localStorage.getItem("lv50-casual") != null ||
+    localStorage.getItem("lv50-normal") != null ||
+    localStorage.getItem("lv50-hard") != null;
+  if (tipstimer > 0 && !lv50reached && !disableProgression) {
     tipstimer--;
     ctx.save();
 
@@ -8087,12 +8177,12 @@ function loop(now) {
       ctx.textBaseline = "middle";
       ctx.fillStyle = "#fff";
       ctx.strokeText(
-        "Run will not be submitted and beacon will not appear.",
+        "Run will not be submitted and beacon/ending will not appear.",
         boxX + w * 0.25,
         boxY + boxHeight / 2 + 20,
       );
       ctx.fillText(
-        "Run will not be submitted and beacon will not appear.",
+        "Run will not be submitted and beacon/ending will not appear.",
         boxX + w * 0.25,
         boxY + boxHeight / 2 + 20,
       );
@@ -8143,6 +8233,7 @@ const unlock = () => {
   if (windowClicked) return;
   windowClicked = true;
   tipstimer = 900;
+  if (localStorage.getItem("unlock-msg") != null) unlocktimer = 155;
   panel.classList.toggle("init");
   setInterval(() => {
     const basicEnemies = ENTITY_POOL.filter((e) => {
@@ -8331,6 +8422,16 @@ export function setStars() {
       );
   }
 
+  if (level >= 15) {
+    if (casualMode) {
+      if (!lv15casual)
+        localStorage.setItem("unlock-msg", "Standard Difficulty");
+      localStorage.setItem("lv15-casual", `${new Date()}`);
+    } else {
+      if (!lv15normal) localStorage.setItem("unlock-msg", "Extreme Difficulty");
+      localStorage.setItem("lv15-normal", `${new Date()}`);
+    }
+  }
   if (casualMode) {
     if (level >= 50) {
       localStorage.removeItem("lv5-casual");
