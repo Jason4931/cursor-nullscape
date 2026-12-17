@@ -234,12 +234,15 @@ function applyDifficulty(firstLoad = false, direction = 0) {
     diffRequirement.textContent = requirement;
     diffRequirement.hidden = !locked;
     diffLabel.textContent = previewDiff;
-    diffLabel.style.color =
-      difficultyPreviewIndex === 0
-        ? "#0f0"
-        : difficultyPreviewIndex === 1
-          ? "#fff"
-          : "#f00";
+    diffLabel.style.color = chaosMode
+      ? "#600"
+      : celestialMode
+        ? "#f0f"
+        : difficultyPreviewIndex === 0
+          ? "#0f0"
+          : difficultyPreviewIndex === 1
+            ? "#fff"
+            : "#f00";
   };
 
   if (direction !== 0) {
@@ -1194,6 +1197,15 @@ function checkDiff() {
     document.getElementById("entity-panel-diff").textContent =
       `Standard${chaosMode ? " (CHAOS)" : celestialMode ? " (Celestial)" : ""}`;
   }
+  diffLabel.style.color = chaosMode
+    ? "#600"
+    : celestialMode
+      ? "#f0f"
+      : difficultyPreviewIndex === 0
+        ? "#0f0"
+        : difficultyPreviewIndex === 1
+          ? "#fff"
+          : "#f00";
 }
 settingsBtn.addEventListener("click", () => {
   if (settingsPanel.style.display === "block") {
