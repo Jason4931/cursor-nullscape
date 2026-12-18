@@ -1,12 +1,8 @@
 import { getAsset, preloadAssets, cancelPreloadAssets } from "./assets.js";
 const introScreen = document.getElementById("intro-screen");
 const skipLoading = document.getElementById("skip-loading");
-let introClicks = 0;
 introScreen.addEventListener("click", () => {
-  introClicks++;
-  if (introClicks == 2) {
-    skipLoading.style.display = "block";
-  }
+  skipLoading.style.display = "block";
 });
 skipLoading.addEventListener("click", (e) => {
   e.stopPropagation();
@@ -314,7 +310,6 @@ let SHAKE = false;
 let transformAllGift = false;
 let allGold = false;
 export let passageGoldPattern = 0;
-let stopCollect = false;
 let disableTripmine = false;
 let disableCollect = false;
 let disablespawn = false;
@@ -357,6 +352,7 @@ let scrollOblivion = 0;
 let celestialBG = false;
 let scrollCelestial = 0;
 export let stopAllEntity = false;
+export let stopCollect = [false];
 export let onCelestial = false;
 export let onCelestialIntro = false;
 export let spectateMode = false;
@@ -384,6 +380,8 @@ export let ultrafastmode = false;
 let abilityCooldown = 0;
 let parried = false;
 let soundParry = false;
+export let hopeUsed = [true, -1, 0];
+let hopeReductionApplied = 0;
 export let beaconed = false;
 export let despawnCatalyst = false;
 export let despawnCelestial = false;
@@ -1991,6 +1989,11 @@ function applyCommand() {
     idolbuff = !idolbuff;
     topLeftInput.value = "";
   }
+  if (input === "hope") {
+    hopeUsed = [false, -1, 0];
+    hopeReductionApplied = 0;
+    topLeftInput.value = "";
+  }
   if (input === "revive" || input === "rev") {
     revive();
     soundStopped = false;
@@ -3500,7 +3503,7 @@ export function spawnCelestialAfterIntro() {
 }
 export function startCelestialPhase4() {
   spawnTruePylons(entityHost);
-  stopCollect = true;
+  stopCollect[0] = true;
   allGold = true;
   giftPositions.forEach((gift) => {
     if (gift.type === "gift") {
@@ -3510,7 +3513,7 @@ export function startCelestialPhase4() {
 }
 export function spawnCelestialEnding() {
   if (disableProgression) return;
-  stopCollect = false;
+  stopCollect[0] = false;
   onCelestial = false;
   disableIceTile = false;
   highriseEnabled = true;
@@ -6790,7 +6793,7 @@ function updateCamera() {
       if (
         !disableCollect &&
         !insidePylon &&
-        !stopCollect &&
+        !stopCollect[0] &&
         !spectateMode &&
         (!lowerGravity[0] || lowGravChance)
       ) {
@@ -7942,6 +7945,39 @@ function loop(now) {
         ctx.restore();
       }
       ctx.restore();
+    }
+  }
+
+  //hope
+  if (hopeUsed[0] && hopeUsed[1] !== -1 && hopeUsed[1] !== null) {
+    const elapsed = performance.now() - hopeUsed[1];
+    if (elapsed < 3000) {
+      if (elapsed <= 2500) {
+        const progress = elapsed / 2500;
+        const easedProgress = 1 - (1 - progress) ** 2;
+        const targetReduction = Math.floor((hopeUsed[2] / 2) * easedProgress);
+        const reduction = targetReduction - hopeReductionApplied;
+        collectedCount = Math.max(0, Math.floor(collectedCount) - reduction);
+        hopeReductionApplied = targetReduction;
+      } else {
+        const targetReduction = Math.floor(hopeUsed[2] / 2);
+        const reduction = targetReduction - hopeReductionApplied;
+        collectedCount = Math.max(0, Math.floor(collectedCount) - reduction);
+        hopeReductionApplied = targetReduction;
+        document.body.classList.add("fade-out");
+      }
+      if (latestCollectedCount >= 10000 && latestCollectedCount <= 12500) {
+        counterEl.textContent = `Gift(s) Collected: ${-12500 + Math.floor(Math.random() * 25000)}`;
+        lvlEl.textContent = `lvl 100`;
+      } else {
+        counterEl.textContent = `Gift(s) Collected: ${collectedCount}`;
+        lvlEl.textContent = `Lvl ${Math.floor(latestCollectedCount / 100)}`;
+      }
+    } else {
+      document.body.classList.remove("player-dead", "fade-out");
+      stopCollect[0] = false;
+      toggleImmortality(false);
+      hopeUsed[1] = -1;
     }
   }
 

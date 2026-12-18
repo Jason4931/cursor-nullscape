@@ -27,6 +27,8 @@ import {
   wasdMode,
   panic,
   panicTimeout,
+  hopeUsed,
+  stopCollect,
 } from "./main.js";
 export function updateMouseWorld(canvas, camX, camY) {
   if (!spaceHeld && !wasdMode) {
@@ -524,7 +526,6 @@ export function toggleBellLeniency(state) {
 export function toggleTripmineLeniency(state) {
   tripmineLeniency = state;
 }
-let lastdeathName = null;
 let lastdeathTime = null;
 let deathCounter = 0;
 export function death(name = "Unknown", color = "#f70000") {
@@ -539,24 +540,8 @@ export function death(name = "Unknown", color = "#f70000") {
     setParried(true);
     return;
   }
-  if (!toggleDeath) {
-    setDeathOpacity(1);
-    const now = performance.now();
-    if (lastdeathTime === null || now - lastdeathTime >= 1000) {
-      deathCounter++;
-      lastdeathName = name;
-      lastdeathTime = now;
-      document.getElementById("death-counter").innerHTML =
-        `Deaths: ${deathCounter} (${name})`;
-    }
-    return;
-  }
-  if (bellLeniency) {
-    if (Math.random() < 0.667) return;
-  }
-  if (name === "Tripmine") {
-    if (tripmineLeniency && Math.random() < 0.667) return;
-  }
+  if (bellLeniency && Math.random() < 0.667) return;
+  if (name === "Tripmine" && tripmineLeniency && Math.random() < 0.667) return;
   if (name == "Void") {
     if (shieldActive[0]) {
       shieldLostMsg = [name, 180];
@@ -637,6 +622,27 @@ export function death(name = "Unknown", color = "#f70000") {
     Math.random() < Math.min(0.333, collectedCount / 15000)
   )
     return;
+  if (!toggleDeath) {
+    setDeathOpacity(1);
+    const now = performance.now();
+    if (lastdeathTime === null || now - lastdeathTime >= 1000) {
+      deathCounter++;
+      lastdeathTime = now;
+      document.getElementById("death-counter").innerHTML =
+        `Deaths: ${deathCounter} (${name})`;
+    }
+    return;
+  }
+  if (!hopeUsed[0]) {
+    setDeathOpacity(1);
+    toggleImmortality(true);
+    stopCollect[0] = true;
+    document.body.classList.add("player-dead");
+    hopeUsed[1] = performance.now();
+    hopeUsed[2] = collectedCount;
+    hopeUsed[0] = true;
+    return;
+  }
   dies = true;
   document.body.classList.add("player-dead");
   stopTimer();
