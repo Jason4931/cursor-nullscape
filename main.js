@@ -1751,6 +1751,7 @@ let tipstimer = 0;
 let unlocktimer = 0;
 const altars = [
   { name: "chance", activate: () => activateChance(), spawn: spawnAltarChance },
+  { name: "chaos", activate: () => activateChaos(), spawn: spawnAltarChaos },
   { name: "echo", activate: () => activateEcho(), spawn: spawnAltarEcho },
   {
     name: "passage",
@@ -1767,11 +1768,20 @@ const altars = [
     activate: () => activatePurgatory(),
     spawn: spawnAltarPurgatory,
   },
-  { name: "chaos", activate: () => activateChaos(), spawn: spawnAltarChaos },
+  {
+    name: "curses",
+    activate: () => activateCurses(),
+    // spawn: spawnAltarCurse,
+  },
   {
     name: "purification",
     activate: () => activatePurification(),
     spawn: spawnAltarPurification,
+  },
+  {
+    name: "duality",
+    activate: () => activateDuality(),
+    // spawn: spawnAltarDuality,
   },
 ];
 export let soundStopped = false;
@@ -1992,6 +2002,7 @@ function applyCommand() {
   if (input === "hope") {
     hopeUsed = [false, -1, 0];
     hopeReductionApplied = 0;
+    registerEntitySpawn("Hope", "./ASSET/Misc/Hope.png");
     topLeftInput.value = "";
   }
   if (input === "revive" || input === "rev") {
@@ -2989,12 +3000,15 @@ function registerEntitySpawn(name, imageSrc, temp = false) {
       data = {
         count: 0,
         img: imageSrc,
-        desc: ENTITY_POOL.find((e) => e.name === name)?.desc || "",
+        desc:
+          name == "Hope"
+            ? "Gain a one-time use extra life, allowing you to survive once after losing, but using this life takes 50% of your current Gifts, and this delusion cannot be removed by any means."
+            : ENTITY_POOL.find((e) => e.name === name)?.desc || "",
       };
       map.set(name, data);
     }
 
-    data.count++;
+    if (name != "Hope") data.count++;
   }
 
   let total = 0;
@@ -3025,6 +3039,8 @@ function renderPanel() {
   content.innerHTML = "";
 
   const sorted = [...entityCounts.entries()].sort((a, b) => {
+    if (a[0] == "Hope") return 1;
+    if (b[0] == "Hope") return -1;
     const curseA = ENTITY_POOL.find((e) => e.name === a[0])?.curseType ?? false;
     const curseB = ENTITY_POOL.find((e) => e.name === b[0])?.curseType ?? false;
     if (curseA === curseB) return 0;
@@ -3038,6 +3054,7 @@ function renderPanel() {
     img.src = data.img;
     img.alt = name;
     img.title = `${name}${data.desc ? `⠀|⠀${data.desc}` : ""}`;
+    if (name == "Hope") img.style.opacity = hopeUsed[0] == true ? "0.5" : "1";
 
     slot.appendChild(img);
 
@@ -3877,6 +3894,11 @@ export function activatePurgatory() {
     ENTITY_SPAWN(true);
   }
 }
+export function activateCurses() {
+  lastAltar = "Curses";
+  giftMultiplier += 0.5;
+  ENTITY_SPAWN(true);
+}
 export function activateChaos() {
   if (!chaosEncountered) localStorage.setItem("unlock-msg", "Chaos Mode");
   localStorage.setItem("chaosEncounter", "true");
@@ -4109,7 +4131,7 @@ export function activatePassage(echo = false) {
   });
 }
 export function activateEcho() {
-  const beforeLastAltar = lastAltar;
+  const beforeLastAltar = lastAltar ?? "Echo";
 
   switch (beforeLastAltar) {
     case "Protection":
@@ -4124,26 +4146,21 @@ export function activateEcho() {
     case "Purgatory":
       activatePurgatory();
       break;
+    case "Curses":
+      activateCurses();
+      break;
     case "Echo":
       break;
   }
 
   lastAltar = "Echo";
 
-  switch (beforeLastAltar) {
-    case "Protection":
-      return "Altar of Protection";
-    case "Chance":
-      return "Altar of Chance";
-    case "Passage":
-      return "Altar of Passage";
-    case "Purgatory":
-      return "Altar of Purgatory";
-    case "Echo":
-      return "Altar of Echo";
-    default:
-      return "Altar of Echo";
-  }
+  return `Altar of ${beforeLastAltar}`;
+}
+export function activateDuality() {
+  hopeUsed = [false, -1, 0];
+  hopeReductionApplied = 0;
+  registerEntitySpawn("Hope", "./ASSET/Misc/Hope.png");
 }
 export function activatePurification() {
   if (highestEntitySpawned.length === 0) return false;
@@ -7978,6 +7995,7 @@ function loop(now) {
       stopCollect[0] = false;
       toggleImmortality(false);
       hopeUsed[1] = -1;
+      renderPanel();
     }
   }
 

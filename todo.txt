@@ -1,7 +1,7 @@
 v bell
 v baby
 v husk
-x ouroboros
+x ouroboros {Stub}
 v icbm
 v mart
 v red mart
@@ -19,12 +19,12 @@ v sigil
 v voidbreaker
 v voidbound guardian
 v scrapmaw
-x voidbound icbm
+x voidbound icbm {Stub}
 v random
 v void implosion
 v oblivion
 v razorbloom
-x star mart
+x star mart {Stub}
 rare
 v ponderer
 v nil (considered separate from new nil)
@@ -89,9 +89,9 @@ x AltarEcho [echo altars]
 v AltarPassage [15 passage tiles]
 v AltarProtection [1 shield, -1000 gift]
 v AltarPurgatory [5 temp enemy, +2 yield]
+x AltarCurses [1 temp enemy, +0.5 yield] {Stub}
+x AltarReroll [next spawned is basic enemy] {Stub}
+x AltarWishes [wish altars] {Stub}
 v AltarPurification [exchange 1 enemy, -{enemystart} gift]
-x AltarDuality [grants hope, useable once]
-x AltarCurses [1 temp enemy, +0.5 yield]
-x AltarWishes [wish altars]
-x AltarReroll [next spawned is basic enemy]
-x AltarPerfection [3 temp enemy, +1000 gift]
+x AltarDuality [grants hope, useable once] {Stub}
+x AltarPerfection [3 temp enemy, +1000 gift] {Stub}
