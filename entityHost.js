@@ -633,14 +633,15 @@ export function death(name = "Unknown", color = "#f70000") {
     }
     return;
   }
-  if (!hopeUsed[0]) {
+  if (!hopeUsed[0] || (hopeUsed[1] != null && !hopeUsed[1])) {
     setDeathOpacity(1);
     toggleImmortality(true);
     stopCollect[0] = true;
     document.body.classList.add("player-dead");
-    hopeUsed[1] = performance.now();
-    hopeUsed[2] = collectedCount;
-    hopeUsed[0] = true;
+    hopeUsed[2] = performance.now();
+    hopeUsed[3] = collectedCount;
+    if (!hopeUsed[0]) hopeUsed[0] = true;
+    else hopeUsed[1] = true;
     return;
   }
   dies = true;

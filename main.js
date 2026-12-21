@@ -51,6 +51,7 @@ import { setup as spawnAltarPurification } from "./Enemies/AltarOfPurification.j
 import { setup as spawnAltarEcho } from "./Enemies/AltarOfEcho.js";
 import { setup as spawnAltarPassage } from "./Enemies/AltarOfPassage.js";
 import { setup as spawnJumpPad, waterPadActive } from "./Enemies/JumpPad.js";
+import { setup as spawnMedal } from "./Enemies/Medal.js";
 import { setup as spawnTriaOrb } from "./Enemies/TriaOrb.js";
 import {
   accurateBellActive,
@@ -144,6 +145,7 @@ import { setup as spawnTheEye } from "./Enemies/TheEye.js";
 import { setup as spawnRealmweaver } from "./Enemies/Realmweaver.js";
 import { setup as spawnLocust } from "./Enemies/Locust.js";
 import { setup as multiplayerMessage } from "./Enemies/MultiplayerMessage.js";
+import { carryMedal } from "./Enemies/Medal.js";
 
 document.getElementById("intro-start").innerHTML = "Click anywhere to begin";
 
@@ -302,6 +304,9 @@ let debtAltar = null;
 let spawnedAltar = [false, false, false, false];
 let spawnedGardenBiome = false;
 let spawnedPylon = false;
+let spawnedMedal = false;
+let lastMedalState = false;
+let fannyPackUnlocked = false;
 let spawnedCatalyst = false;
 let jumppadActive = false;
 let idolCount = 0;
@@ -380,7 +385,11 @@ export let ultrafastmode = false;
 let abilityCooldown = 0;
 let parried = false;
 let soundParry = false;
-export let hopeUsed = [true, -1, 0];
+let corrosionActive = false;
+let desireActive = false;
+let greedActive = false;
+let perseveranceActive = false;
+export let hopeUsed = [false, null, -1, 0];
 let hopeReductionApplied = 0;
 export let beaconed = false;
 export let despawnCatalyst = false;
@@ -1033,78 +1042,124 @@ const ENTITY_POOL = [
     desc: "TO MAKE THINGS EVEN.",
   },
 ];
-const ProgressionEvents = [
+const DELUSIONS = [
   {
-    level: 5,
-    title: "You feel a sense of dread...",
-    desc: "Tripmines begin to appear.",
-    title2: "The air around you begins to freeze...",
-    desc2: "Ice tiles can now appear.",
-    mode: [
-      [false, true, true],
-      [false, false, true],
-    ],
+    name: "Corrosion",
+    desc: "Fanny Pack tiles are worth 4x more and spawn more often, but the Gift Multiplier is reduced by -0.25x.",
+    activate: () => {
+      corrosionActive = true;
+      registerEntitySpawn("Corrosion", "./ASSET/Misc/Corrosion.png");
+    },
   },
   {
-    level: 6,
-    title: "The humidity rises...",
-    desc: "All Marts have their default size increased.",
-    activate: () => {}, //all mart 2x size (default size = 2)
+    name: "Desire",
+    desc: "Gain movement speed and more gift collection range, but gain 2 enemies.",
+    activate: () => {
+      desireActive = true;
+      ENTITY_SPAWN(false);
+      ENTITY_SPAWN(false);
+      registerEntitySpawn("Desire", "./ASSET/Misc/Desire.png");
+    },
   },
   {
-    level: 8,
-    title: "The air around you begins to freeze...",
-    desc: "Ice tiles can now appear.",
-    mode: [
-      [true, true, false],
-      [false, false, false],
-    ],
+    name: "Greed",
+    desc: "Increases Altar of Purgatory's additive Golden Gift yield increases by +1x, but Altar of Purgatory spawn more enemies and prefers higher leveled enemies.",
+    activate: () => {
+      greedActive = true;
+      registerEntitySpawn("Greed", "./ASSET/Misc/Greed.png");
+    },
   },
   {
-    level: 10,
-    title: "Steel fills the air...",
-    desc: "Grindrails begin to appear.",
-    title2: "More familiar remnants make their way here...",
-    desc2: "Seamines begin to appear.",
+    name: "Hope",
+    desc: "Gain a one-time use extra life, allowing you to survive once after losing, but using this life takes 50% of your current Gifts, and this delusion cannot be removed by any means.",
+    activate: () => {
+      hopeUsed[1] = false;
+      hopeReductionApplied = 0;
+      registerEntitySpawn("Hope", "./ASSET/Misc/Hope.png");
+    },
+    noWish: true,
   },
   {
-    level: 14,
-    title: "A sickly sweet odor fills the air, the hivemind grows stronger...",
-    desc: "Flesh has further range.",
-    activate: () => {}, //flesh range 2x ((TILE * 6) ** 2)
-  },
-  {
-    level: 16,
-    title: "The sound of sirens blaring pierce your ears...",
-    desc: "More ICBMs now appear.",
-    activate: () => {}, //spawn 5 icbm (timed separately)
-  },
-  {
-    level: 18,
-    title: "The smell of metal and smoke lingers...",
-    desc: "Highrise towers begin to appear.",
-    title2: "The humidity rises...",
-    desc2: "Marts will grow in size.",
-    activate: () => {}, //all mart +1 size per 60s (and first activate)
-  },
-  {
-    level: 20,
-    title: "The ground beneath you rumbles...",
-    desc: "More Springers now appear.",
-    activate: () => {}, //spawn 5 springer (timed separately)
-  },
-  {
-    level: 25,
-    title: "The sound of footsteps echoes behind you...",
-    desc: "More Husks join the congaline.",
-    activate: () => {}, //spawn 5 husk (timed little separately)
-  },
-  {
-    level: 50,
-    title: "Your body tenses up, the end is nearing...",
-    desc: "Enemies appear more often...", //(1), |0, 1, 1|, ...
+    name: "Perseverance",
+    desc: "Medal gives 2x more Gifts, but temporary curses last 50% longer and carrying the Medal does not give movement speed.",
+    activate: () => {
+      perseveranceActive = true;
+      registerEntitySpawn("Perseverance", "./ASSET/Misc/Perseverance.png");
+    },
   },
 ];
+// const ProgressionEvents = [
+//   {
+//     level: 5,
+//     title: "You feel a sense of dread...",
+//     desc: "Tripmines begin to appear.",
+//     title2: "The air around you begins to freeze...",
+//     desc2: "Ice tiles can now appear.",
+//     mode: [
+//       [false, true, true],
+//       [false, false, true],
+//     ],
+//   },
+//   {
+//     level: 6,
+//     title: "The humidity rises...",
+//     desc: "All Marts have their default size increased.",
+//     activate: () => {}, //all mart 2x size (default size = 2)
+//   },
+//   {
+//     level: 8,
+//     title: "The air around you begins to freeze...",
+//     desc: "Ice tiles can now appear.",
+//     mode: [
+//       [true, true, false],
+//       [false, false, false],
+//     ],
+//   },
+//   {
+//     level: 10,
+//     title: "Steel fills the air...",
+//     desc: "Grindrails begin to appear.",
+//     title2: "More familiar remnants make their way here...",
+//     desc2: "Seamines begin to appear.",
+//   },
+//   {
+//     level: 14,
+//     title: "A sickly sweet odor fills the air, the hivemind grows stronger...",
+//     desc: "Flesh has further range.",
+//     activate: () => {}, //flesh range 2x ((TILE * 6) ** 2)
+//   },
+//   {
+//     level: 16,
+//     title: "The sound of sirens blaring pierce your ears...",
+//     desc: "More ICBMs now appear.",
+//     activate: () => {}, //spawn 5 icbm (timed separately)
+//   },
+//   {
+//     level: 18,
+//     title: "The smell of metal and smoke lingers...",
+//     desc: "Highrise towers begin to appear.",
+//     title2: "The humidity rises...",
+//     desc2: "Marts will grow in size.",
+//     activate: () => {}, //all mart +1 size per 60s (and first activate)
+//   },
+//   {
+//     level: 20,
+//     title: "The ground beneath you rumbles...",
+//     desc: "More Springers now appear.",
+//     activate: () => {}, //spawn 5 springer (timed separately)
+//   },
+//   {
+//     level: 25,
+//     title: "The sound of footsteps echoes behind you...",
+//     desc: "More Husks join the congaline.",
+//     activate: () => {}, //spawn 5 husk (timed little separately)
+//   },
+//   {
+//     level: 50,
+//     title: "Your body tenses up, the end is nearing...",
+//     desc: "Enemies appear more often...", //(1), |0, 1, 1|, ...
+//   },
+// ];
 
 let vineBoom = null;
 const jesusImg = new Image();
@@ -1698,7 +1753,7 @@ window.addEventListener("keydown", (e) => {
     shiftlockEase = 0;
   }
   keysPressed[e.key.toLowerCase()] = true;
-  if (abilityCooldown == 0 && !heavyCorrupt) {
+  if (abilityCooldown == 0 && !heavyCorrupt && !carryMedal) {
     if (e.key.toLowerCase() === "e") {
       abilityCooldown = 60;
       ability = true;
@@ -1783,6 +1838,11 @@ const altars = [
     activate: () => activateDuality(),
     // spawn: spawnAltarDuality,
   },
+  {
+    name: "perfection",
+    activate: () => activatePerfection(),
+    // spawn: spawnAltarPerfection,
+  },
 ];
 export let soundStopped = false;
 function applyCommand() {
@@ -1796,6 +1856,14 @@ function applyCommand() {
     input = match[2];
   }
   if (input === "\\") topLeftInput.value = "";
+  const delusion = DELUSIONS.find(
+    (entry) => entry.name.toLowerCase() === input,
+  );
+  if (delusion) {
+    delusion.activate();
+    topLeftInput.value = "";
+    return;
+  }
   const entity =
     ENTITY_POOL.find((e) => e.name.toLowerCase() === input) ||
     ENTITY_POOL.find((e) => e.altName?.toLowerCase() === input) ||
@@ -1804,6 +1872,7 @@ function applyCommand() {
     input.toLowerCase() === "truepylons" ||
     input.toLowerCase() === "seamine" ||
     input.toLowerCase() === "jumppad" ||
+    input.toLowerCase() === "medal" ||
     input.toLowerCase() === "realitycollapse" ||
     input.toLowerCase() === "grindrail" ||
     input.toLowerCase() === "beacon" ||
@@ -1841,6 +1910,8 @@ function applyCommand() {
             spawnTriaOrb(entityHost);
           }
         }
+      } else if (input.toLowerCase() === "medal") {
+        spawnMedal(entityHost);
       } else if (input.toLowerCase() === "realitycollapse") {
         spawnRealityCollapse(entityHost, true);
         spawnRealityCollapse(entityHost);
@@ -1997,12 +2068,6 @@ function applyCommand() {
   }
   if (input === "idolbuff") {
     idolbuff = !idolbuff;
-    topLeftInput.value = "";
-  }
-  if (input === "hope") {
-    hopeUsed = [false, -1, 0];
-    hopeReductionApplied = 0;
-    registerEntitySpawn("Hope", "./ASSET/Misc/Hope.png");
     topLeftInput.value = "";
   }
   if (input === "revive" || input === "rev") {
@@ -3001,14 +3066,14 @@ function registerEntitySpawn(name, imageSrc, temp = false) {
         count: 0,
         img: imageSrc,
         desc:
-          name == "Hope"
-            ? "Gain a one-time use extra life, allowing you to survive once after losing, but using this life takes 50% of your current Gifts, and this delusion cannot be removed by any means."
-            : ENTITY_POOL.find((e) => e.name === name)?.desc || "",
+          ENTITY_POOL.find((e) => e.name === name)?.desc ??
+          DELUSIONS.find((e) => e.name === name)?.desc ??
+          "",
       };
       map.set(name, data);
     }
 
-    if (name != "Hope") data.count++;
+    if (!DELUSIONS.find((e) => e.name === name)) data.count++;
   }
 
   let total = 0;
@@ -3039,8 +3104,8 @@ function renderPanel() {
   content.innerHTML = "";
 
   const sorted = [...entityCounts.entries()].sort((a, b) => {
-    if (a[0] == "Hope") return 1;
-    if (b[0] == "Hope") return -1;
+    if (DELUSIONS.find((e) => e.name === a[0])) return 1;
+    if (DELUSIONS.find((e) => e.name === b[0])) return -1;
     const curseA = ENTITY_POOL.find((e) => e.name === a[0])?.curseType ?? false;
     const curseB = ENTITY_POOL.find((e) => e.name === b[0])?.curseType ?? false;
     if (curseA === curseB) return 0;
@@ -3054,7 +3119,7 @@ function renderPanel() {
     img.src = data.img;
     img.alt = name;
     img.title = `${name}${data.desc ? `⠀|⠀${data.desc}` : ""}`;
-    if (name == "Hope") img.style.opacity = hopeUsed[0] == true ? "0.5" : "1";
+    if (name == "Hope") img.style.opacity = hopeUsed[1] ? "0.5" : "1";
 
     slot.appendChild(img);
 
@@ -3624,7 +3689,158 @@ function ENTITY_SPAWN(
   temp = false,
   exceptEntity = null,
   chaosIncluded = false,
+  higherEnemies = false,
 ) {
+  const progressionTick = arguments.length === 0;
+  let shouldSpawnEntity = !progressionTick;
+
+  if (collectedCount >= 500 && !spawnedMedal && !disablespawn) {
+    spawnedMedal = true;
+    spawnMedal(entityHost);
+  }
+  if (collectedCount >= 800) fannyPackUnlocked = true;
+  if (collectedCount >= 1500 && !spawnedGardenBiome) {
+    spawnedGardenBiome = true;
+    changePatterns("garden");
+    ROTATED_PATTERNS = PATTERNS.map((base) => {
+      const r0 = base;
+      const r1 = rotateMatrix90(r0);
+      const r2 = rotateMatrix90(r1);
+      const r3 = rotateMatrix90(r2);
+      return [r0, r1, r2, r3];
+    });
+  }
+  if (collectedCount >= 3500 && !spawnedPylon && !disablespawn) {
+    spawnedPylon = true;
+    spawnPylons(entityHost);
+  }
+
+  if (!temp) {
+    const spawnIntervalReached =
+      (!hardMode &&
+        (Math.floor(collectedCount / 200) >
+          Math.floor(lastEntitySpawnAt / 200) ||
+          (collectedCount >= 100 && lastEntitySpawnAt < 100))) ||
+      (hardMode &&
+        Math.floor(collectedCount / 100) > Math.floor(lastEntitySpawnAt / 100));
+
+    if (spawnIntervalReached) {
+      lastEntitySpawnAt = collectedCount;
+      const progressionUnlocked = chaosMode
+        ? ENTITY_POOL.filter((e) => {
+            if (e.name === "Celestial" || e.name === "Catalyst") return false;
+            if (e.curseType && spawnedCurses.has(e.name)) return false;
+            return true;
+          })
+        : ENTITY_POOL.filter((e) => {
+            if (e.chaosOnly) return false;
+            if (collectedCount < e.start) return false;
+            if (e.unstackable && spawnedUnstackables.has(e.name)) return false;
+            return true;
+          });
+
+      if (collectedCount >= 100 && !spawnedVoid) {
+        spawnedVoid = true;
+        spawnVoid(entityHost, enableVoid, showFloor);
+        if (chaosMode) {
+          activateShield();
+          setInterval(() => {
+            activateShield();
+          }, 60000);
+        }
+        if (celestialMode) {
+          if (cheatDetector) disableProgression = true;
+          activateShield();
+          spawnCelestialIntro();
+          isSeamineEnabled = true;
+          for (let i = 1; i <= 10; i++) {
+            if (i <= 5) {
+              jumppadSpawns.push(spawnJumpPad(entityHost));
+            } else if (i <= 8) {
+              spawnJumpPad(entityHost, true);
+            } else {
+              spawnTriaOrb(entityHost);
+            }
+          }
+          spawnSeamine(entityHost, casualMode, hardMode);
+          spawnSeamine(entityHost, casualMode, hardMode);
+          spawnSeamine(entityHost, casualMode, hardMode);
+          spawnGrindrail(entityHost);
+          spawnGrindrail(entityHost);
+          spawnGrindrail(entityHost);
+        }
+        for (let i = 1; i <= 10; i++) {
+          if (i <= 5) {
+            jumppadSpawns.push(spawnJumpPad(entityHost));
+          } else if (i <= 8) {
+            spawnJumpPad(entityHost, true);
+          } else {
+            spawnTriaOrb(entityHost);
+          }
+        }
+        if (Math.random() < 0.01) spawnGlitch(entityHost);
+        if (Math.random() < 0.01) {
+          const pool = chaosMode
+            ? ENTITY_POOL.filter((e) => e.name !== "Random")
+            : ENTITY_POOL.filter((e) => e.name !== "Random" && !e.chaosOnly);
+          const pick = pool[(Math.random() * pool.length) | 0];
+
+          let spawned = 0;
+
+          const interval = setInterval(() => {
+            if (spawned >= 50) {
+              clearInterval(interval);
+              return;
+            }
+
+            pick.spawn();
+            registerEntitySpawn(pick.name, pick.src);
+            spawned++;
+          }, 200);
+
+          activateShield();
+          setInterval(() => {
+            activateShield();
+          }, 60000);
+        }
+      }
+      if (collectedCount >= 300 && !spawnedAltar[0]) {
+        spawnedAltar[0] = true;
+        spawnAltarChance(entityHost, hardMode);
+        spawnAltarChaos(entityHost, hardMode);
+        if (chaosMode) {
+          spawnAltarChance(entityHost, hardMode);
+          spawnAltarChance(entityHost, hardMode);
+          spawnAltarChance(entityHost, hardMode);
+          spawnAltarChance(entityHost, hardMode);
+        }
+      }
+      if (collectedCount >= 800 && !spawnedAltar[1]) {
+        spawnedAltar[1] = true;
+        spawnAltarEcho(entityHost, hardMode);
+        spawnAltarPassage(entityHost, hardMode);
+        spawnAltarProtection(entityHost, hardMode);
+        spawnAltarPurgatory(entityHost, hardMode);
+      }
+      if (collectedCount >= 1400 && !spawnedAltar[2]) {
+        spawnedAltar[2] = true;
+        spawnAltarPurification(entityHost, hardMode);
+      }
+
+      if (progressionTick) {
+        shouldSpawnEntity =
+          progressionUnlocked.length > 0 &&
+          (!disablespawn ||
+            (collectedCount >= 12500 && collectedCount <= 12699)) &&
+          (spawnedCatalyst ? collectedCount >= 12500 : true);
+      }
+    } else if (progressionTick) {
+      shouldSpawnEntity = false;
+    }
+  }
+
+  if (!shouldSpawnEntity) return null;
+
   let name = null;
   let unlocked =
     chaosMode || chaosIncluded
@@ -3650,7 +3866,11 @@ function ENTITY_SPAWN(
   }
   if (unlocked.length > 0) {
     let pick;
-    if (collectedCount >= 10000 && !spawnedCatalyst) {
+    if (
+      collectedCount >= 10000 &&
+      !spawnedCatalyst &&
+      (!progressionTick || !disablespawn)
+    ) {
       spawnedCatalyst = true;
       spawnCatalystIntro();
       pick = {
@@ -3662,12 +3882,36 @@ function ENTITY_SPAWN(
       };
     } else {
       const weighted = [];
+      let totalWeight = 0;
+      const tiers = higherEnemies
+        ? [...new Set(unlocked.map((e) => e.start))].sort((a, b) => a - b)
+        : [];
+      const tierCount = tiers.length;
       for (const e of unlocked) {
-        const weight = pickedOnce.has(e.name) ? 1 : differPickBias;
-        for (let i = 0; i < weight; i++) weighted.push(e);
+        const baseWeight = pickedOnce.has(e.name) ? 1 : differPickBias;
+        if (higherEnemies) {
+          const tierRank = tiers.indexOf(e.start);
+          const tierWeight = 1 + (tierRank / Math.max(1, tierCount - 1)) * 2;
+          const weight = baseWeight * tierWeight;
+          weighted.push({ entity: e, weight });
+          totalWeight += weight;
+        } else {
+          for (let i = 0; i < baseWeight; i++) weighted.push(e);
+        }
       }
       while (true) {
-        pick = weighted[(Math.random() * weighted.length) | 0];
+        if (higherEnemies) {
+          let target = Math.random() * totalWeight;
+          for (const entry of weighted) {
+            target -= entry.weight;
+            if (target < 0) {
+              pick = entry.entity;
+              break;
+            }
+          }
+        } else {
+          pick = weighted[(Math.random() * weighted.length) | 0];
+        }
         if (lastEntityPicked !== pick.name) {
           if (pick.rare) {
             if (Math.random() >= 0.25) {
@@ -3701,7 +3945,51 @@ function ENTITY_SPAWN(
         if (!temp && typeof unregister === "function")
           trackHighestEntity(unregister, pick.start, pick.name);
         if (temp && typeof unregister === "function") {
-          setTimeout(() => {
+          setTimeout(
+            () => {
+              unregister();
+              spawnedUnstackables.delete(pick.name);
+              spawnedCurses.delete(pick.name);
+
+              const data = tempEntityCounts.get(pick.name);
+              if (data) {
+                data.count--;
+
+                if (data.count <= 0) {
+                  tempEntityCounts.delete(pick.name);
+                }
+              }
+
+              let total = 0;
+              for (const d of entityCounts.values()) total += d.count;
+
+              let tempTotal = 0;
+              for (const d of tempEntityCounts.values()) tempTotal += d.count;
+
+              const el = document.getElementById("entity-panel-count");
+
+              el.textContent =
+                tempTotal > 0
+                  ? `EntityCount: ${total} (+${tempTotal})`
+                  : `EntityCount: ${total}`;
+
+              if (total >= 100) {
+                el.textContent = "EntityCount: 100+";
+              }
+
+              renderPanel();
+            },
+            perseveranceActive ? 90000 : 60000,
+          );
+        }
+      }
+    } else if (pick.name === "Catalyst") {
+      const unregister = pick.spawn();
+      if (!temp && typeof unregister === "function")
+        trackHighestEntity(unregister, pick.start, pick.name);
+      if (temp && typeof unregister === "function") {
+        setTimeout(
+          () => {
             unregister();
             spawnedUnstackables.delete(pick.name);
             spawnedCurses.delete(pick.name);
@@ -3733,86 +4021,51 @@ function ENTITY_SPAWN(
             }
 
             renderPanel();
-          }, 60000);
-        }
-      }
-    } else if (pick.name === "Catalyst") {
-      const unregister = pick.spawn();
-      if (!temp && typeof unregister === "function")
-        trackHighestEntity(unregister, pick.start, pick.name);
-      if (temp && typeof unregister === "function") {
-        setTimeout(() => {
-          unregister();
-          spawnedUnstackables.delete(pick.name);
-          spawnedCurses.delete(pick.name);
-
-          const data = tempEntityCounts.get(pick.name);
-          if (data) {
-            data.count--;
-
-            if (data.count <= 0) {
-              tempEntityCounts.delete(pick.name);
-            }
-          }
-
-          let total = 0;
-          for (const d of entityCounts.values()) total += d.count;
-
-          let tempTotal = 0;
-          for (const d of tempEntityCounts.values()) tempTotal += d.count;
-
-          const el = document.getElementById("entity-panel-count");
-
-          el.textContent =
-            tempTotal > 0
-              ? `EntityCount: ${total} (+${tempTotal})`
-              : `EntityCount: ${total}`;
-
-          if (total >= 100) {
-            el.textContent = "EntityCount: 100+";
-          }
-
-          renderPanel();
-        }, 60000);
+          },
+          perseveranceActive ? 90000 : 60000,
+        );
       }
     } else {
       const unregister = pick.spawn();
       if (!temp && typeof unregister === "function")
         trackHighestEntity(unregister, pick.start, pick.name);
       if (temp && typeof unregister === "function") {
-        setTimeout(() => {
-          unregister();
-          spawnedUnstackables.delete(pick.name);
-          spawnedCurses.delete(pick.name);
+        setTimeout(
+          () => {
+            unregister();
+            spawnedUnstackables.delete(pick.name);
+            spawnedCurses.delete(pick.name);
 
-          const data = tempEntityCounts.get(pick.name);
-          if (data) {
-            data.count--;
+            const data = tempEntityCounts.get(pick.name);
+            if (data) {
+              data.count--;
 
-            if (data.count <= 0) {
-              tempEntityCounts.delete(pick.name);
+              if (data.count <= 0) {
+                tempEntityCounts.delete(pick.name);
+              }
             }
-          }
 
-          let total = 0;
-          for (const d of entityCounts.values()) total += d.count;
+            let total = 0;
+            for (const d of entityCounts.values()) total += d.count;
 
-          let tempTotal = 0;
-          for (const d of tempEntityCounts.values()) tempTotal += d.count;
+            let tempTotal = 0;
+            for (const d of tempEntityCounts.values()) tempTotal += d.count;
 
-          const el = document.getElementById("entity-panel-count");
+            const el = document.getElementById("entity-panel-count");
 
-          el.textContent =
-            tempTotal > 0
-              ? `EntityCount: ${total} (+${tempTotal})`
-              : `EntityCount: ${total}`;
+            el.textContent =
+              tempTotal > 0
+                ? `EntityCount: ${total} (+${tempTotal})`
+                : `EntityCount: ${total}`;
 
-          if (total >= 100) {
-            el.textContent = "EntityCount: 100+";
-          }
+            if (total >= 100) {
+              el.textContent = "EntityCount: 100+";
+            }
 
-          renderPanel();
-        }, 60000);
+            renderPanel();
+          },
+          perseveranceActive ? 90000 : 60000,
+        );
       }
     }
     if (pick.src) {
@@ -3879,19 +4132,37 @@ function ENTITY_SPAWN(
 }
 export function activatePurgatory() {
   lastAltar = "Purgatory";
-  const spawnCount =
-    giftMultiplier < 3.4
-      ? 5
-      : giftMultiplier < 3.8
-        ? 4
-        : giftMultiplier < 4.2
-          ? 3
-          : giftMultiplier < 4.6
-            ? 2
-            : 1;
-  giftMultiplier += 2;
+  let spawnCount;
+  if (greedActive) {
+    spawnCount =
+      giftMultiplier < 2.429
+        ? 7
+        : giftMultiplier < 2.857
+          ? 6
+          : giftMultiplier < 3.286
+            ? 5
+            : giftMultiplier < 3.714
+              ? 4
+              : giftMultiplier < 4.143
+                ? 3
+                : giftMultiplier < 4.571
+                  ? 2
+                  : 1;
+  } else {
+    spawnCount =
+      giftMultiplier < 3.4
+        ? 5
+        : giftMultiplier < 3.8
+          ? 4
+          : giftMultiplier < 4.2
+            ? 3
+            : giftMultiplier < 4.6
+              ? 2
+              : 1;
+  }
+  giftMultiplier += greedActive ? 3 : 2;
   for (let i = 0; i < spawnCount; i++) {
-    ENTITY_SPAWN(true);
+    ENTITY_SPAWN(true, undefined, undefined, greedActive);
   }
 }
 export function activateCurses() {
@@ -3986,9 +4257,12 @@ export function activateChance(mode = "normal", outcome = null) {
           hardMode,
           mode == "high" ? 2 : 1,
         );
-        setTimeout(() => {
-          unregister();
-        }, 60000);
+        setTimeout(
+          () => {
+            unregister();
+          },
+          perseveranceActive ? 90000 : 60000,
+        );
       }
       break;
     case 5:
@@ -4004,9 +4278,12 @@ export function activateChance(mode = "normal", outcome = null) {
       // It's Here
       for (let i = 0; i < (mode == "high" ? 3 : 1); i++) {
         const unregister = spawnSpringer(entityHost, hardMode, 3);
-        setTimeout(() => {
-          unregister();
-        }, 60000);
+        setTimeout(
+          () => {
+            unregister();
+          },
+          perseveranceActive ? 90000 : 60000,
+        );
       }
       break;
     case 8:
@@ -4045,9 +4322,12 @@ export function activateChance(mode = "normal", outcome = null) {
       resultDet = `${Math.round(percentS * 100)}`;
       for (let i = 0; i < Math.round(percentS * 3); i++) {
         const unregister = spawnSeamine(entityHost, casualMode, hardMode);
-        setTimeout(() => {
-          unregister();
-        }, 60000);
+        setTimeout(
+          () => {
+            unregister();
+          },
+          perseveranceActive ? 90000 : 60000,
+        );
       }
       break;
     case 10:
@@ -4060,9 +4340,12 @@ export function activateChance(mode = "normal", outcome = null) {
       });
       for (let i = 0; i < (mode == "high" ? 3 : 1); i++) {
         const unregister = spawnFlesh(entityHost, hardMode);
-        setTimeout(() => {
-          unregister();
-        }, 60000);
+        setTimeout(
+          () => {
+            unregister();
+          },
+          perseveranceActive ? 90000 : 60000,
+        );
       }
       break;
     case 11:
@@ -4108,7 +4391,6 @@ export function activatePassage(echo = false) {
   if (echo) {
     if (!disableCollect || !spectateMode)
       collectedCount += 100 + Math.floor(Math.random() * 5) * 100;
-    if (collectedCount > 10000) collectedCount = 10000;
     if (latestCollectedCount >= 10000 && latestCollectedCount <= 12500) {
       counterEl.textContent = `Gift(s) Collected: ${-12500 + Math.floor(Math.random() * 25000)}`;
       lvlEl.textContent = `lvl 100`;
@@ -4116,7 +4398,7 @@ export function activatePassage(echo = false) {
       counterEl.textContent = `Gift(s) Collected: ${collectedCount}`;
       lvlEl.textContent = `Lvl ${Math.floor(latestCollectedCount / 100)}`;
     }
-    lastEntitySpawnAt = collectedCount;
+    ENTITY_SPAWN();
     return;
   }
   lastAltar = "Passage";
@@ -4158,9 +4440,33 @@ export function activateEcho() {
   return `Altar of ${beforeLastAltar}`;
 }
 export function activateDuality() {
-  hopeUsed = [false, -1, 0];
-  hopeReductionApplied = 0;
-  registerEntitySpawn("Hope", "./ASSET/Misc/Hope.png");
+  const selectedCount = DELUSIONS.filter((delusion) =>
+    entityCounts.has(delusion.name),
+  ).length;
+  if (selectedCount >= 3) return null;
+
+  const available = DELUSIONS.filter(
+    (delusion) => !entityCounts.has(delusion.name),
+  );
+  if (available.length === 0) return null;
+
+  const delusion = available[(Math.random() * available.length) | 0];
+  delusion.activate();
+  return delusion.name;
+}
+export function activatePerfection() {
+  if (!disableCollect || !spectateMode) collectedCount += 1000;
+  if (latestCollectedCount >= 10000 && latestCollectedCount <= 12500) {
+    counterEl.textContent = `Gift(s) Collected: ${-12500 + Math.floor(Math.random() * 25000)}`;
+    lvlEl.textContent = `lvl 100`;
+  } else {
+    counterEl.textContent = `Gift(s) Collected: ${collectedCount}`;
+    lvlEl.textContent = `Lvl ${Math.floor(latestCollectedCount / 100)}`;
+  }
+  ENTITY_SPAWN();
+  ENTITY_SPAWN(true);
+  ENTITY_SPAWN(true);
+  ENTITY_SPAWN(true);
 }
 export function activatePurification() {
   if (highestEntitySpawned.length === 0) return false;
@@ -4355,6 +4661,8 @@ function canPlaceSuper(sx, sy, pattern) {
 }
 
 function placeSuper(sx, sy, pattern) {
+  const isFannyPackPattern =
+    fannyPackUnlocked && Math.random() < (corrosionActive ? 0.05 : 0.025);
   const ph = pattern.length;
   const pw = pattern[0].length;
   let isHighrise = false;
@@ -4438,6 +4746,11 @@ function placeSuper(sx, sy, pattern) {
           sy,
           bornAt: performance.now(),
           passageGoldPattern: passageGoldPattern > 0,
+          fannyPackTile:
+            isFannyPackPattern &&
+            ![21, 22, 25, 29, 51, 52, 54, 55, 56, 58, 59].includes(
+              pattern[y][x],
+            ),
           diorite: pattern[y][x] === 10 || pattern[y][x] === 14,
           wood:
             pattern[y][x] === 11 ||
@@ -4489,7 +4802,8 @@ function placeSuper(sx, sy, pattern) {
             pattern[y][x] === 78 ||
             pattern[y][x] === 79,
           deco: [
-            pattern[y][x] === 1 || pattern[y][x] === 13,
+            !isFannyPackPattern &&
+              (pattern[y][x] === 1 || pattern[y][x] === 13),
             Math.random() <
               Math.min(
                 0.05,
@@ -4620,6 +4934,9 @@ function placeSuper(sx, sy, pattern) {
     pw: spw,
     ph: sph,
     giftsLeft: gifts,
+    giftCount: gifts,
+    fannyPack: isFannyPackPattern,
+    fannyPackBonusAwarded: false,
     cleared: gifts === 0,
     pattern,
     has4or5: coords4or5.length > 0,
@@ -4981,19 +5298,20 @@ function drawGrid() {
       const down = floorSet.has(key(t.x, t.y + TILE));
       const isEdge = !left || !right || !up || !down;
       if (
-        !t.diorite &&
-        !t.wood &&
-        !t.ice &&
-        !t.passage &&
         isEdge &&
-        !t.collapsing[1]
+        !t.collapsing[1] &&
+        (t.fannyPackTile || (!t.diorite && !t.wood && !t.ice && !t.passage))
       ) {
         ctx.fillStyle =
           (t.wall[0] && t.wall[1] != 76) || t.highrise[0]
             ? "#222"
-            : corrupted || t.passageGoldPattern || t.deco[4]
-              ? "#800"
-              : "#666";
+            : t.fannyPackTile
+              ? t.fannyPackCleared
+                ? "#555"
+                : "#ff0"
+              : corrupted || t.passageGoldPattern || t.deco[4]
+                ? "#800"
+                : "#666";
         const gardenCorner = gardenCornerCenter(t, left, right, up, down);
         if (gardenCorner) {
           gardenQuarterPath(t, gardenCorner, TILE * 1.1);
@@ -5007,7 +5325,7 @@ function drawGrid() {
           );
         }
       }
-      if (t.ice) {
+      if (t.ice && !t.fannyPackTile) {
         const h = TILE / 2;
 
         // top-left
@@ -5042,7 +5360,7 @@ function drawGrid() {
         ctx.fillRect(t.x + 2 * h, t.y, h, h);
         ctx.fillRect(t.x, t.y + 2 * h, h, h);
       }
-      if (t.passage) {
+      if (t.passage && !t.fannyPackTile) {
         ctx.fillStyle = corrupted
           ? `rgba(${90 + Math.random() * 60}, 0, 0, 1)`
           : "#833";
@@ -5111,6 +5429,7 @@ function drawGrid() {
       if (
         !t.diorite &&
         !t.wood &&
+        !t.fannyPackTile &&
         !t.ice &&
         !t.passage &&
         isEdge &&
@@ -5274,7 +5593,52 @@ function drawGrid() {
         ctx.fillStyle = `rgba(${90 + Math.random() * 60}, 0, 0, 1)`;
         ctx.fillRect(t.x, t.y, TILE, TILE);
       } else {
-        if (t.diorite) {
+        if (t.fannyPackTile) {
+          const gridX = Math.round(t.x / TILE);
+          const gridY = Math.round(t.y / TILE);
+          const randomAt = (x, y, salt) => {
+            let value =
+              (Math.imul(x + salt * 31, 374761393) +
+                Math.imul(y - salt * 17, 668265263)) |
+              0;
+            value = Math.imul(value ^ (value >>> 13), 1274126177);
+            return ((value ^ (value >>> 16)) >>> 0) / 4294967295;
+          };
+          const edgePoint = (x, y, salt) => 0.3 + randomAt(x, y, salt) * 0.4;
+          const top = {
+            x: t.x + TILE * edgePoint(gridX, gridY, 1),
+            y: t.y,
+          };
+          const right = {
+            x: t.x + TILE,
+            y: t.y + TILE * edgePoint(gridX + 1, gridY, 2),
+          };
+          const bottom = {
+            x: t.x + TILE * edgePoint(gridX, gridY + 1, 1),
+            y: t.y + TILE,
+          };
+          const left = {
+            x: t.x,
+            y: t.y + TILE * edgePoint(gridX, gridY, 2),
+          };
+          const center = {
+            x: t.x + TILE * (0.4 + randomAt(gridX, gridY, 3) * 0.2),
+            y: t.y + TILE * (0.4 + randomAt(gridX, gridY, 4) * 0.2),
+          };
+          ctx.fillStyle = t.fannyPackCleared ? "#444" : "#ffd52a";
+          ctx.fillRect(t.x, t.y, TILE, TILE);
+          ctx.strokeStyle = t.fannyPackCleared ? "#333" : "#efc51a";
+          ctx.lineWidth = Math.max(1, TILE * 0.045);
+          ctx.lineJoin = "round";
+          ctx.beginPath();
+          ctx.moveTo(top.x, top.y);
+          ctx.lineTo(center.x, center.y);
+          ctx.lineTo(right.x, right.y);
+          ctx.moveTo(bottom.x, bottom.y);
+          ctx.lineTo(center.x, center.y);
+          ctx.lineTo(left.x, left.y);
+          ctx.stroke();
+        } else if (t.diorite) {
           const h = TILE / 2;
 
           // top-left
@@ -5817,7 +6181,7 @@ function drawGrid() {
           }
         }
       }
-      if (t.passage && t.wall[1] != 56) {
+      if (t.passage && !t.fannyPackTile && t.wall[1] != 56) {
         if (t.deco[11] < 0.25) {
           const fx = t.x + TILE / 2 + (t.deco[3] - 0.5) * TILE;
           const fy = t.y + TILE / 2 + (t.deco[9] - 0.5) * TILE;
@@ -6412,7 +6776,9 @@ function updateCamera() {
 
   MAX_SPEED =
     (25 + Math.min(25, collectedCount / 200)) *
-    (panic[0] || permanentpanic ? 1.5 : 1);
+    (panic[0] || permanentpanic ? 1.5 : 1) *
+    (desireActive ? 1.5 : 1) *
+    (carryMedal && !perseveranceActive ? 1.5 : 1);
 
   if (scorched && !wasdMode) {
     const cx = mouse._clientX - w * 0.5;
@@ -6515,7 +6881,8 @@ function updateCamera() {
     (1 + edgeFactor * edgeMultiplier * 0.5) *
     Math.min(1.5, 1 + aggroMagnet / 52) *
     (1 + debuffMagnet / 8) *
-    (panic[0] || permanentpanic ? 1.5 : 1);
+    (panic[0] || permanentpanic ? 1.5 : 1) *
+    (desireActive ? 1.5 : 1);
 
   if (lastTouchedIce && performance.now() - lastTouchedIce > 1000) {
     lastTouchedIce = null;
@@ -6764,7 +7131,31 @@ function updateCamera() {
     (Math.floor(giftMultiplier) + (Math.random() < giftMultiplier % 1 ? 1 : 0));
   const clearGiftPattern = (g) => {
     const p = patternsState.get(`${g.sx},${g.sy}`);
-    if (p && --p.giftsLeft === 0) p.cleared = true;
+    if (!p || p.giftsLeft <= 0) return;
+    p.giftsLeft--;
+    if (p.giftsLeft !== 0) return;
+    p.cleared = true;
+    if (p.fannyPack && !p.fannyPackBonusAwarded) {
+      p.fannyPackBonusAwarded = true;
+      playSound("./ASSET/Sound/Global/AllGoldGifts.ogg");
+      let bonus = 0;
+      for (const gift of p.gifts) {
+        if (gift.type === "tripmine") continue;
+        bonus += giftValue(gift);
+      }
+      collectedCount += bonus * (corrosionActive ? 4 : 2);
+      for (const tile of p.tiles) {
+        tile.fannyPackCleared = true;
+      }
+      if (latestCollectedCount >= 10000 && latestCollectedCount <= 12500) {
+        counterEl.textContent = `Gift(s) Collected: ${-12500 + Math.floor(Math.random() * 25000)}`;
+        lvlEl.textContent = "lvl 100";
+      } else {
+        counterEl.textContent = `Gift(s) Collected: ${collectedCount}`;
+        lvlEl.textContent = `Lvl ${Math.floor(latestCollectedCount / 100)}`;
+      }
+      ENTITY_SPAWN();
+    }
   };
 
   /* collect gifts */
@@ -6879,246 +7270,7 @@ function updateCamera() {
         lvlEl.textContent = `Lvl ${Math.floor(latestCollectedCount / 100)}`;
       }
 
-      if (collectedCount >= 1500 && !spawnedGardenBiome) {
-        spawnedGardenBiome = true;
-        changePatterns("garden");
-        ROTATED_PATTERNS = PATTERNS.map((base) => {
-          const r0 = base;
-          const r1 = rotateMatrix90(r0);
-          const r2 = rotateMatrix90(r1);
-          const r3 = rotateMatrix90(r2);
-          return [r0, r1, r2, r3];
-        });
-      }
-      if (collectedCount >= 3500 && !spawnedPylon && !disablespawn) {
-        spawnedPylon = true;
-        spawnPylons(entityHost);
-      }
-      if (
-        (!hardMode &&
-          (Math.floor(collectedCount / 200) >
-            Math.floor(lastEntitySpawnAt / 200) ||
-            (collectedCount >= 100 && lastEntitySpawnAt < 100))) ||
-        (hardMode &&
-          Math.floor(collectedCount / 100) >
-            Math.floor(lastEntitySpawnAt / 100))
-      ) {
-        lastEntitySpawnAt = collectedCount;
-
-        const unlocked = chaosMode
-          ? ENTITY_POOL.filter((e) => {
-              if (e.name === "Celestial" || e.name === "Catalyst") return false;
-              if (e.curseType && spawnedCurses.has(e.name)) return false;
-              return true;
-            })
-          : ENTITY_POOL.filter((e) => {
-              if (e.chaosOnly) return false;
-              if (collectedCount < e.start) return false;
-              if (e.unstackable && spawnedUnstackables.has(e.name))
-                return false;
-              return true;
-            });
-
-        if (collectedCount >= 100 && !spawnedVoid) {
-          spawnedVoid = true;
-          spawnVoid(entityHost, enableVoid, showFloor);
-          if (chaosMode) {
-            activateShield();
-            setInterval(() => {
-              activateShield();
-            }, 60000);
-          }
-          if (celestialMode) {
-            if (cheatDetector) disableProgression = true;
-            activateShield();
-            spawnCelestialIntro();
-            isSeamineEnabled = true;
-            for (let i = 1; i <= 10; i++) {
-              if (i <= 5) {
-                jumppadSpawns.push(spawnJumpPad(entityHost));
-              } else if (i <= 8) {
-                spawnJumpPad(entityHost, true);
-              } else {
-                spawnTriaOrb(entityHost);
-              }
-            }
-            spawnSeamine(entityHost, casualMode, hardMode);
-            spawnSeamine(entityHost, casualMode, hardMode);
-            spawnSeamine(entityHost, casualMode, hardMode);
-            spawnGrindrail(entityHost);
-            spawnGrindrail(entityHost);
-            spawnGrindrail(entityHost);
-          }
-          for (let i = 1; i <= 10; i++) {
-            if (i <= 5) {
-              jumppadSpawns.push(spawnJumpPad(entityHost));
-            } else if (i <= 8) {
-              spawnJumpPad(entityHost, true);
-            } else {
-              spawnTriaOrb(entityHost);
-            }
-          }
-          if (Math.random() < 0.01) spawnGlitch(entityHost);
-          if (Math.random() < 0.01) {
-            const pool = chaosMode
-              ? ENTITY_POOL.filter((e) => e.name !== "Random")
-              : ENTITY_POOL.filter((e) => e.name !== "Random" && !e.chaosOnly);
-            const pick = pool[(Math.random() * pool.length) | 0];
-
-            let spawned = 0;
-
-            const interval = setInterval(() => {
-              if (spawned >= 50) {
-                clearInterval(interval);
-                return;
-              }
-
-              pick.spawn();
-              registerEntitySpawn(pick.name, pick.src);
-              spawned++;
-            }, 200);
-
-            activateShield();
-            setInterval(() => {
-              activateShield();
-            }, 60000);
-          }
-        }
-        if (collectedCount >= 300 && !spawnedAltar[0]) {
-          spawnedAltar[0] = true;
-          spawnAltarChance(entityHost, hardMode);
-          spawnAltarChaos(entityHost, hardMode);
-          if (chaosMode) {
-            spawnAltarChance(entityHost, hardMode);
-            spawnAltarChance(entityHost, hardMode);
-            spawnAltarChance(entityHost, hardMode);
-            spawnAltarChance(entityHost, hardMode);
-          }
-        }
-        if (collectedCount >= 800 && !spawnedAltar[1]) {
-          spawnedAltar[1] = true;
-          spawnAltarEcho(entityHost, hardMode);
-          spawnAltarPassage(entityHost, hardMode);
-          spawnAltarProtection(entityHost, hardMode);
-          spawnAltarPurgatory(entityHost, hardMode);
-        }
-        if (collectedCount >= 1400 && !spawnedAltar[2]) {
-          spawnedAltar[2] = true;
-          spawnAltarPurification(entityHost, hardMode);
-        }
-
-        if (
-          unlocked.length > 0 &&
-          (!disablespawn ||
-            (collectedCount >= 12500 && collectedCount <= 12699)) &&
-          (spawnedCatalyst ? collectedCount >= 12500 : true)
-        ) {
-          let pick;
-          if (collectedCount >= 10000 && !spawnedCatalyst && !disablespawn) {
-            spawnedCatalyst = true;
-            spawnCatalystIntro();
-            pick = {
-              name: "Catalyst",
-              spawn: () => spawnCatalyst(entityHost),
-              start: 5000,
-              src: "./ASSET/Enemies/CatalystIcon.png",
-              desc: "למה לבזבז את כל הזמן הזה באור? תהיה איתי בחושך.",
-            };
-          } else {
-            const weighted = [];
-            for (const e of unlocked) {
-              const weight = pickedOnce.has(e.name) ? 1 : differPickBias;
-              for (let i = 0; i < weight; i++) weighted.push(e);
-            }
-            while (true) {
-              pick = weighted[(Math.random() * weighted.length) | 0];
-              if (lastEntityPicked !== pick.name) {
-                if (pick.rare) {
-                  if (Math.random() >= 0.25) {
-                    continue;
-                  }
-                }
-                lastEntityPicked = pick.name;
-                pickedOnce.add(pick.name);
-                break;
-              }
-            }
-          }
-          if (pick.name === "Random") {
-            const randUnlocked = chaosMode
-              ? ENTITY_POOL.filter((e) => {
-                  if (e.name === "Celestial" || e.name === "Catalyst")
-                    return false;
-                  if (e.name === "Random") return false;
-                  if (e.curseType) return false;
-                  return true;
-                })
-              : ENTITY_POOL.filter((e) => {
-                  if (e.chaosOnly) return false;
-                  if (e.name === "Random") return false;
-                  if (collectedCount < e.start) return false;
-                  if (e.unstackable) return false;
-                  return true;
-                });
-            if (randUnlocked.length !== 0) {
-              let randPick =
-                randUnlocked[(Math.random() * randUnlocked.length) | 0];
-              const unregister = randPick.spawn();
-              if (typeof unregister === "function")
-                trackHighestEntity(unregister, pick.start, pick.name);
-            }
-          } else if (pick.name === "Catalyst") {
-            const unregister = pick.spawn();
-            if (typeof unregister === "function")
-              trackHighestEntity(unregister, pick.start, pick.name);
-          } else {
-            const unregister = pick.spawn();
-            if (typeof unregister === "function")
-              trackHighestEntity(unregister, pick.start, pick.name);
-          }
-          if (pick.src) registerEntitySpawn(pick.name, pick.src);
-          if (collectedCount >= 1800 && !highriseEnabled) {
-            highriseEnabled = true;
-          }
-          if (collectedCount >= 800 && !isIceTileEnabled) {
-            isIceTileEnabled = true;
-            if (!disableIceTile) {
-              changePatterns("ice");
-              ROTATED_PATTERNS = PATTERNS.map((base) => {
-                const r0 = base;
-                const r1 = rotateMatrix90(r0);
-                const r2 = rotateMatrix90(r1);
-                const r3 = rotateMatrix90(r2);
-                return [r0, r1, r2, r3];
-              });
-            }
-          }
-          if (collectedCount >= 1000 && !isSeamineEnabled && !disablespawn) {
-            isSeamineEnabled = true;
-            for (let i = 1; i <= 10; i++) {
-              if (i <= 5) {
-                jumppadSpawns.push(spawnJumpPad(entityHost));
-              } else if (i <= 8) {
-                spawnJumpPad(entityHost, true);
-              } else {
-                spawnTriaOrb(entityHost);
-              }
-            }
-            spawnSeamine(entityHost, casualMode, hardMode);
-            spawnSeamine(entityHost, casualMode, hardMode);
-            spawnSeamine(entityHost, casualMode, hardMode);
-            spawnGrindrail(entityHost);
-            spawnGrindrail(entityHost);
-            spawnGrindrail(entityHost);
-          }
-          if (pick.unstackable) {
-            spawnedUnstackables.add(pick.name);
-          }
-          if (pick.curseType) {
-            spawnedCurses.add(pick.name);
-          }
-        }
-      }
+      ENTITY_SPAWN();
 
       clearGiftPattern(g);
     }
@@ -7677,6 +7829,23 @@ function loop(now) {
     slownessCooldown = false;
   }
 
+  // medal
+  if (lastMedalState && !carryMedal) {
+    lastMedalState = false;
+    if (!disableCollect || !spectateMode)
+      collectedCount += perseveranceActive ? 200 : 100;
+    if (latestCollectedCount >= 10000 && latestCollectedCount <= 12500) {
+      counterEl.textContent = `Gift(s) Collected: ${-12500 + Math.floor(Math.random() * 25000)}`;
+      lvlEl.textContent = `lvl 100`;
+    } else {
+      counterEl.textContent = `Gift(s) Collected: ${collectedCount}`;
+      lvlEl.textContent = `Lvl ${Math.floor(latestCollectedCount / 100)}`;
+    }
+    ENTITY_SPAWN();
+  } else if (!lastMedalState && carryMedal) {
+    lastMedalState = true;
+  }
+
   // gravity
   gravityTime[0] -= 0.033;
   if (gravityTime[0] < 0) {
@@ -7726,8 +7895,13 @@ function loop(now) {
     spaceHeldScale = spaceHeld || wasdMode ? 1.5 : 1;
   const change = 1 / (30 * 30);
   giftMultiplier +=
-    giftMultiplier < 1 ? change : giftMultiplier > 1 ? -change : 0;
-  if (Math.abs(giftMultiplier - 1) < change) giftMultiplier = 1;
+    giftMultiplier < (corrosionActive ? 0.75 : 1)
+      ? change
+      : giftMultiplier > (corrosionActive ? 0.75 : 1)
+        ? -change
+        : 0;
+  if (Math.abs(giftMultiplier - (corrosionActive ? 0.75 : 1)) < change)
+    giftMultiplier = corrosionActive ? 0.75 : 1;
   if (giftMultiplier > 5)
     giftMultiplier -= Math.min(Math.abs(giftMultiplier - 5), 1);
   grindrailScale -= 0.017;
@@ -7966,35 +8140,41 @@ function loop(now) {
   }
 
   //hope
-  if (hopeUsed[0] && hopeUsed[1] !== -1 && hopeUsed[1] !== null) {
-    const elapsed = performance.now() - hopeUsed[1];
+  if (
+    (hopeUsed[0] || hopeUsed[1]) &&
+    hopeUsed[2] !== -1 &&
+    hopeUsed[2] !== null
+  ) {
+    const elapsed = performance.now() - hopeUsed[2];
     if (elapsed < 3000) {
-      if (elapsed <= 2500) {
-        const progress = elapsed / 2500;
-        const easedProgress = 1 - (1 - progress) ** 2;
-        const targetReduction = Math.floor((hopeUsed[2] / 2) * easedProgress);
-        const reduction = targetReduction - hopeReductionApplied;
-        collectedCount = Math.max(0, Math.floor(collectedCount) - reduction);
-        hopeReductionApplied = targetReduction;
-      } else {
-        const targetReduction = Math.floor(hopeUsed[2] / 2);
-        const reduction = targetReduction - hopeReductionApplied;
-        collectedCount = Math.max(0, Math.floor(collectedCount) - reduction);
-        hopeReductionApplied = targetReduction;
-        document.body.classList.add("fade-out");
-      }
-      if (latestCollectedCount >= 10000 && latestCollectedCount <= 12500) {
-        counterEl.textContent = `Gift(s) Collected: ${-12500 + Math.floor(Math.random() * 25000)}`;
-        lvlEl.textContent = `lvl 100`;
-      } else {
-        counterEl.textContent = `Gift(s) Collected: ${collectedCount}`;
-        lvlEl.textContent = `Lvl ${Math.floor(latestCollectedCount / 100)}`;
+      if (hopeUsed[1]) {
+        if (elapsed <= 2500) {
+          const progress = elapsed / 2500;
+          const easedProgress = 1 - (1 - progress) ** 2;
+          const targetReduction = Math.floor((hopeUsed[3] / 2) * easedProgress);
+          const reduction = targetReduction - hopeReductionApplied;
+          collectedCount = Math.max(0, Math.floor(collectedCount) - reduction);
+          hopeReductionApplied = targetReduction;
+        } else {
+          const targetReduction = Math.floor(hopeUsed[3] / 2);
+          const reduction = targetReduction - hopeReductionApplied;
+          collectedCount = Math.max(0, Math.floor(collectedCount) - reduction);
+          hopeReductionApplied = targetReduction;
+          document.body.classList.add("fade-out");
+        }
+        if (latestCollectedCount >= 10000 && latestCollectedCount <= 12500) {
+          counterEl.textContent = `Gift(s) Collected: ${-12500 + Math.floor(Math.random() * 25000)}`;
+          lvlEl.textContent = `lvl 100`;
+        } else {
+          counterEl.textContent = `Gift(s) Collected: ${collectedCount}`;
+          lvlEl.textContent = `Lvl ${Math.floor(latestCollectedCount / 100)}`;
+        }
       }
     } else {
       document.body.classList.remove("player-dead", "fade-out");
       stopCollect[0] = false;
       toggleImmortality(false);
-      hopeUsed[1] = -1;
+      hopeUsed[2] = -1;
       renderPanel();
     }
   }
@@ -8239,12 +8419,12 @@ function loop(now) {
       ctx.textBaseline = "middle";
       ctx.fillStyle = "#fff";
       ctx.strokeText(
-        "Run will not be submitted and beacon/ending will not appear.",
+        "Run will not be submitted and ending will not appear.",
         boxX + w * 0.25,
         boxY + boxHeight / 2 + 20,
       );
       ctx.fillText(
-        "Run will not be submitted and beacon/ending will not appear.",
+        "Run will not be submitted and ending will not appear.",
         boxX + w * 0.25,
         boxY + boxHeight / 2 + 20,
       );

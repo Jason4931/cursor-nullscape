@@ -24,7 +24,6 @@ v random
 v void implosion
 v oblivion
 v razorbloom
-x star mart {Stub}
 rare
 v ponderer
 v nil (considered separate from new nil)
@@ -77,6 +76,8 @@ v grindrail
 v beacon
 v pylons
 v reality collapse
+x star mart {Stub}
+v medal
 v celestial intro
 v celestial outro
 
@@ -85,7 +86,7 @@ v celestial
 
 v altarChance [gamble]
 v altarChaos [1 chaos enemy, +1 yield]
-x AltarEcho [echo altars]
+v AltarEcho [echo altars]
 v AltarPassage [15 passage tiles]
 v AltarProtection [1 shield, -1000 gift]
 v AltarPurgatory [5 temp enemy, +2 yield]
@@ -95,3 +96,10 @@ x AltarWishes [wish altars] {Stub}
 v AltarPurification [exchange 1 enemy, -{enemystart} gift]
 x AltarDuality [grants hope, useable once] {Stub}
 x AltarPerfection [3 temp enemy, +1000 gift] {Stub}
+
+x Assurance [next 9 spawned is basic enemy, spawn Random/??? every 8 level]
+v Corrosion [Fanny Pack patterns are worth 4x and spawn more, -0.25x Gift Multiplier permanently]
+v Desire [boost movement and gift collection range, spawn 2 permanent Enemy]
+v Greed [+1 Gift Multiplier for every Purgatory, Purgatory prefers higher enemies and spawns 7]
+v Hope [extra life upon death, takes 50% of current Gifts and cannot be wished]
+v Perseverance [Medal gives 200 gifts & no speed boost, temporary Enemies lasts 1.5 mins]
