@@ -307,6 +307,7 @@ let spawnedPylon = false;
 let spawnedMedal = false;
 let lastMedalState = false;
 let fannyPackUnlocked = false;
+let fannyPackBuff = false;
 let spawnedCatalyst = false;
 let jumppadActive = false;
 let idolCount = 0;
@@ -2068,6 +2069,10 @@ function applyCommand() {
   }
   if (input === "idolbuff") {
     idolbuff = !idolbuff;
+    topLeftInput.value = "";
+  }
+  if (input === "fannypackbuff") {
+    fannyPackBuff = !fannyPackBuff;
     topLeftInput.value = "";
   }
   if (input === "revive" || input === "rev") {
@@ -4661,8 +4666,8 @@ function canPlaceSuper(sx, sy, pattern) {
 }
 
 function placeSuper(sx, sy, pattern) {
-  const isFannyPackPattern =
-    fannyPackUnlocked && Math.random() < (corrosionActive ? 0.05 : 0.025);
+  const isFannyPackPattern = (
+    fannyPackUnlocked && Math.random() < (corrosionActive ? 0.05 : 0.025)) || fannyPackBuff;
   const ph = pattern.length;
   const pw = pattern[0].length;
   let isHighrise = false;
