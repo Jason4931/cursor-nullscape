@@ -99,7 +99,7 @@ x AltarPerfection [3 temp enemy, +1000 gift] {Stub}
 
 x Assurance [next 9 spawned is basic enemy, spawn Random/??? every 8 level]
 v Corrosion [Fanny Pack patterns are worth 4x and spawn more, -0.25x Gift Multiplier permanently]
-v Desire [boost movement and gift collection range, spawn 2 permanent Enemy]
-v Greed [+1 Gift Multiplier for every Purgatory, Purgatory prefers higher enemies and spawns 7]
+v Desire [boost movement and gift collection range, spawn 4 permanent Enemy]
+v Greed [+1 Gift Multiplier for every Purgatory, max cap 7x, Purgatory prefers higher enemies and spawns 7]
 v Hope [extra life upon death, takes 50% of current Gifts and cannot be wished]
-v Perseverance [Medal gives 200 gifts & no speed boost, temporary Enemies lasts 1.5 mins]
+v Perseverance [Medal gives 2x gift & no speed boost, temporary Enemies lasts 1.5 mins]

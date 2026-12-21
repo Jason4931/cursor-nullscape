@@ -306,6 +306,7 @@ let spawnedGardenBiome = false;
 let spawnedPylon = false;
 let spawnedMedal = false;
 let lastMedalState = false;
+let lastMedalAmount = 50;
 let fannyPackUnlocked = false;
 let fannyPackBuff = false;
 let spawnedCatalyst = false;
@@ -1059,12 +1060,14 @@ const DELUSIONS = [
       desireActive = true;
       ENTITY_SPAWN(false);
       ENTITY_SPAWN(false);
+      ENTITY_SPAWN(false);
+      ENTITY_SPAWN(false);
       registerEntitySpawn("Desire", "./ASSET/Misc/Desire.png");
     },
   },
   {
     name: "Greed",
-    desc: "Increases Altar of Purgatory's additive Golden Gift yield increases by +1x, but Altar of Purgatory spawn more enemies and prefers higher leveled enemies.",
+    desc: "Increases Altar of Purgatory's additive Golden Gift yield increases by +1x, Increases Gift Multiplier max cap to 7x, but Altar of Purgatory spawn more enemies and prefers higher leveled enemies.",
     activate: () => {
       greedActive = true;
       registerEntitySpawn("Greed", "./ASSET/Misc/Greed.png");
@@ -4140,17 +4143,17 @@ export function activatePurgatory() {
   let spawnCount;
   if (greedActive) {
     spawnCount =
-      giftMultiplier < 2.429
+      giftMultiplier < 4.429
         ? 7
-        : giftMultiplier < 2.857
+        : giftMultiplier < 4.857
           ? 6
-          : giftMultiplier < 3.286
+          : giftMultiplier < 5.286
             ? 5
-            : giftMultiplier < 3.714
+            : giftMultiplier < 5.714
               ? 4
-              : giftMultiplier < 4.143
+              : giftMultiplier < 6.143
                 ? 3
-                : giftMultiplier < 4.571
+                : giftMultiplier < 6.571
                   ? 2
                   : 1;
   } else {
@@ -4666,8 +4669,9 @@ function canPlaceSuper(sx, sy, pattern) {
 }
 
 function placeSuper(sx, sy, pattern) {
-  const isFannyPackPattern = (
-    fannyPackUnlocked && Math.random() < (corrosionActive ? 0.05 : 0.025)) || fannyPackBuff;
+  const isFannyPackPattern =
+    (fannyPackUnlocked && Math.random() < (corrosionActive ? 0.05 : 0.025)) ||
+    fannyPackBuff;
   const ph = pattern.length;
   const pw = pattern[0].length;
   let isHighrise = false;
@@ -7837,8 +7841,10 @@ function loop(now) {
   // medal
   if (lastMedalState && !carryMedal) {
     lastMedalState = false;
-    if (!disableCollect || !spectateMode)
-      collectedCount += perseveranceActive ? 200 : 100;
+    if (!disableCollect || !spectateMode) {
+      lastMedalAmount += 50;
+      collectedCount += lastMedalAmount * (perseveranceActive ? 2 : 1);
+    }
     if (latestCollectedCount >= 10000 && latestCollectedCount <= 12500) {
       counterEl.textContent = `Gift(s) Collected: ${-12500 + Math.floor(Math.random() * 25000)}`;
       lvlEl.textContent = `lvl 100`;
@@ -7907,8 +7913,11 @@ function loop(now) {
         : 0;
   if (Math.abs(giftMultiplier - (corrosionActive ? 0.75 : 1)) < change)
     giftMultiplier = corrosionActive ? 0.75 : 1;
-  if (giftMultiplier > 5)
-    giftMultiplier -= Math.min(Math.abs(giftMultiplier - 5), 1);
+  if (giftMultiplier > (greedActive ? 7 : 5))
+    giftMultiplier -= Math.min(
+      Math.abs(giftMultiplier - (greedActive ? 7 : 5)),
+      1,
+    );
   grindrailScale -= 0.017;
   if (grindrailScale < 1) grindrailScale = 1;
   wallScale += 0.017;
