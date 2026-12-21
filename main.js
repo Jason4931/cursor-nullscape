@@ -1055,7 +1055,7 @@ const DELUSIONS = [
   },
   {
     name: "Desire",
-    desc: "Gain movement speed and more gift collection range, but gain 2 enemies.",
+    desc: "Gain movement speed and more gift collection range, but gain 4 enemies.",
     activate: () => {
       desireActive = true;
       ENTITY_SPAWN(false);
@@ -1067,7 +1067,7 @@ const DELUSIONS = [
   },
   {
     name: "Greed",
-    desc: "Increases Altar of Purgatory's additive Golden Gift yield increases by +1x, Increases Gift Multiplier max cap to 7x, but Altar of Purgatory spawn more enemies and prefers higher leveled enemies.",
+    desc: "Increases Altar of Purgatory's additive Gift Multiplier by +1x, Increases Gift Multiplier max cap to 7x, but Altar of Purgatory spawn more enemies and prefers higher leveled enemies.",
     activate: () => {
       greedActive = true;
       registerEntitySpawn("Greed", "./ASSET/Misc/Greed.png");
