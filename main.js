@@ -25,6 +25,7 @@ window.addEventListener("error", (e) => {
 
 import {
   AllPatterns,
+  GiftPatterns,
   PATTERNS,
   TILE_SIZE,
   changePatterns,
@@ -387,6 +388,9 @@ export let ultrafastmode = false;
 let abilityCooldown = 0;
 let parried = false;
 let soundParry = false;
+let basicEnemiesSpawn = 0;
+let assuranceActive = false;
+let assuranceLastRandomAt = 0;
 let corrosionActive = false;
 let desireActive = false;
 let greedActive = false;
@@ -1045,6 +1049,16 @@ const ENTITY_POOL = [
   },
 ];
 const DELUSIONS = [
+  {
+    name: "Assurance",
+    desc: "Next 9 enemies spawned are basic enemies upon picking, but gain the ??? enemy every 8th level.",
+    activate: () => {
+      assuranceActive = true;
+      assuranceLastRandomAt = 0;
+      basicEnemiesSpawn += 9;
+      registerEntitySpawn("Assurance", "./ASSET/Misc/Assurance.png");
+    },
+  },
   {
     name: "Corrosion",
     desc: "Fanny Pack tiles are worth 4x more and spawn more often, but the Gift Multiplier is reduced by -0.25x.",
@@ -1833,6 +1847,11 @@ const altars = [
     // spawn: spawnAltarCurse,
   },
   {
+    name: "reroll",
+    activate: () => activateReroll(),
+    // spawn: spawnAltarReroll,
+  },
+  {
     name: "purification",
     activate: () => activatePurification(),
     spawn: spawnAltarPurification,
@@ -2103,6 +2122,14 @@ function applyCommand() {
   }
   if (input === "differpick") {
     differPickBias = 100;
+    topLeftInput.value = "";
+  }
+  if (input === "basicenemies") {
+    if (basicEnemiesSpawn <= 10) {
+      basicEnemiesSpawn = 1000;
+    } else {
+      basicEnemiesSpawn = 0;
+    }
     topLeftInput.value = "";
   }
   if (input === "spectate") {
@@ -3723,6 +3750,41 @@ function ENTITY_SPAWN(
     spawnPylons(entityHost);
   }
 
+  while (
+    assuranceActive &&
+    collectedCount >= assuranceLastRandomAt + 800
+  ) {
+    const randomEntity = ENTITY_POOL.filter(
+      (entity) => entity.name === "Random" && entity.start <= collectedCount,
+    );
+    const randomPick =
+      randomEntity[(Math.random() * randomEntity.length) | 0];
+    const randUnlocked = chaosMode
+      ? ENTITY_POOL.filter((entity) => {
+          if (entity.name === "Celestial" || entity.name === "Catalyst")
+            return false;
+          if (entity.name === "Random" || entity.curseType) return false;
+          return true;
+        })
+      : ENTITY_POOL.filter((entity) => {
+          if (entity.chaosOnly || entity.name === "Random") return false;
+          if (collectedCount < entity.start) return false;
+          if (entity.unstackable && spawnedUnstackables.has(entity.name))
+            return false;
+          return true;
+        });
+    if (randomPick && randUnlocked.length > 0) {
+      const randomEnemy =
+        randUnlocked[(Math.random() * randUnlocked.length) | 0];
+      const unregister = randomEnemy.spawn();
+      if (typeof unregister === "function") {
+        trackHighestEntity(unregister, randomPick.start, randomPick.name);
+      }
+      registerEntitySpawn(randomPick.name, randomPick.src);
+    }
+    assuranceLastRandomAt += 800;
+  }
+
   if (!temp) {
     const spawnIntervalReached =
       (!hardMode &&
@@ -3865,7 +3927,8 @@ function ENTITY_SPAWN(
           if (exceptEntity && e.name === exceptEntity) return false;
           return true;
         });
-  if (unlocked.length == 0) {
+  if (unlocked.length == 0 || basicEnemiesSpawn > 0) {
+    basicEnemiesSpawn -= Math.max(0, basicEnemiesSpawn - 1);
     unlocked = ENTITY_POOL.filter((e) => {
       if (e.chaosOnly) return false;
       if (e.start != 0) return false;
@@ -4177,6 +4240,9 @@ export function activateCurses() {
   lastAltar = "Curses";
   giftMultiplier += 0.5;
   ENTITY_SPAWN(true);
+}
+export function activateReroll() {
+  basicEnemiesSpawn++;
 }
 export function activateChaos() {
   if (!chaosEncountered) localStorage.setItem("unlock-msg", "Chaos Mode");
@@ -4668,10 +4734,12 @@ function canPlaceSuper(sx, sy, pattern) {
   return true;
 }
 
-function placeSuper(sx, sy, pattern) {
+function placeSuper(sx, sy, pattern, fannyPackEligible = false) {
   const isFannyPackPattern =
-    (fannyPackUnlocked && Math.random() < (corrosionActive ? 0.05 : 0.025)) ||
-    fannyPackBuff;
+    fannyPackEligible &&
+    ((fannyPackUnlocked &&
+      Math.random() < (corrosionActive ? 0.05 : 0.025)) ||
+      fannyPackBuff);
   const ph = pattern.length;
   const pw = pattern[0].length;
   let isHighrise = false;
@@ -4757,7 +4825,7 @@ function placeSuper(sx, sy, pattern) {
           passageGoldPattern: passageGoldPattern > 0,
           fannyPackTile:
             isFannyPackPattern &&
-            ![21, 22, 25, 29, 51, 52, 54, 55, 56, 58, 59].includes(
+            ![21, 22, 25, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 41, 42, 51, 52, 54, 55, 56, 58, 59, 71, 72, 73, 74, 75, 76, 77, 78, 79].includes(
               pattern[y][x],
             ),
           diorite: pattern[y][x] === 10 || pattern[y][x] === 14,
@@ -7362,7 +7430,12 @@ function updateCamera() {
         if (regenLeft <= 0) break;
         const chosen = choosePattern(pool, slot.sx, slot.sy);
         if (chosen) {
-          placeSuper(slot.sx, slot.sy, chosen.pattern);
+          placeSuper(
+            slot.sx,
+            slot.sy,
+            chosen.pattern,
+            GiftPatterns.includes(chosen.base),
+          );
           markPatternUsed(chosen.base);
           regenLeft--;
         }

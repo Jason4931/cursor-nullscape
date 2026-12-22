@@ -1,10 +1,10 @@
 v bell
 v baby
 v husk
-x ouroboros {Stub}
+{Stub} x ouroboros
 v icbm
 v mart
-v red mart
+{Stub} v red mart
 v water planet
 v springer
 v flesh
@@ -19,7 +19,7 @@ v sigil
 v voidbreaker
 v voidbound guardian
 v scrapmaw
-x voidbound icbm {Stub}
+{Stub} x voidbound icbm
 v random
 v void implosion
 v oblivion
@@ -43,24 +43,24 @@ v terminus gaze
 curses
 v Mart slide
 v Shotgun
-v Blueprint cross beams
-v Ballet
-v Bombard
+{Stub} v Blueprint cross beams
+{Stub} v Ballet
+{Stub} v Bombard
 v Lost embers
-v Redacted
+{Stub} v Redacted
 v Rebirth
 v Fast springer
 v Spreadshot
 divine curses
 v They're here
 v Water pad
-v Aura
+{Stub} v Aura
 v Bloody Bell
 v Nuclear bomb
 v Legion
 v Three Sixteenths
 v Accurate Bell
-v Don't touch me
+{Stub} v Don't touch me
 v Muted
 
 v cascade
@@ -70,13 +70,13 @@ x frame (need sprite)
 
 v hazard
 v seamine
-v jumppad
+{Stub} v jumppad
 v triaorb
-v grindrail
+{Stub} v grindrail
 v beacon
 v pylons
-v reality collapse
-x star mart {Stub}
+{Stub} v reality collapse
+{Stub} x star mart
 v medal
 v celestial intro
 v celestial outro
@@ -85,21 +85,21 @@ v catalyst
 v celestial
 
 v altarChance [gamble]
-v altarChaos [1 chaos enemy, +1 yield]
+{Stub} v altarChaos [1 chaos enemy, +1 yield]
 v AltarEcho [echo altars]
-v AltarPassage [15 passage tiles]
+{Stub} v AltarPassage [15 passage tiles]
 v AltarProtection [1 shield, -1000 gift]
 v AltarPurgatory [5 temp enemy, +2 yield]
-x AltarCurses [1 temp enemy, +0.5 yield] {Stub}
-x AltarReroll [next spawned is basic enemy] {Stub}
-x AltarWishes [wish altars] {Stub}
+{Stub} x AltarCurses [1 temp enemy, +0.5 yield]
+{Stub} x AltarReroll [next spawned is basic enemy]
+{Stub} x AltarWishes [wish altars]
 v AltarPurification [exchange 1 enemy, -{enemystart} gift]
-x AltarDuality [grants hope, useable once] {Stub}
-x AltarPerfection [3 temp enemy, +1000 gift] {Stub}
+{Stub} x AltarDuality [grants hope, useable once]
+{Stub} x AltarPerfection [3 temp enemy, +1000 gift]
 
-x Assurance [next 9 spawned is basic enemy, spawn Random/??? every 8 level]
+{Stub} v Assurance [next 9 spawned is basic enemy, spawn Random/??? every 8 level]
 v Corrosion [Fanny Pack patterns are worth 4x and spawn more, -0.25x Gift Multiplier permanently]
-v Desire [boost movement and gift collection range, spawn 4 permanent Enemy]
-v Greed [+1 Gift Multiplier for every Purgatory, max cap 7x, Purgatory prefers higher enemies and spawns 7]
-v Hope [extra life upon death, takes 50% of current Gifts and cannot be wished]
-v Perseverance [Medal gives 2x gift & no speed boost, temporary Enemies lasts 1.5 mins]
+{Stub} v Desire [boost movement and gift collection range, spawn 4 permanent Enemy]
+{Stub} v Greed [+1 Gift Multiplier for every Purgatory, max cap 7x, Purgatory prefers higher enemies and spawns 7]
+{Stub} v Hope [extra life upon death, takes 50% of current Gifts and cannot be wished]
+{Stub} v Perseverance [Medal gives 2x gift & no speed boost, temporary Enemies lasts 1.5 mins]

@@ -4263,6 +4263,19 @@ RawGardenPatterns = withHorizontalFlips(RawGardenPatterns);
 RawIcePatterns = withHorizontalFlips(RawIcePatterns);
 RawFinalPatterns = withHorizontalFlips(RawFinalPatterns);
 RawPassagePatterns = withHorizontalFlips(RawPassagePatterns);
+export const GiftPatterns = RawPatterns.filter(
+  (pattern) =>
+    pattern.some((row) => row.some((tile) => [2, 3, 5, 9, 12, 15].includes(tile))) &&
+    !pattern.some((row) =>
+      row.some(
+        (tile) =>
+          (tile >= 21 && tile <= 29) ||
+          (tile >= 31 && tile <= 42) ||
+          (tile >= 51 && tile <= 59) ||
+          (tile >= 71 && tile <= 79),
+      ),
+    ),
+);
 
 const WeightedPatterns = [];
 for (const pattern of RawPatterns) {
