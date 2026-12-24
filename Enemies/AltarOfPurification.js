@@ -7,6 +7,7 @@ import {
   collectedCount,
   onCelestial,
   playSound,
+  altarWishCount,
 } from "../main.js";
 
 import { createAssetReady } from "./assetReady.js";
@@ -229,12 +230,16 @@ export function setup(host, hardMode) {
       ctx.textBaseline = "middle";
       ctx.fillStyle = "#fff";
       ctx.strokeText(
-        `Payment: ${state.result[2]} Gift. Removed ${state.result[0]}. Gained ${state.result[1]}.`,
+        state.result[3]
+          ? `No Downsides. Removed ${state.result[0]}. (${altarWishCount} Wishes left)`
+          : `Payment: ${state.result[2]} Gift. Removed ${state.result[0]}. Gained ${state.result[1]}.`,
         boxX + screenW * 0.25,
         boxY + boxHeight / 2 + 20,
       );
       ctx.fillText(
-        `Payment: ${state.result[2]} Gift. Removed ${state.result[0]}. Gained ${state.result[1]}.`,
+        state.result[3]
+          ? `No Downsides. Removed ${state.result[0]}. (${altarWishCount} Wishes left)`
+          : `Payment: ${state.result[2]} Gift. Removed ${state.result[0]}. Gained ${state.result[1]}.`,
         boxX + screenW * 0.25,
         boxY + boxHeight / 2 + 20,
       );
@@ -243,7 +248,11 @@ export function setup(host, hardMode) {
     ctx.restore();
   }
 
-  const unregister = host.register({ update, draw, name: "AltarOfPurification" });
+  const unregister = host.register({
+    update,
+    draw,
+    name: "AltarOfPurification",
+  });
 
   return () => {
     entityCanvas2.removeEventListener("click", onClick);

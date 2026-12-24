@@ -7,6 +7,7 @@ import {
   collectedCount,
   onCelestial,
   playSound,
+  altarWishCount,
 } from "../main.js";
 
 import { createAssetReady } from "./assetReady.js";
@@ -59,6 +60,7 @@ export function setup(host, hardMode) {
     10: "Oops, all Flesh!",
     11: "-0.25x Gift Multiplier",
     12: "Oh The Symphony (1 instrument)",
+    100: "No Downsides",
   };
   const RESULT_TEXT_HIGH = {
     0: "No Tripmines For 1 Minute",
@@ -74,6 +76,7 @@ export function setup(host, hardMode) {
     10: "Oops, all Flesh!",
     11: "-0.5x Gift Multiplier",
     12: "Oh The Symphony (2 instruments)",
+    100: "No Downsides",
   };
   const RESULT_TEXT_TWEAK = {
     0: null,
@@ -89,6 +92,7 @@ export function setup(host, hardMode) {
     10: "Oops, all Flesh!",
     11: "-0.25x Gift Multiplier",
     12: "Oh The Symphony (1 instrument)",
+    100: "No Downsides",
   };
 
   const pos = pickRandomPlaced4or5(1000);
@@ -282,8 +286,17 @@ export function setup(host, hardMode) {
         if (text.includes("{}")) {
           text = text.replace("{}", state.resultDet);
         }
-        ctx.strokeText(text, boxX + screenW * 0.25, boxY + boxHeight / 2 + 20);
-        ctx.fillText(text, boxX + screenW * 0.25, boxY + boxHeight / 2 + 20);
+        let wished = text.includes("No Downsides");
+        ctx.strokeText(
+          `${text}${wished ? ` (${altarWishCount} Wishes left)` : ""}`,
+          boxX + screenW * 0.25,
+          boxY + boxHeight / 2 + 20,
+        );
+        ctx.fillText(
+          `${text}${wished ? ` (${altarWishCount} Wishes left)` : ""}`,
+          boxX + screenW * 0.25,
+          boxY + boxHeight / 2 + 20,
+        );
       } else {
         let text1 = RESULT_TEXT_TWEAK[state.result];
         let text2 = RESULT_TEXT_TWEAK[state.resultTweak];
@@ -293,13 +306,14 @@ export function setup(host, hardMode) {
         if (text2.includes("{}")) {
           text2 = text2.replace("{}", state.resultDetTweak);
         }
+        let wished = text2.includes("No Downsides");
         ctx.strokeText(
-          `${text1} and ${text2}`,
+          `${text1} and ${text2}${wished ? ` (${altarWishCount} Wishes left)` : ""}`,
           boxX + screenW * 0.25,
           boxY + boxHeight / 2 + 20,
         );
         ctx.fillText(
-          `${text1} and ${text2}`,
+          `${text1} and ${text2}${wished ? ` (${altarWishCount} Wishes left)` : ""}`,
           boxX + screenW * 0.25,
           boxY + boxHeight / 2 + 20,
         );

@@ -7,6 +7,7 @@ import {
   collectedCount,
   onCelestial,
   playSound,
+  altarWishCount,
 } from "../main.js";
 
 import { createAssetReady } from "./assetReady.js";
@@ -29,6 +30,7 @@ export function setup(host, hardMode) {
     flashTimer: 0,
     resultTimer: 0,
     arrowOpacity: 1,
+    wished: false,
   };
 
   const pos = pickRandomPlaced4or5(1000);
@@ -65,8 +67,8 @@ export function setup(host, hardMode) {
       my <= state.y + state.size * 0.025
     ) {
       const result = activateProtection();
-
-      if (result) {
+      if (result[0]) {
+        state.wished = result[1];
         playSound("./ASSET/Sound/Global/Main_Altar_sfx.ogg");
         teleport();
         state.resultTimer = 4;
@@ -223,12 +225,16 @@ export function setup(host, hardMode) {
       ctx.textBaseline = "middle";
       ctx.fillStyle = "#fff";
       ctx.strokeText(
-        `-1000 Gifts in exchange for Shield.`,
+        state.wished
+          ? `No Downsides. Gained Shield. (${altarWishCount} Wishes left)`
+          : `-1000 Gifts in exchange for Shield.`,
         boxX + screenW * 0.25,
         boxY + boxHeight / 2 + 20,
       );
       ctx.fillText(
-        `-1000 Gifts in exchange for Shield.`,
+        state.wished
+          ? `No Downsides. Gained Shield. (${altarWishCount} Wishes left)`
+          : `-1000 Gifts in exchange for Shield.`,
         boxX + screenW * 0.25,
         boxY + boxHeight / 2 + 20,
       );

@@ -7,6 +7,7 @@ import {
   collectedCount,
   onCelestial,
   playSound,
+  altarWishCount,
 } from "../main.js";
 
 import { createAssetReady } from "./assetReady.js";
@@ -28,6 +29,7 @@ export function setup(host, hardMode) {
     nextDelay: 39 + Math.random(),
     resultTimer: 0,
     arrowOpacity: 1,
+    wished: false,
   };
 
   const pos = pickRandomPlaced4or5(1000);
@@ -63,7 +65,7 @@ export function setup(host, hardMode) {
       my >= top &&
       my <= state.y + state.size * 0.05
     ) {
-      activateChaos();
+      state.wished = activateChaos();
       playSound("./ASSET/Sound/Global/ChaosAltar_Active.ogg");
       state.resultTimer = 4;
       teleport();
@@ -189,12 +191,16 @@ export function setup(host, hardMode) {
       ctx.textBaseline = "middle";
       ctx.fillStyle = "#fff";
       ctx.strokeText(
-        `You feel uneasy...`,
+        state.wished
+          ? `No Downsides. (${altarWishCount} Wishes left)`
+          : `You feel uneasy...`,
         boxX + screenW * 0.25,
         boxY + boxHeight / 2 + 20,
       );
       ctx.fillText(
-        `You feel uneasy...`,
+        state.wished
+          ? `No Downsides. (${altarWishCount} Wishes left)`
+          : `You feel uneasy...`,
         boxX + screenW * 0.25,
         boxY + boxHeight / 2 + 20,
       );
