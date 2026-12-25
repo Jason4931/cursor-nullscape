@@ -47,7 +47,7 @@ export function setup(host) {
 
     lightningAlpha: 0,
     lightningPath: null,
-
+    lightningTriangles: [],
     lightningCameraX: null,
     lightningCameraY: null,
 
@@ -124,7 +124,7 @@ export function setup(host) {
     return Infinity;
   }
 
-  function getRayDistanceToViewport(
+  function getRayExitDistanceToViewport(
     originX,
     originY,
     dx,
@@ -134,26 +134,35 @@ export function setup(host) {
     right,
     bottom,
   ) {
-    let distance = Infinity;
+    let tMin = -Infinity;
+    let tMax = Infinity;
 
-    if (dx > 0) {
-      distance = Math.min(distance, (right - originX) / dx);
-    } else if (dx < 0) {
-      distance = Math.min(distance, (left - originX) / dx);
+    if (Math.abs(dx) < 0.000001) {
+      if (originX < left || originX > right) return null;
+    } else {
+      const tx1 = (left - originX) / dx;
+      const tx2 = (right - originX) / dx;
+      tMin = Math.max(tMin, Math.min(tx1, tx2));
+      tMax = Math.min(tMax, Math.max(tx1, tx2));
     }
 
-    if (dy > 0) {
-      distance = Math.min(distance, (bottom - originY) / dy);
-    } else if (dy < 0) {
-      distance = Math.min(distance, (top - originY) / dy);
+    if (Math.abs(dy) < 0.000001) {
+      if (originY < top || originY > bottom) return null;
+    } else {
+      const ty1 = (top - originY) / dy;
+      const ty2 = (bottom - originY) / dy;
+      tMin = Math.max(tMin, Math.min(ty1, ty2));
+      tMax = Math.min(tMax, Math.max(ty1, ty2));
     }
 
-    return distance;
+    if (tMax < 0 || tMin > tMax) return null;
+    return Math.max(0, tMax);
   }
 
   function buildLightningPath() {
     if (!state.star) {
       state.lightningPath = null;
+      state.lightningTriangles = [];
       return;
     }
 
@@ -168,6 +177,7 @@ export function setup(host) {
     const starY = state.star.y;
 
     const path = new Path2D();
+    const triangles = [];
 
     const rayCount = 360;
 
@@ -182,7 +192,7 @@ export function setup(host) {
       const nextDx = Math.cos(nextAngle);
       const nextDy = Math.sin(nextAngle);
 
-      let distance = getRayDistanceToViewport(
+      let distance = getRayExitDistanceToViewport(
         starX,
         starY,
         dx,
@@ -192,8 +202,7 @@ export function setup(host) {
         right,
         bottom,
       );
-
-      let nextDistance = getRayDistanceToViewport(
+      let nextDistance = getRayExitDistanceToViewport(
         starX,
         starY,
         nextDx,
@@ -203,6 +212,7 @@ export function setup(host) {
         right,
         bottom,
       );
+      if (distance === null || nextDistance === null) continue;
 
       for (const pillar of state.pillars) {
         const half = state.pillarSize / 2;
@@ -246,14 +256,16 @@ export function setup(host) {
         }
       }
 
+      if (!Number.isFinite(distance) || !Number.isFinite(nextDistance)) {
+        continue;
+      }
+
       const x1 = starX + dx * distance;
-
       const y1 = starY + dy * distance;
-
       const x2 = starX + nextDx * nextDistance;
-
       const y2 = starY + nextDy * nextDistance;
 
+      triangles.push([starX, starY, x1, y1, x2, y2]);
       path.moveTo(starX, starY);
       path.lineTo(x1, y1);
       path.lineTo(x2, y2);
@@ -261,7 +273,7 @@ export function setup(host) {
     }
 
     state.lightningPath = path;
-
+    state.lightningTriangles = triangles;
     state.lightningCameraX = camera.x;
     state.lightningCameraY = camera.y;
   }
@@ -279,16 +291,21 @@ export function setup(host) {
     }
   }
 
-  function isPlayerInLightning() {
-    if (!state.lightningPath) {
-      return false;
-    }
+  function isPointInTriangle(px, py, triangle) {
+    const [ax, ay, bx, by, cx, cy] = triangle;
+    const d1 = (px - bx) * (ay - by) - (ax - bx) * (py - by);
+    const d2 = (px - cx) * (by - cy) - (bx - cx) * (py - cy);
+    const d3 = (px - ax) * (cy - ay) - (cx - ax) * (py - ay);
+    const hasNegative = d1 < 0 || d2 < 0 || d3 < 0;
+    const hasPositive = d1 > 0 || d2 > 0 || d3 > 0;
+    return !(hasNegative && hasPositive);
+  }
 
-    return state.lightningContext.isPointInPath(
-      state.lightningPath,
-      mouse.x,
-      mouse.y,
+  function isPlayerInLightning() {
+    const hit = state.lightningTriangles.some((triangle) =>
+      isPointInTriangle(mouse.x, mouse.y, triangle),
     );
+    return hit;
   }
 
   function spawnAttack() {
@@ -431,9 +448,8 @@ export function setup(host) {
         state.lightningEndAlpha * easeIn(lightningProgress, 5);
 
       if (state.timer >= state.lightningChargeDuration) {
-        if (isPlayerInLightning()) {
-          death("TerminusGaze");
-        }
+        const hit = isPlayerInLightning();
+        if (hit) death("TerminusGaze");
 
         state.phase = "impact";
         state.timer = 0;

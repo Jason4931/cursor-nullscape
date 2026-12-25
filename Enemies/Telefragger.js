@@ -270,35 +270,29 @@ export function setup(host, casualMode, hardMode, deafMode) {
       deafMode &&
       !mutedActive[0]
     ) {
-      const t = 1 - state.teleportTimer;
-
-      const cx = Math.round(mouse.x);
-      const cy = Math.round(mouse.y);
-
-      const angle = Math.atan2(-state.predDirY, -state.predDirX) + Math.PI;
-
-      const outerR = Math.round(40 + t * 12);
-      const thickness = 6;
-      const innerR = outerR - thickness;
-
-      const a0 = -Math.PI * 0.175;
-      const a1 = Math.PI * 0.175;
+      const centerX = Math.round(mouse.x);
+      const centerY = Math.round(mouse.y);
+      const spikeCount = 6 + Math.floor(Math.random() * 7);
+      const innerRadius = 0;
+      const outerRadius = 20;
 
       ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(angle);
+      ctx.translate(centerX, centerY);
+      ctx.fillStyle = "#fff";
 
-      ctx.globalAlpha = 0.3 + t * 0.5;
-      const redness = Math.floor(Math.random() * 128) + 128;
-      ctx.fillStyle = `rgb(255,${redness},${redness})`;
-
-      ctx.beginPath();
-
-      ctx.arc(0, 0, outerR, a0, a1, false);
-      ctx.arc(0, 0, innerR, a1, a0, true);
-
-      ctx.closePath();
-      ctx.fill();
+      const rot = Math.random();
+      for (let i = 0; i < spikeCount; i++) {
+        const angle = (i / spikeCount) * Math.PI * 2 + rot;
+        ctx.save();
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.moveTo(innerRadius, -1);
+        ctx.lineTo(innerRadius, 1);
+        ctx.lineTo(outerRadius, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
 
       ctx.restore();
     }

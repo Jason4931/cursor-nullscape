@@ -210,25 +210,47 @@ export function setup(host, hardMode) {
       size,
     );
 
-    if (state.arrowOpacity > 0) {
-      const dx = state.x - mouse.x;
-      const dy = state.y - mouse.y;
-      const angle = Math.atan2(dy, dx);
+    const camera = getCameraPos();
+    const screenLeft = camera.x;
+    const screenTop = camera.y;
+    const screenRight = screenLeft + entityCanvas2.width;
+    const screenBottom = screenTop + entityCanvas2.height;
+    const altarLeft = state.x - size * 0.15;
+    const altarRight = state.x + size * 0.15;
+    const altarTop = state.y - size;
+    const altarBottom = state.y;
+    const offscreen =
+      altarRight < screenLeft ||
+      altarLeft > screenRight ||
+      altarBottom < screenTop ||
+      altarTop > screenBottom;
 
-      const offset = 30;
-      const ax = mouse.x + Math.cos(angle) * offset;
-      const ay = mouse.y + Math.sin(angle) * offset;
+    if (offscreen) {
+      const centerX = screenLeft + entityCanvas2.width / 2;
+      const centerY = screenTop + entityCanvas2.height / 2;
+      const dx = state.x - centerX;
+      const dy = state.y - centerY;
+      const scale = Math.min(
+        (entityCanvas2.width / 2 - 48) / Math.abs(dx || 0.000001),
+        (entityCanvas2.height / 2 - 48) / Math.abs(dy || 0.000001),
+      );
+      const markerX = centerX + dx * scale;
+      const markerY = centerY + dy * scale;
+      const radius = 18;
 
       ctx.save();
-      ctx.translate(ax, ay);
-      ctx.rotate(angle);
-      ctx.scale(1.5, 1);
-      ctx.fillStyle = "white";
-      ctx.globalAlpha = state.arrowOpacity;
-      ctx.font = "Bold 30px Arial";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("🡒", 0, 0);
+      ctx.globalAlpha = state.opacity;
+      ctx.beginPath();
+      ctx.moveTo(markerX, markerY - radius);
+      ctx.lineTo(markerX + radius, markerY);
+      ctx.lineTo(markerX, markerY + radius);
+      ctx.lineTo(markerX - radius, markerY);
+      ctx.closePath();
+      ctx.fillStyle = "#fff";
+      ctx.strokeStyle = "#000";
+      ctx.lineWidth = 3;
+      ctx.fill();
+      ctx.stroke();
       ctx.restore();
     }
 

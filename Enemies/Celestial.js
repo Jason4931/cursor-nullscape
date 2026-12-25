@@ -1308,6 +1308,7 @@ export function setup(
     enemyTransition: "none",
     enemyTransitionT: 0,
     enemyTrail: [],
+    enemyOffscreen: false,
 
     shakeX: 0,
     shakeY: 0,
@@ -1659,7 +1660,7 @@ export function setup(
     const fade = b.t >= 4.75 ? Math.max(0, (5 - b.t) * 4) : 1;
     ctx.save();
     ctx.rotate(Math.atan2(b.dirY, b.dirX));
-    ctx.globalAlpha = 0.25 * fade;
+    ctx.globalAlpha = 0.1 * fade;
     const gradient = ctx.createLinearGradient(
       -50,
       0,
@@ -1694,7 +1695,7 @@ export function setup(
       ctx.rotate(Math.atan2(b.dirY, b.dirX) + Math.PI / 2);
       ctx.translate(-3 * pointing * scale, offset * scale);
       ctx.scale(scale, scale);
-      ctx.globalAlpha = 0.25 * fade;
+      ctx.globalAlpha = 0.1 * fade;
       ctx.strokeStyle = "white";
       ctx.lineWidth = 1.5 * scale;
       ctx.lineCap = "butt";
@@ -23197,26 +23198,62 @@ export function setup(
     }
     state.enemy = state.layers[Math.max(0, state.layer - 1)];
 
+    const cam = getCameraPos();
+    const screenWidth = window.innerWidth;
+    const screenHeight = window.innerHeight;
+    state.enemyOffscreen =
+      (state.enemyX < cam.x ||
+        state.enemyX > cam.x + screenWidth ||
+        state.enemyY < cam.y ||
+        state.enemyY > cam.y + screenHeight) &&
+      state.enemyX != -1000 &&
+      state.enemyY != -1000;
+    const trailPosition = (spread) => {
+      const x = state.enemyX + (Math.random() - 0.5) * spread;
+      const y = state.enemyY + (Math.random() - 0.5) * spread;
+      if (!state.enemyOffscreen) return { x, y };
+
+      const centerX = cam.x + screenWidth / 2;
+      const centerY = cam.y + screenHeight / 2;
+      const dx = state.enemyX - centerX;
+      const dy = state.enemyY - centerY;
+      const edgeScale = Math.min(
+        (screenWidth / 2 - 24) / Math.abs(dx || 0.000001),
+        (screenHeight / 2 - 24) / Math.abs(dy || 0.000001),
+      );
+      const edgeX = centerX + dx * edgeScale;
+      const edgeY = centerY + dy * edgeScale;
+      const jitter = (Math.random() - 0.5) * spread;
+
+      if (Math.abs(dx) / screenWidth > Math.abs(dy) / screenHeight) {
+        return { x: edgeX, y: edgeY + jitter };
+      }
+      return { x: edgeX + jitter, y: edgeY };
+    };
+
+    const closeTrail = trailPosition(300);
     state.enemyTrail.push({
-      x: state.enemyX + (Math.random() - 0.5) * 300,
-      y: state.enemyY + (Math.random() - 0.5) * 300,
+      x: closeTrail.x,
+      y: closeTrail.y,
       r: 100,
-      speed: 1,
+      speed: 1 * (state.enemyOffscreen ? 2 : 1),
     });
+    const farTrail = trailPosition(1500);
     state.enemyTrail.push({
-      x: state.enemyX + (Math.random() - 0.5) * 1500,
-      y: state.enemyY + (Math.random() - 0.5) * 1500,
+      x: farTrail.x,
+      y: farTrail.y,
       r: 50,
-      speed: 4,
+      speed: 4 * (state.enemyOffscreen ? 2 : 1),
     });
     if (state.scream) {
       shakeScreen();
       for (let i = 0; i < 3; i++) {
+        const screamTrail = trailPosition(1500);
         state.enemyTrail.push({
-          x: state.enemyX + (Math.random() - 0.5) * 1500,
-          y: state.enemyY + (Math.random() - 0.5) * 1500,
+          x: screamTrail.x,
+          y: screamTrail.y,
           r: 100,
-          speed: 4,
+          speed: 4 * (state.enemyOffscreen ? 2 : 1),
         });
       }
     }
@@ -23389,57 +23426,10 @@ export function setup(
     ctx.save();
     ctx.globalAlpha = state.opacity;
 
-    if (
-      Number.isFinite(state.enemyX) &&
-      Number.isFinite(state.enemyY) &&
-      !(state.enemyX === -1000 && state.enemyY === -1000)
-    ) {
-      const cam = getCameraPos();
-      const width = window.innerWidth;
-      const height = window.innerHeight;
-      const onScreen =
-        state.enemyX > cam.x &&
-        state.enemyX < cam.x + width &&
-        state.enemyY > cam.y &&
-        state.enemyY < cam.y + height;
-      if (!onScreen) {
-        const centerX = cam.x + width / 2;
-        const centerY = cam.y + height / 2;
-        let dx = state.enemyX - centerX;
-        let dy = state.enemyY - centerY;
-        if (Math.hypot(dx, dy) < 0.001) {
-          dx = 1;
-          dy = 0;
-        }
-        const margin = 48;
-        const scaleX =
-          Math.abs(dx) > 0 ? (width / 2 - margin) / Math.abs(dx) : Infinity;
-        const scaleY =
-          Math.abs(dy) > 0 ? (height / 2 - margin) / Math.abs(dy) : Infinity;
-        const scale = Math.min(scaleX, scaleY);
-        const arrowX = centerX + dx * scale;
-        const arrowY = centerY + dy * scale;
-        ctx.save();
-        ctx.translate(arrowX, arrowY);
-        ctx.rotate(Math.atan2(dy, dx));
-        ctx.scale(2, 2);
-        ctx.strokeStyle = "#ff00cc";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(-10, 0);
-        ctx.lineTo(10, 0);
-        ctx.moveTo(2, -5);
-        ctx.lineTo(10, 0);
-        ctx.lineTo(2, 5);
-        ctx.stroke();
-        ctx.restore();
-      }
-    }
-
     if (state.enemyTransition == "none" && !state.scream)
       state.currentPattern.draw(ctx);
 
-    if (celestialDevOnly && !uldm) {
+    if ((celestialDevOnly && !uldm) || state.enemyOffscreen) {
       for (const t of state.enemyTrail) {
         ctx.save();
         ctx.translate(t.x, t.y);

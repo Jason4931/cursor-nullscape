@@ -1,8 +1,12 @@
 import { getAsset, preloadAssets, cancelPreloadAssets } from "./assets.js";
 const introScreen = document.getElementById("intro-screen");
 const skipLoading = document.getElementById("skip-loading");
+let blockSkip = false;
 introScreen.addEventListener("click", () => {
-  skipLoading.style.display = "block";
+  if (!blockSkip) {
+    skipLoading.style.display = "block";
+    blockSkip = true;
+  }
 });
 skipLoading.addEventListener("click", (e) => {
   e.stopPropagation();
@@ -1987,10 +1991,13 @@ function applyCommand() {
       } else if (input.toLowerCase().startsWith("altar")) {
         const name = input.slice(5).trim().toLowerCase();
         if (!name) {
-          altars.forEach((altar) => altar.spawn(entityHost, hardMode));
+          altars.forEach((altar) => {
+            if (typeof altar.spawn === "function")
+              altar.spawn(entityHost, hardMode);
+          });
         } else {
           const altar = altars.find((a) => a.name === name);
-          if (altar) {
+          if (altar && altar.spawn) {
             altar.spawn(entityHost, hardMode);
           }
         }
@@ -5868,9 +5875,14 @@ function drawGrid() {
             x: t.x + TILE * (0.4 + randomAt(gridX, gridY, 3) * 0.2),
             y: t.y + TILE * (0.4 + randomAt(gridX, gridY, 4) * 0.2),
           };
-          ctx.fillStyle = t.fannyPackCleared ? "#444" : "#ffd52a";
-          ctx.fillRect(t.x, t.y, TILE, TILE);
-          ctx.strokeStyle = t.fannyPackCleared ? "#333" : "#efc51a";
+          ctx.fillStyle = t.fannyPackCleared ? "#444" : "#ee0";
+          ctx.fillRect(
+            t.x - TILE * 0.05,
+            t.y - TILE * 0.05,
+            TILE * 1.1,
+            TILE * 1.1,
+          );
+          ctx.strokeStyle = t.fannyPackCleared ? "#333" : "#dd0";
           ctx.lineWidth = Math.max(1, TILE * 0.045);
           ctx.lineJoin = "round";
           ctx.beginPath();

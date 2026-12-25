@@ -136,11 +136,30 @@ const pattern = rawpattern.map((row, y) =>
 );
 let pylonDone = 0;
 export function setup(host) {
+  const INDICATOR_PARTICLE_COUNT = 30;
+  const INDICATOR_LOOP_DURATION = 1;
+  const INDICATOR_TRAVEL_DISTANCE = 200;
+  const INDICATOR_OPACITY = 1;
+  const INDICATOR_LINE_LENGTH = 20;
+  const INDICATOR_LINE_WIDTH = 4;
   const state = {
     opacity: 1,
     pylons: [],
     generated: false,
     charging: false,
+    indicatorTime: 0,
+    indicatorParticles: Array.from(
+      { length: INDICATOR_PARTICLE_COUNT },
+      (_, index) => ({
+        index,
+        cycle: -1,
+        startX: 0,
+        startY: 0,
+        x: 0,
+        y: 0,
+        angle: 0,
+      }),
+    ),
   };
 
   function update(dt) {
@@ -311,6 +330,33 @@ export function setup(host) {
       }
     }
     s.nearest = nearest;
+    s.indicatorTime += dt;
+    if (s.nearest) {
+      const targetAngle = Math.atan2(
+        s.nearest.y - mouse.y,
+        s.nearest.x - mouse.x,
+      );
+      for (const particle of s.indicatorParticles) {
+        const particleTime =
+          s.indicatorTime + particle.index / INDICATOR_PARTICLE_COUNT;
+        const cycle = Math.floor(particleTime / INDICATOR_LOOP_DURATION);
+        const progress =
+          (particleTime % INDICATOR_LOOP_DURATION) / INDICATOR_LOOP_DURATION;
+        if (cycle !== particle.cycle) {
+          particle.cycle = cycle;
+          particle.startX = Math.random() * window.innerWidth;
+          particle.startY = Math.random() * window.innerHeight;
+        }
+        particle.angle = targetAngle;
+        particle.x =
+          particle.startX +
+          Math.cos(particle.angle) * INDICATOR_TRAVEL_DISTANCE * progress;
+        particle.y =
+          particle.startY +
+          Math.sin(particle.angle) * INDICATOR_TRAVEL_DISTANCE * progress;
+        particle.alpha = INDICATOR_OPACITY * (1 - progress * progress);
+      }
+    }
   }
 
   function draw(ctx) {
@@ -642,29 +688,28 @@ export function setup(host) {
       }
     }
 
-    const target = s.nearest;
-    if (target && !s.charging) {
-      const dx = target.x - mouse.x;
-      const dy = target.y - mouse.y;
-      const angle = Math.atan2(dy, dx);
-
-      const offset = 40;
-      const ax = mouse.x + Math.cos(angle) * offset;
-      const ay = mouse.y + Math.sin(angle) * offset;
-
+    if (!s.charging) {
       ctx.save();
-      ctx.translate(ax, ay);
-      ctx.rotate(angle);
-
-      ctx.fillStyle = "magenta";
-      ctx.globalAlpha = 1;
-
-      ctx.font = "40px Arial";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-
-      ctx.fillText("🡒", 0, 0);
-
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      for (const particle of s.indicatorParticles) {
+        if (particle.cycle < 0) continue;
+        const particleTime =
+          s.indicatorTime + particle.index / INDICATOR_PARTICLE_COUNT;
+        const progress =
+          (particleTime % INDICATOR_LOOP_DURATION) / INDICATOR_LOOP_DURATION;
+        ctx.save();
+        ctx.globalAlpha = INDICATOR_OPACITY * (1 - progress * progress);
+        ctx.strokeStyle = "#f0f";
+        ctx.lineWidth = INDICATOR_LINE_WIDTH;
+        ctx.beginPath();
+        ctx.moveTo(particle.x, particle.y);
+        ctx.lineTo(
+          particle.x - Math.cos(particle.angle) * INDICATOR_LINE_LENGTH,
+          particle.y - Math.sin(particle.angle) * INDICATOR_LINE_LENGTH,
+        );
+        ctx.stroke();
+        ctx.restore();
+      }
       ctx.restore();
     }
 

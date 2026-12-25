@@ -179,10 +179,7 @@ export function setup(host, hardMode, deafMode) {
 
     const level = Math.min(4, getLevel());
     state.layerspeed += dt;
-    if (
-      state.layerspeed >= 1 / Math.pow(level, 2) ||
-      state.chasing
-    ) {
+    if (state.layerspeed >= 1 / Math.pow(level, 2) || state.chasing) {
       state.layer++;
       if (state.layer > state.layers.length) state.layer = 1;
       state.enemy = state.layers[state.layer - 1];
@@ -347,14 +344,17 @@ export function setup(host, hardMode, deafMode) {
   }
 
   function drawArrow(ctx) {
-    const len = 20;
-    const wing = 20;
+    const len = 10;
 
     ctx.beginPath();
-    ctx.moveTo(0, -len);
-    ctx.lineTo(wing, 0);
+    ctx.moveTo(-len / 3, -len * 2);
+    ctx.lineTo(len / 3, -len * 2);
+    ctx.lineTo(len / 3, -len / 4);
+    ctx.lineTo(len, -len / 4);
     ctx.lineTo(0, len);
-    ctx.lineTo(wing / 2, 0);
+    ctx.lineTo(-len, -len / 4);
+    ctx.lineTo(-len / 3, -len / 4);
+    ctx.lineTo(-len / 3, -len * 2);
     ctx.closePath();
   }
 
@@ -461,7 +461,7 @@ export function setup(host, hardMode, deafMode) {
       const ox = Math.round(mouse.x + Math.cos(state.arrowAngle) * 48);
       const oy = Math.round(mouse.y + Math.sin(state.arrowAngle) * 48);
       ctx.translate(ox, oy);
-      ctx.rotate(state.arrowAngle);
+      ctx.rotate(state.arrowAngle - Math.PI / 2);
       ctx.fillStyle = `rgba(255,0,0,0.9)`;
       drawArrow(ctx);
       ctx.fill();

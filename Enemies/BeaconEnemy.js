@@ -148,7 +148,7 @@ export function setup(host, deafMode) {
     const dy = state.y - mouse.y;
     const ang = Math.atan2(dy, dx);
 
-    const OFFSET = 28;
+    const OFFSET = 48;
 
     ctx.save();
 
@@ -157,14 +157,19 @@ export function setup(host, deafMode) {
       Math.round(mouse.y + Math.sin(ang) * OFFSET),
     );
 
-    ctx.rotate(ang);
+    ctx.rotate(ang - Math.PI / 2);
 
     ctx.fillStyle = "#ffff00";
+    const len = 10;
     ctx.beginPath();
-    ctx.moveTo(10, 0);
-    ctx.lineTo(-10, -6);
-    ctx.lineTo(-5, 0);
-    ctx.lineTo(-10, 6);
+    ctx.moveTo(-len / 3, -len * 2);
+    ctx.lineTo(len / 3, -len * 2);
+    ctx.lineTo(len / 3, -len / 4);
+    ctx.lineTo(len, -len / 4);
+    ctx.lineTo(0, len);
+    ctx.lineTo(-len, -len / 4);
+    ctx.lineTo(-len / 3, -len / 4);
+    ctx.lineTo(-len / 3, -len * 2);
     ctx.closePath();
     ctx.fill();
 
