@@ -192,7 +192,7 @@ export function setup(host, hardMode) {
       ctx.lineTo(markerX, markerY + radius);
       ctx.lineTo(markerX - radius, markerY);
       ctx.closePath();
-      ctx.fillStyle = "lightblue";
+      ctx.fillStyle = "#0ff";
       ctx.strokeStyle = "#000";
       ctx.lineWidth = 3;
       ctx.fill();
