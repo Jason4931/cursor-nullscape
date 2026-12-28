@@ -84,18 +84,18 @@ v celestial outro
 v catalyst
 v celestial
 
-#fff v altarChance [gamble]
+#ff8 v altarChance [gamble]
 #000 {Stub} v altarChaos [1 chaos enemy, +1 yield]
 #80f v AltarEcho [echo altars]
-#f00 {Stub} v AltarPassage [15 passage tiles]
+#800 {Stub} v AltarPassage [15 passage tiles]
 #0ff v AltarProtection [1 shield, -1000 gift]
 #f80 v AltarPurgatory [5 temp enemy, +2 yield]
-#400 {Stub} x AltarCurses [1 temp enemy, +0.5 yield]
-#4ff {Stub} x AltarReroll [next spawned is basic enemy]
-#ffc {Stub} x AltarWishes [wish altars]
+#000 {Stub} x AltarCurses [1 temp enemy, +0.5 yield]
+#088 {Stub} x AltarReroll [next spawned is basic enemy]
+#ff8 {Stub} x AltarWishes [wish altars]
 #f0f v AltarPurification [exchange 1 enemy, -{enemystart} gift]
-#004 {Stub} x AltarDuality [grants hope, useable once]
-#8ff {Stub} x AltarPerfection [3 temp enemy, +1000 gift]
+#000 {Stub} x AltarDuality [grants hope, useable once]
+#ff8 {Stub} x AltarPerfection [3 temp enemy, +1000 gift]
 
 {Stub} v Assurance [next 9 spawned is basic enemy, spawn Random/??? every 8 level]
 v Corrosion [Fanny Pack patterns are worth 4x and spawn more, -0.25x Gift Multiplier permanently]

@@ -4919,7 +4919,7 @@ function placeSuper(sx, sy, pattern, fannyPackEligible = false) {
   let isPassage = false;
   for (const row of pattern) {
     for (const tile of row) {
-      if (tile >= 31 && tile <= 42) isHighrise = true;
+      if (tile >= 32 && tile <= 42) isHighrise = true;
       if (CONNECTOR_TILES.has(tile)) hasConnectors = true;
       if (tile >= 51 && tile <= 59) isPassage = true;
     }
@@ -4998,7 +4998,7 @@ function placeSuper(sx, sy, pattern, fannyPackEligible = false) {
           fannyPackTile:
             isFannyPackPattern &&
             ![
-              21, 22, 25, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 41, 42, 51,
+              21, 22, 25, 29, 32, 33, 34, 35, 36, 37, 38, 39, 41, 42, 51,
               52, 54, 55, 56, 58, 59, 71, 72, 73, 74, 75, 76, 77, 78, 79,
             ].includes(pattern[y][x]),
           diorite: pattern[y][x] === 10 || pattern[y][x] === 14,
