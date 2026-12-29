@@ -1354,9 +1354,8 @@ export function setup(
       "50",
     );
   }
-  function shakeScreen(strength = 1) {
-    state.shakeStrength += strength;
-    if (state.shakeStrength > 1) state.shakeStrength = 1;
+  function shakeScreen() {
+    state.shakeStrength = 1;
   }
   function enterFixed(x, y, transition = true, endFunc = null) {
     state.enemyMode = "fixed";
@@ -1367,6 +1366,22 @@ export function setup(
       state.enemyTransition = "shrink";
       state.enemyTransitionT = 0;
       if (endFunc) state.endFunc = endFunc;
+      playSound(
+        `./ASSET/Sound/Enemies/Celestial/Teleport/Celestial_TP.ogg`,
+        0.9,
+        undefined,
+        undefined,
+        undefined,
+        "50",
+      );
+      playSound(
+        `./ASSET/Sound/Enemies/Celestial/Teleport/Celestial_Chirp${1 + Math.floor(Math.random() * 4)}.ogg`,
+        0.9,
+        undefined,
+        undefined,
+        undefined,
+        "50",
+      );
     } else {
       state.enemyX = state.enemyFixed.x;
       state.enemyY = state.enemyFixed.y;
@@ -1379,6 +1394,22 @@ export function setup(
       state.enemyTransition = "shrink";
       state.enemyTransitionT = 0;
       if (endFunc) state.endFunc = endFunc;
+      playSound(
+        `./ASSET/Sound/Enemies/Celestial/Teleport/Celestial_TP.ogg`,
+        0.9,
+        undefined,
+        undefined,
+        undefined,
+        "50",
+      );
+      playSound(
+        `./ASSET/Sound/Enemies/Celestial/Teleport/Celestial_Chirp${1 + Math.floor(Math.random() * 4)}.ogg`,
+        0.9,
+        undefined,
+        undefined,
+        undefined,
+        "50",
+      );
     } else {
       if (endFunc) endFunc();
     }
@@ -2504,6 +2535,14 @@ export function setup(
       s.spawnTimer -= interval;
       s.spawned++;
       s.circles.push(spawnImplosionCircle());
+      playSound(
+        `./ASSET/Sound/Enemies/Celestial/Implosion/Boom_Charge.ogg`,
+        1.5,
+        undefined,
+        undefined,
+        undefined,
+        true,
+      );
     }
 
     let needsCompact = false;
@@ -2532,8 +2571,12 @@ export function setup(
           c.shake = true;
           shakeScreen();
           playSound(
-            `./ASSET/Sound/Enemies/Celestial/Cease/Cease_Impact.ogg`,
-            4,
+            `./ASSET/Sound/Enemies/Celestial/Implosion/Boom_Explode_${1 + Math.floor(Math.random() * 3)}.ogg`,
+            0.9,
+            undefined,
+            undefined,
+            undefined,
+            true,
           );
         }
         if (c.phase < 2) {
@@ -2782,6 +2825,14 @@ export function setup(
       s.spawnTimer -= interval;
       s.spawned++;
       s.circles.push(spawnImplosionCircle());
+      playSound(
+        `./ASSET/Sound/Enemies/Celestial/Implosion/Boom_Charge.ogg`,
+        1.5,
+        undefined,
+        undefined,
+        undefined,
+        true,
+      );
     }
 
     let needsCompactImp = false;
@@ -2810,8 +2861,12 @@ export function setup(
           c.shake = true;
           shakeScreen();
           playSound(
-            `./ASSET/Sound/Enemies/Celestial/Cease/Cease_Impact.ogg`,
-            4,
+            `./ASSET/Sound/Enemies/Celestial/Implosion/Boom_Explode_${1 + Math.floor(Math.random() * 3)}.ogg`,
+            0.9,
+            undefined,
+            undefined,
+            undefined,
+            true,
           );
         }
         if (c.phase < 2) {
@@ -2965,14 +3020,24 @@ export function setup(
     statePizzaCutter.t += dt;
 
     if (!statePizzaCutter.spawned) {
-      playSound(
-        `./ASSET/Sound/Enemies/Celestial/PizzaCutter/Cutter_Charge.ogg`,
-        0.9,
-        undefined,
-        undefined,
-        undefined,
-        "50",
-      );
+      if (statePizzaCutter.cycle == 0)
+        playSound(
+          `./ASSET/Sound/Enemies/Celestial/PizzaCutter/Cutter_Charge.ogg`,
+          0.9,
+          undefined,
+          undefined,
+          undefined,
+          "50",
+        );
+      else
+        playSound(
+          `./ASSET/Sound/Enemies/Celestial/PizzaCutter/Cutter_Charge_Var.ogg`,
+          0.9,
+          undefined,
+          undefined,
+          undefined,
+          "50",
+        );
       statePizzaCutter.spokes.push(spawnPizza());
       statePizzaCutter.spawned = true;
     }
@@ -3232,18 +3297,36 @@ export function setup(
       statePizzaCutterCrumble.explosions.filter((e) => e.t < 1);
 
     if (!statePizzaCutterCrumble.spawned) {
+      if (statePizzaCutterCrumble.cycle == 0)
+        playSound(
+          `./ASSET/Sound/Enemies/Celestial/PizzaCutter/Cutter_Charge.ogg`,
+          0.9,
+          undefined,
+          undefined,
+          undefined,
+          "50",
+        );
+      else
+        playSound(
+          `./ASSET/Sound/Enemies/Celestial/PizzaCutter/Cutter_Charge_Var.ogg`,
+          0.9,
+          undefined,
+          undefined,
+          undefined,
+          "50",
+        );
+      statePizzaCutterCrumble.spokes.push(spawnPizza(statePizzaCutterCrumble));
+      for (let i = 0; i < (casualMode ? 200 : 300); i++) {
+        statePizzaCutterCrumble.circles.push(spawnCircle(2));
+      }
       playSound(
-        `./ASSET/Sound/Enemies/Celestial/PizzaCutter/Cutter_Charge.ogg`,
+        `./ASSET/Sound/Enemies/Celestial/Crumble/Crumble_Charge.ogg`,
         0.9,
         undefined,
         undefined,
         undefined,
         "50",
       );
-      statePizzaCutterCrumble.spokes.push(spawnPizza(statePizzaCutterCrumble));
-      for (let i = 0; i < (casualMode ? 200 : 300); i++) {
-        statePizzaCutterCrumble.circles.push(spawnCircle(2));
-      }
       statePizzaCutterCrumble.spawned = true;
     }
 
@@ -3306,8 +3389,15 @@ export function setup(
     if (statePizzaCutterCrumble.t >= 2) {
       statePizzaCutterCrumble.t = 0;
       statePizzaCutterCrumble.cycle++;
-      shakeScreen(2);
-      playSound(`./ASSET/Sound/Enemies/Celestial/Cease/Cease_Impact.ogg`);
+      shakeScreen();
+      playSound(
+        `./ASSET/Sound/Enemies/Celestial/Crumble/Crumble_Fire.ogg`,
+        0.9,
+        undefined,
+        undefined,
+        undefined,
+        "50",
+      );
       if (statePizzaCutterCrumble.cycle < 4) {
         statePizzaCutterCrumble.spawned = false;
         statePizzaCutterCrumble.change = false;
@@ -3655,20 +3745,38 @@ export function setup(
       statePizzaCutterCrumbleBeams.explosions.filter((e) => e.t < 1);
 
     if (!statePizzaCutterCrumbleBeams.spawned) {
-      playSound(
-        `./ASSET/Sound/Enemies/Celestial/PizzaCutter/Cutter_Charge.ogg`,
-        0.9,
-        undefined,
-        undefined,
-        undefined,
-        "50",
-      );
+      if (statePizzaCutterCrumbleBeams.cycle == 0)
+        playSound(
+          `./ASSET/Sound/Enemies/Celestial/PizzaCutter/Cutter_Charge.ogg`,
+          0.9,
+          undefined,
+          undefined,
+          undefined,
+          "50",
+        );
+      else
+        playSound(
+          `./ASSET/Sound/Enemies/Celestial/PizzaCutter/Cutter_Charge_Var.ogg`,
+          0.9,
+          undefined,
+          undefined,
+          undefined,
+          "50",
+        );
       statePizzaCutterCrumbleBeams.spokes.push(
         spawnPizza(statePizzaCutterCrumbleBeams),
       );
       for (let i = 0; i < (casualMode ? 200 : 300); i++) {
         statePizzaCutterCrumbleBeams.circles.push(spawnCircle(2));
       }
+      playSound(
+        `./ASSET/Sound/Enemies/Celestial/Crumble/Crumble_Charge.ogg`,
+        0.9,
+        undefined,
+        undefined,
+        undefined,
+        "50",
+      );
       statePizzaCutterCrumbleBeams.spawned = true;
     }
 
@@ -3731,8 +3839,15 @@ export function setup(
     if (statePizzaCutterCrumbleBeams.t >= 2) {
       statePizzaCutterCrumbleBeams.t = 0;
       statePizzaCutterCrumbleBeams.cycle++;
-      shakeScreen(2);
-      playSound(`./ASSET/Sound/Enemies/Celestial/Cease/Cease_Impact.ogg`);
+      shakeScreen();
+      playSound(
+        `./ASSET/Sound/Enemies/Celestial/Crumble/Crumble_Fire.ogg`,
+        0.9,
+        undefined,
+        undefined,
+        undefined,
+        "50",
+      );
       if (statePizzaCutterCrumbleBeams.cycle < 4) {
         statePizzaCutterCrumbleBeams.spawned = false;
         statePizzaCutterCrumbleBeams.change = false;
@@ -6619,14 +6734,24 @@ export function setup(
     s.randt += dt;
 
     if (!s.spawned) {
-      playSound(
-        `./ASSET/Sound/Enemies/Celestial/PizzaCutter/Cutter_Charge.ogg`,
-        0.9,
-        undefined,
-        undefined,
-        undefined,
-        "50",
-      );
+      if (s.randcycle == 0)
+        playSound(
+          `./ASSET/Sound/Enemies/Celestial/PizzaCutter/Cutter_Charge.ogg`,
+          0.9,
+          undefined,
+          undefined,
+          undefined,
+          "50",
+        );
+      else
+        playSound(
+          `./ASSET/Sound/Enemies/Celestial/PizzaCutter/Cutter_Charge_Var.ogg`,
+          0.9,
+          undefined,
+          undefined,
+          undefined,
+          "50",
+        );
       s.cx = mouse.x + (Math.random() - 0.5) * 2000;
       s.cy = mouse.y + (Math.random() - 0.5) * 2000;
       s.spokes.push(spawnPizza(s));
@@ -7083,6 +7208,14 @@ export function setup(
       for (let i = 0; i < (casualMode ? 200 : 300); i++) {
         stateCrumble.circles.push(spawnCircle());
       }
+      playSound(
+        `./ASSET/Sound/Enemies/Celestial/Crumble/Crumble_Charge.ogg`,
+        0.9,
+        undefined,
+        undefined,
+        undefined,
+        "50",
+      );
     });
 
     if (truePattern == false) showText("CRUMBLE.");
@@ -7123,7 +7256,14 @@ export function setup(
           c.shake = true;
           shakeScreen();
           if (stateCrumble.circles.indexOf(c) == 0) {
-            playSound(`./ASSET/Sound/Enemies/Celestial/Cease/Cease_Impact.ogg`);
+            playSound(
+              `./ASSET/Sound/Enemies/Celestial/Crumble/Crumble_Fire.ogg`,
+              0.9,
+              undefined,
+              undefined,
+              undefined,
+              "50",
+            );
           }
           stateCrumble.explosions.push({
             x: c.x,
@@ -7252,6 +7392,14 @@ export function setup(
       for (let i = 0; i < (casualMode ? 200 : 300); i++) {
         stateCrumbleImplosion.circles.push(spawnCircle());
       }
+      playSound(
+        `./ASSET/Sound/Enemies/Celestial/Crumble/Crumble_Charge.ogg`,
+        0.9,
+        undefined,
+        undefined,
+        undefined,
+        "50",
+      );
 
       stateCrumbleImplosion.circlesImp = [];
       stateCrumbleImplosion.spawnTimer = 0;
@@ -7296,7 +7444,14 @@ export function setup(
           c.shake = true;
           shakeScreen();
           if (stateCrumbleImplosion.circles.indexOf(c) == 0) {
-            playSound(`./ASSET/Sound/Enemies/Celestial/Cease/Cease_Impact.ogg`);
+            playSound(
+              `./ASSET/Sound/Enemies/Celestial/Crumble/Crumble_Fire.ogg`,
+              0.9,
+              undefined,
+              undefined,
+              undefined,
+              "50",
+            );
           }
           stateCrumbleImplosion.explosions.push({
             x: c.x,
@@ -7333,6 +7488,14 @@ export function setup(
       s.spawnTimer -= interval;
       s.spawned++;
       s.circlesImp.push(spawnImplosionCircle());
+      playSound(
+        `./ASSET/Sound/Enemies/Celestial/Implosion/Boom_Charge.ogg`,
+        1.5,
+        undefined,
+        undefined,
+        undefined,
+        true,
+      );
     }
 
     let needsCompactImp = false;
@@ -7361,8 +7524,12 @@ export function setup(
           c.shake = true;
           shakeScreen();
           playSound(
-            `./ASSET/Sound/Enemies/Celestial/Cease/Cease_Impact.ogg`,
-            4,
+            `./ASSET/Sound/Enemies/Celestial/Implosion/Boom_Explode_${1 + Math.floor(Math.random() * 3)}.ogg`,
+            0.9,
+            undefined,
+            undefined,
+            undefined,
+            true,
           );
         }
         if (c.phase < 2) {
@@ -7493,6 +7660,14 @@ export function setup(
       for (let i = 0; i < (casualMode ? 200 : 300); i++) {
         stateCrumbleBreaker.circles.push(spawnCircle());
       }
+      playSound(
+        `./ASSET/Sound/Enemies/Celestial/Crumble/Crumble_Charge.ogg`,
+        0.9,
+        undefined,
+        undefined,
+        undefined,
+        "50",
+      );
 
       const dir = Math.random() < 0.5 ? 1 : -1;
       stateCrumbleBreaker.daggers = [];
@@ -7549,7 +7724,14 @@ export function setup(
           c.shake = true;
           shakeScreen();
           if (stateCrumbleBreaker.circles.indexOf(c) == 0) {
-            playSound(`./ASSET/Sound/Enemies/Celestial/Cease/Cease_Impact.ogg`);
+            playSound(
+              `./ASSET/Sound/Enemies/Celestial/Crumble/Crumble_Fire.ogg`,
+              0.9,
+              undefined,
+              undefined,
+              undefined,
+              "50",
+            );
           }
           stateCrumbleBreaker.explosions.push({
             x: c.x,
@@ -8980,6 +9162,14 @@ export function setup(
       s.spawnTimer -= interval;
       s.spawnedImp++;
       s.circles.push(spawnImplosionCircle());
+      playSound(
+        `./ASSET/Sound/Enemies/Celestial/Implosion/Boom_Charge.ogg`,
+        1.5,
+        undefined,
+        undefined,
+        undefined,
+        true,
+      );
     }
 
     let needsCompact = false;
@@ -9008,8 +9198,12 @@ export function setup(
           c.shake = true;
           shakeScreen();
           playSound(
-            `./ASSET/Sound/Enemies/Celestial/Cease/Cease_Impact.ogg`,
-            4,
+            `./ASSET/Sound/Enemies/Celestial/Implosion/Boom_Explode_${1 + Math.floor(Math.random() * 3)}.ogg`,
+            0.9,
+            undefined,
+            undefined,
+            undefined,
+            true,
           );
         }
         if (c.phase < 2) {
@@ -9498,6 +9692,7 @@ export function setup(
     beams: [],
     timer: 0,
     rapidTimer: 0,
+    soundRapidTimer: 0,
     circle: {
       t: 0,
       active: false,
@@ -9511,6 +9706,7 @@ export function setup(
       stateCease.beams = [];
       stateCease.timer = 0;
       stateCease.rapidTimer = 0;
+      stateCease.soundRapidTimer = 0;
       stateCease.circle = {
         t: 0,
         active: true,
@@ -9528,6 +9724,7 @@ export function setup(
     const my = mouse.y;
     stateCease.timer += dt;
     stateCease.rapidTimer += dt;
+    stateCease.soundRapidTimer += dt;
 
     if (stateCease.timer <= dt) {
       playSound(
@@ -9566,6 +9763,17 @@ export function setup(
 
       stateCease.beams.push(
         spawnBeam(x, y, Math.random() * Math.PI * 2, 2 - stateCease.timer),
+      );
+    }
+    while (stateCease.soundRapidTimer >= 0.1 && stateCease.timer < 0.6) {
+      stateCease.soundRapidTimer -= 0.1;
+      playSound(
+        `./ASSET/Sound/Enemies/Celestial/Cease/Cease_Beam.ogg`,
+        0.9,
+        undefined,
+        undefined,
+        undefined,
+        true,
       );
     }
 
@@ -9826,6 +10034,7 @@ export function setup(
     beams: [],
     timer: 0,
     rapidTimer: 0,
+    soundRapidTimer: 0,
     circle: {
       t: 0,
       active: false,
@@ -9841,6 +10050,7 @@ export function setup(
       stateCeaseBreaker.beams = [];
       stateCeaseBreaker.timer = 0;
       stateCeaseBreaker.rapidTimer = 0;
+      stateCeaseBreaker.soundRapidTimer = 0;
       stateCeaseBreaker.circle = {
         t: 0,
         active: true,
@@ -9872,6 +10082,7 @@ export function setup(
     const my = mouse.y;
     stateCeaseBreaker.timer += dt;
     stateCeaseBreaker.rapidTimer += dt;
+    stateCeaseBreaker.soundRapidTimer += dt;
 
     if (stateCeaseBreaker.timer <= dt) {
       playSound(
@@ -9915,6 +10126,20 @@ export function setup(
           Math.random() * Math.PI * 2,
           2 - stateCeaseBreaker.timer,
         ),
+      );
+    }
+    while (
+      stateCeaseBreaker.soundRapidTimer >= 0.1 &&
+      stateCeaseBreaker.timer < 0.6
+    ) {
+      stateCeaseBreaker.soundRapidTimer -= 0.1;
+      playSound(
+        `./ASSET/Sound/Enemies/Celestial/Cease/Cease_Beam.ogg`,
+        0.9,
+        undefined,
+        undefined,
+        undefined,
+        true,
       );
     }
 
@@ -11825,7 +12050,14 @@ export function setup(
         "50",
       );
     } else if (s.t >= 7 && s.t <= 7 + dt) {
-      playSound(`./ASSET/Sound/Enemies/Celestial/Cease/Cease_Impact.ogg`);
+      playSound(
+        `./ASSET/Sound/Enemies/Celestial/Crumble/Crumble_Fire.ogg`,
+        0.9,
+        undefined,
+        undefined,
+        undefined,
+        "50",
+      );
       playSound(
         `./ASSET/Sound/Enemies/Celestial/PizzaCutter/Cutter_Final.ogg`,
         0.9,
@@ -11973,6 +12205,14 @@ export function setup(
                 spawnCircle(Math.random() < 0.5 ? 1.5 : 1, 2000),
               );
             }
+            playSound(
+              `./ASSET/Sound/Enemies/Celestial/Crumble/Crumble_Charge.ogg`,
+              0.9,
+              undefined,
+              undefined,
+              undefined,
+              "50",
+            );
           }
           stateSuperPizzaCutter.cutters[i].spawned = true;
         }
@@ -12552,7 +12792,14 @@ export function setup(
         "50",
       );
     } else if (s.t >= 7 && s.t <= 7 + dt) {
-      playSound(`./ASSET/Sound/Enemies/Celestial/Cease/Cease_Impact.ogg`);
+      playSound(
+        `./ASSET/Sound/Enemies/Celestial/Crumble/Crumble_Fire.ogg`,
+        0.9,
+        undefined,
+        undefined,
+        undefined,
+        "50",
+      );
       playSound(
         `./ASSET/Sound/Enemies/Celestial/PizzaCutter/Cutter_Final.ogg`,
         0.9,
@@ -12700,6 +12947,14 @@ export function setup(
                 spawnCircle(Math.random() < 0.5 ? 1.5 : 1, 2000),
               );
             }
+            playSound(
+              `./ASSET/Sound/Enemies/Celestial/Crumble/Crumble_Charge.ogg`,
+              0.9,
+              undefined,
+              undefined,
+              undefined,
+              "50",
+            );
           }
           stateSuperPizzaCutterImplosion.cutters[i].spawned = true;
         }
@@ -12829,6 +13084,14 @@ export function setup(
       s.spawnTimer -= interval;
       s.spawnedImp++;
       s.circlesImp.push(spawnImplosionCircle());
+      playSound(
+        `./ASSET/Sound/Enemies/Celestial/Implosion/Boom_Charge.ogg`,
+        1.5,
+        undefined,
+        undefined,
+        undefined,
+        true,
+      );
     }
 
     let needsCompactImp = false;
@@ -12857,8 +13120,12 @@ export function setup(
           c.shake = true;
           shakeScreen();
           playSound(
-            `./ASSET/Sound/Enemies/Celestial/Cease/Cease_Impact.ogg`,
-            4,
+            `./ASSET/Sound/Enemies/Celestial/Implosion/Boom_Explode_${1 + Math.floor(Math.random() * 3)}.ogg`,
+            0.9,
+            undefined,
+            undefined,
+            undefined,
+            true,
           );
         }
         if (c.phase < 2) {
@@ -13403,7 +13670,14 @@ export function setup(
         "50",
       );
     } else if (s.t >= 7 && s.t <= 7 + dt) {
-      playSound(`./ASSET/Sound/Enemies/Celestial/Cease/Cease_Impact.ogg`);
+      playSound(
+        `./ASSET/Sound/Enemies/Celestial/Crumble/Crumble_Fire.ogg`,
+        0.9,
+        undefined,
+        undefined,
+        undefined,
+        "50",
+      );
       playSound(
         `./ASSET/Sound/Enemies/Celestial/PizzaCutter/Cutter_Final.ogg`,
         0.9,
@@ -13551,6 +13825,14 @@ export function setup(
                 spawnCircle(Math.random() < 0.5 ? 1.5 : 1, 2000),
               );
             }
+            playSound(
+              `./ASSET/Sound/Enemies/Celestial/Crumble/Crumble_Charge.ogg`,
+              0.9,
+              undefined,
+              undefined,
+              undefined,
+              "50",
+            );
           }
           stateSuperPizzaCutter3StarsBreakerBeams.cutters[i].spawned = true;
         }
@@ -15461,6 +15743,14 @@ export function setup(
       for (let i = 0; i < (casualMode ? 200 : 300); i++) {
         s.circles.push(spawnCircle(2));
       }
+      playSound(
+        `./ASSET/Sound/Enemies/Celestial/Crumble/Crumble_Charge.ogg`,
+        0.9,
+        undefined,
+        undefined,
+        undefined,
+        "50",
+      );
       s.crumbleT = 0;
     }
 
@@ -15576,7 +15866,14 @@ export function setup(
           c.shake = true;
           shakeScreen();
           if (s.circles.indexOf(c) == 0) {
-            playSound(`./ASSET/Sound/Enemies/Celestial/Cease/Cease_Impact.ogg`);
+            playSound(
+              `./ASSET/Sound/Enemies/Celestial/Crumble/Crumble_Fire.ogg`,
+              0.9,
+              undefined,
+              undefined,
+              undefined,
+              "50",
+            );
           }
           s.explosions.push({
             x: c.x,
@@ -16114,6 +16411,14 @@ export function setup(
       for (let i = 0; i < (casualMode ? 200 : 300); i++) {
         s.circles.push(spawnCircle(2));
       }
+      playSound(
+        `./ASSET/Sound/Enemies/Celestial/Crumble/Crumble_Charge.ogg`,
+        0.9,
+        undefined,
+        undefined,
+        undefined,
+        "50",
+      );
       s.crumbleT = 0;
     }
 
@@ -16229,7 +16534,14 @@ export function setup(
           c.shake = true;
           shakeScreen();
           if (s.circles.indexOf(c) == 0) {
-            playSound(`./ASSET/Sound/Enemies/Celestial/Cease/Cease_Impact.ogg`);
+            playSound(
+              `./ASSET/Sound/Enemies/Celestial/Crumble/Crumble_Fire.ogg`,
+              0.9,
+              undefined,
+              undefined,
+              undefined,
+              "50",
+            );
           }
           s.explosions.push({
             x: c.x,
@@ -17108,6 +17420,14 @@ export function setup(
       s.spawnTimer -= interval;
       s.spawned++;
       s.circles.push(spawnImplosionCircle());
+      playSound(
+        `./ASSET/Sound/Enemies/Celestial/Implosion/Boom_Charge.ogg`,
+        1.5,
+        undefined,
+        undefined,
+        undefined,
+        true,
+      );
     }
 
     let needsCompact = false;
@@ -17136,8 +17456,12 @@ export function setup(
           c.shake = true;
           shakeScreen();
           playSound(
-            `./ASSET/Sound/Enemies/Celestial/Cease/Cease_Impact.ogg`,
-            4,
+            `./ASSET/Sound/Enemies/Celestial/Implosion/Boom_Explode_${1 + Math.floor(Math.random() * 3)}.ogg`,
+            0.9,
+            undefined,
+            undefined,
+            undefined,
+            true,
           );
         }
         if (c.phase < 2) {
@@ -17490,6 +17814,14 @@ export function setup(
       s.spawnTimer -= interval;
       s.spawned++;
       s.circles.push(spawnImplosionCircle());
+      playSound(
+        `./ASSET/Sound/Enemies/Celestial/Implosion/Boom_Charge.ogg`,
+        1.5,
+        undefined,
+        undefined,
+        undefined,
+        true,
+      );
     }
 
     let needsCompact = false;
@@ -17518,8 +17850,12 @@ export function setup(
           c.shake = true;
           shakeScreen();
           playSound(
-            `./ASSET/Sound/Enemies/Celestial/Cease/Cease_Impact.ogg`,
-            4,
+            `./ASSET/Sound/Enemies/Celestial/Implosion/Boom_Explode_${1 + Math.floor(Math.random() * 3)}.ogg`,
+            0.9,
+            undefined,
+            undefined,
+            undefined,
+            true,
           );
         }
         if (c.phase < 2) {
@@ -18158,18 +18494,36 @@ export function setup(
     );
 
     if (!stateFirstSilence.spawned) {
+      if (stateFirstSilence.cycle == 0)
+        playSound(
+          `./ASSET/Sound/Enemies/Celestial/PizzaCutter/Cutter_Charge.ogg`,
+          0.9,
+          undefined,
+          undefined,
+          undefined,
+          "50",
+        );
+      else
+        playSound(
+          `./ASSET/Sound/Enemies/Celestial/PizzaCutter/Cutter_Charge_Var.ogg`,
+          0.9,
+          undefined,
+          undefined,
+          undefined,
+          "50",
+        );
+      stateFirstSilence.spokes.push(spawnPizza(stateFirstSilence));
+      for (let i = 0; i < (casualMode ? 200 : 300); i++) {
+        stateFirstSilence.circles.push(spawnCircle(2));
+      }
       playSound(
-        `./ASSET/Sound/Enemies/Celestial/PizzaCutter/Cutter_Charge.ogg`,
+        `./ASSET/Sound/Enemies/Celestial/Crumble/Crumble_Charge.ogg`,
         0.9,
         undefined,
         undefined,
         undefined,
         "50",
       );
-      stateFirstSilence.spokes.push(spawnPizza(stateFirstSilence));
-      for (let i = 0; i < (casualMode ? 200 : 300); i++) {
-        stateFirstSilence.circles.push(spawnCircle(2));
-      }
       stateFirstSilence.spawned = true;
     }
 
@@ -18245,8 +18599,15 @@ export function setup(
     if (stateFirstSilence.t >= 2) {
       stateFirstSilence.t = 0;
       stateFirstSilence.cycle++;
-      shakeScreen(stateFirstSilence.cycle % 2 == 0 ? 2 : 3);
-      playSound(`./ASSET/Sound/Enemies/Celestial/Cease/Cease_Impact.ogg`);
+      shakeScreen();
+      playSound(
+        `./ASSET/Sound/Enemies/Celestial/Crumble/Crumble_Fire.ogg`,
+        0.9,
+        undefined,
+        undefined,
+        undefined,
+        "50",
+      );
       if (stateFirstSilence.cycle < 4) {
         stateFirstSilence.spawned = false;
         stateFirstSilence.change = false;
@@ -19063,18 +19424,36 @@ export function setup(
     );
 
     if (!stateFirstSilenceHard.spawned) {
+      if (stateFirstSilenceHard.cycle == 0)
+        playSound(
+          `./ASSET/Sound/Enemies/Celestial/PizzaCutter/Cutter_Charge.ogg`,
+          0.9,
+          undefined,
+          undefined,
+          undefined,
+          "50",
+        );
+      else
+        playSound(
+          `./ASSET/Sound/Enemies/Celestial/PizzaCutter/Cutter_Charge_Var.ogg`,
+          0.9,
+          undefined,
+          undefined,
+          undefined,
+          "50",
+        );
+      stateFirstSilenceHard.spokes.push(spawnPizza(stateFirstSilenceHard));
+      for (let i = 0; i < (casualMode ? 200 : 300); i++) {
+        stateFirstSilenceHard.circles.push(spawnCircle(2));
+      }
       playSound(
-        `./ASSET/Sound/Enemies/Celestial/PizzaCutter/Cutter_Charge.ogg`,
+        `./ASSET/Sound/Enemies/Celestial/Crumble/Crumble_Charge.ogg`,
         0.9,
         undefined,
         undefined,
         undefined,
         "50",
       );
-      stateFirstSilenceHard.spokes.push(spawnPizza(stateFirstSilenceHard));
-      for (let i = 0; i < (casualMode ? 200 : 300); i++) {
-        stateFirstSilenceHard.circles.push(spawnCircle(2));
-      }
       stateFirstSilenceHard.spawned = true;
     }
 
@@ -19150,8 +19529,15 @@ export function setup(
     if (stateFirstSilenceHard.t >= 2) {
       stateFirstSilenceHard.t = 0;
       stateFirstSilenceHard.cycle++;
-      shakeScreen(stateFirstSilenceHard.cycle % 2 == 0 ? 2 : 3);
-      playSound(`./ASSET/Sound/Enemies/Celestial/Cease/Cease_Impact.ogg`);
+      shakeScreen();
+      playSound(
+        `./ASSET/Sound/Enemies/Celestial/Crumble/Crumble_Fire.ogg`,
+        0.9,
+        undefined,
+        undefined,
+        undefined,
+        "50",
+      );
       if (stateFirstSilenceHard.cycle < 4) {
         stateFirstSilenceHard.spawned = false;
         stateFirstSilenceHard.change = false;
@@ -19497,14 +19883,24 @@ export function setup(
     s.randt += dt * (s.randcycle == 0 ? 4 / 3 : 1);
 
     if (!s.randspawned) {
-      playSound(
-        `./ASSET/Sound/Enemies/Celestial/PizzaCutter/Cutter_Charge.ogg`,
-        0.9,
-        undefined,
-        undefined,
-        undefined,
-        "50",
-      );
+      if (stateFirstSilenceHard.randcycle == 0)
+        playSound(
+          `./ASSET/Sound/Enemies/Celestial/PizzaCutter/Cutter_Charge.ogg`,
+          0.9,
+          undefined,
+          undefined,
+          undefined,
+          "50",
+        );
+      else
+        playSound(
+          `./ASSET/Sound/Enemies/Celestial/PizzaCutter/Cutter_Charge_Var.ogg`,
+          0.9,
+          undefined,
+          undefined,
+          undefined,
+          "50",
+        );
       s.randcx = mouse.x + (Math.random() - 0.5) * 2000;
       s.randcy = mouse.y + (Math.random() - 0.5) * 2000;
       s.randspokes.push(spawnPizza(s, undefined, ["randcx", "randcy"]));
@@ -20339,6 +20735,14 @@ export function setup(
       for (let i = 0; i < (casualMode ? 200 : 300); i++) {
         s.circles.push(spawnCircle(2));
       }
+      playSound(
+        `./ASSET/Sound/Enemies/Celestial/Crumble/Crumble_Charge.ogg`,
+        0.9,
+        undefined,
+        undefined,
+        undefined,
+        "50",
+      );
       s.crumbleT = 0;
     }
 
@@ -20454,7 +20858,14 @@ export function setup(
           c.shake = true;
           shakeScreen();
           if (s.circles.indexOf(c) == 0) {
-            playSound(`./ASSET/Sound/Enemies/Celestial/Cease/Cease_Impact.ogg`);
+            playSound(
+              `./ASSET/Sound/Enemies/Celestial/Crumble/Crumble_Fire.ogg`,
+              0.9,
+              undefined,
+              undefined,
+              undefined,
+              "50",
+            );
           }
           s.explosions.push({
             x: c.x,
@@ -21585,12 +21996,28 @@ export function setup(
       for (let i = 0; i < (casualMode ? 200 : 300); i++) {
         s.circles.push(spawnCircle(2));
       }
+      playSound(
+        `./ASSET/Sound/Enemies/Celestial/Crumble/Crumble_Charge.ogg`,
+        0.9,
+        undefined,
+        undefined,
+        undefined,
+        "50",
+      );
       s.crumbleT = 0;
     }
     if (s.t >= 7 && s.crumbleT >= 1 && s.crumbleT <= 1 + dt && s.t < 13) {
       for (let i = 0; i < (casualMode ? 200 : 300); i++) {
         s.circles.push(spawnCircle(2));
       }
+      playSound(
+        `./ASSET/Sound/Enemies/Celestial/Crumble/Crumble_Charge.ogg`,
+        0.9,
+        undefined,
+        undefined,
+        undefined,
+        "50",
+      );
     }
 
     let needsCompact = false;
@@ -21705,7 +22132,14 @@ export function setup(
           c.shake = true;
           shakeScreen();
           if (s.circles.indexOf(c) == 0) {
-            playSound(`./ASSET/Sound/Enemies/Celestial/Cease/Cease_Impact.ogg`);
+            playSound(
+              `./ASSET/Sound/Enemies/Celestial/Crumble/Crumble_Fire.ogg`,
+              0.9,
+              undefined,
+              undefined,
+              undefined,
+              "50",
+            );
           }
           s.explosions.push({
             x: c.x,
@@ -21846,14 +22280,24 @@ export function setup(
       s.tCut += dt;
 
       if (!s.spawned) {
-        playSound(
-          `./ASSET/Sound/Enemies/Celestial/PizzaCutter/Cutter_Charge.ogg`,
-          0.9,
-          undefined,
-          undefined,
-          undefined,
-          "50",
-        );
+        if (s.cycle == 0)
+          playSound(
+            `./ASSET/Sound/Enemies/Celestial/PizzaCutter/Cutter_Charge.ogg`,
+            0.9,
+            undefined,
+            undefined,
+            undefined,
+            "50",
+          );
+        else
+          playSound(
+            `./ASSET/Sound/Enemies/Celestial/PizzaCutter/Cutter_Charge_Var.ogg`,
+            0.9,
+            undefined,
+            undefined,
+            undefined,
+            "50",
+          );
         s.spokes.push(spawnPizza(s, undefined, ["cxCut", "cyCut"]));
         s.spawned = true;
       }
@@ -21958,6 +22402,14 @@ export function setup(
       s.spawnTimer -= interval;
       s.spawnedImp++;
       s.circlesImp.push(spawnImplosionCircle());
+      playSound(
+        `./ASSET/Sound/Enemies/Celestial/Implosion/Boom_Charge.ogg`,
+        1.5,
+        undefined,
+        undefined,
+        undefined,
+        true,
+      );
     }
 
     let needsCompactImp = false;
@@ -21986,8 +22438,12 @@ export function setup(
           c.shake = true;
           shakeScreen();
           playSound(
-            `./ASSET/Sound/Enemies/Celestial/Cease/Cease_Impact.ogg`,
-            4,
+            `./ASSET/Sound/Enemies/Celestial/Implosion/Boom_Explode_${1 + Math.floor(Math.random() * 3)}.ogg`,
+            0.9,
+            undefined,
+            undefined,
+            undefined,
+            true,
           );
         }
         if (c.phase < 2) {

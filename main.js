@@ -407,6 +407,8 @@ let perseveranceActive = false;
 export let hopeUsed = [false, null, -1, 0];
 let hopeReductionApplied = 0;
 export let beaconed = false;
+let beaconSpawned = false;
+let beaconAmbience = null;
 export let despawnCatalyst = false;
 export let despawnCelestial = false;
 export let bellHit = { count: 0 };
@@ -1065,7 +1067,7 @@ const DELUSIONS = [
       assuranceActive = true;
       assuranceLastRandomAt = 0;
       basicEnemiesSpawn += 9;
-      registerEntitySpawn("Assurance", "./ASSET/Misc/Assurance.png");
+      registerEntitySpawn("Assurance", "./ASSET/Misc/Delusions/Assurance.png");
     },
     remove: () => {
       assuranceActive = false;
@@ -1080,7 +1082,7 @@ const DELUSIONS = [
     desc: "Fanny Pack tiles are worth 4x more and spawn more often, but the Gift Multiplier is reduced by -0.25x.",
     activate: () => {
       corrosionActive = true;
-      registerEntitySpawn("Corrosion", "./ASSET/Misc/Corrosion.png");
+      registerEntitySpawn("Corrosion", "./ASSET/Misc/Delusions/Corrosion.png");
     },
     remove: () => {
       corrosionActive = false;
@@ -1104,7 +1106,7 @@ const DELUSIONS = [
       ENTITY_SPAWN(false, null, false, false, (enemy) =>
         desireEnemy.push(enemy),
       );
-      registerEntitySpawn("Desire", "./ASSET/Misc/Desire.png");
+      registerEntitySpawn("Desire", "./ASSET/Misc/Delusions/Desire.png");
     },
     remove: () => {
       desireActive = false;
@@ -1117,7 +1119,7 @@ const DELUSIONS = [
     desc: "Increases Altar of Purgatory's additive Gift Multiplier by +1x, Increases Gift Multiplier max cap to 7x, but Altar of Purgatory spawn more enemies and prefers higher leveled enemies.",
     activate: () => {
       greedActive = true;
-      registerEntitySpawn("Greed", "./ASSET/Misc/Greed.png");
+      registerEntitySpawn("Greed", "./ASSET/Misc/Delusions/Greed.png");
     },
     remove: () => {
       greedActive = false;
@@ -1129,7 +1131,7 @@ const DELUSIONS = [
     activate: () => {
       hopeUsed[1] = false;
       hopeReductionApplied = 0;
-      registerEntitySpawn("Hope", "./ASSET/Misc/Hope.png");
+      registerEntitySpawn("Hope", "./ASSET/Misc/Delusions/Hope.png");
     },
     remove: () => {
       hopeUsed[1] = null;
@@ -1142,7 +1144,10 @@ const DELUSIONS = [
     desc: "Medal gives 2x more Gifts, but temporary curses last 50% longer and carrying the Medal does not give movement speed.",
     activate: () => {
       perseveranceActive = true;
-      registerEntitySpawn("Perseverance", "./ASSET/Misc/Perseverance.png");
+      registerEntitySpawn(
+        "Perseverance",
+        "./ASSET/Misc/Delusions/Perseverance.png",
+      );
     },
     remove: () => {
       perseveranceActive = false;
@@ -2604,6 +2609,7 @@ export function playSound(
     soundPath !=
       "./ASSET/Sound/Enemies/Celestial/Talking/Celestial_Talk_5.ogg" &&
     soundPath != "./ASSET/Sound/Enemies/BeaconSpawn.ogg" &&
+    soundPath != "./ASSET/Sound/Enemies/BeaconEnter.ogg" &&
     !soundPath.startsWith("./ASSET/Sound/Domasp/")
   )
     return;
@@ -2676,6 +2682,7 @@ export function playSound(
     soundPath !=
       "./ASSET/Sound/Enemies/Celestial/Talking/Celestial_Talk_5.ogg" &&
     soundPath != "./ASSET/Sound/Enemies/BeaconSpawn.ogg" &&
+    soundPath != "./ASSET/Sound/Enemies/BeaconEnter.ogg" &&
     !soundPath.startsWith("./ASSET/Sound/Domasp/")
   )
     activeSounds.add(entry);
@@ -3755,6 +3762,7 @@ export function spawnCelestialEnding() {
   SHAKE = false;
   sfxVolume = originalVolume[1];
   playSound(`./ASSET/Sound/Enemies/BeaconSpawn.ogg`);
+  playSound(`./ASSET/Sound/Enemies/BeaconEnter.ogg`);
   playSound(
     `./ASSET/Sound/Enemies/Celestial/Celestial_Cutscene_Music.ogg`,
     undefined,
@@ -4998,8 +5006,8 @@ function placeSuper(sx, sy, pattern, fannyPackEligible = false) {
           fannyPackTile:
             isFannyPackPattern &&
             ![
-              21, 22, 25, 29, 32, 33, 34, 35, 36, 37, 38, 39, 41, 42, 51,
-              52, 54, 55, 56, 58, 59, 71, 72, 73, 74, 75, 76, 77, 78, 79,
+              21, 22, 25, 29, 32, 33, 34, 35, 36, 37, 38, 39, 41, 42, 51, 52,
+              54, 55, 56, 58, 59, 71, 72, 73, 74, 75, 76, 77, 78, 79,
             ].includes(pattern[y][x]),
           diorite: pattern[y][x] === 10 || pattern[y][x] === 14,
           wood:
@@ -8238,7 +8246,19 @@ function loop(now) {
     if (!disableProgression) {
       spawnBeacon(entityHost, deafMode);
       playSound(`./ASSET/Sound/Enemies/BeaconSpawn.ogg`);
+      beaconSpawned = true;
     }
+  }
+  if (beaconSpawned && !beaconed && !beaconAmbience) {
+    beaconAmbience = playSound(
+      `./ASSET/Sound/Enemies/BeaconAmbience.ogg`,
+      undefined,
+      undefined,
+      undefined,
+      () => {
+        beaconAmbience = null;
+      },
+    );
   }
 
   //mart merge
@@ -8817,6 +8837,7 @@ export function onFinalContact() {
   canvas.style.cursor = "none";
   entityCanvas.style.cursor = "none";
   entityCanvas2.style.cursor = "none";
+  playSound(`./ASSET/Sound/Enemies/BeaconEnter.ogg`);
   playSound(
     "./ASSET/Sound/Enemies/Catalyst/CataOnCollapse.mp3",
     1,

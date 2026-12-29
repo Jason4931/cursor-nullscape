@@ -10,6 +10,7 @@ import {
 } from "../main.js";
 import { createAssetReady } from "./assetReady.js";
 
+const INSTRUMENT_SOUND_RANGE = 1000;
 const Cadence_idle_patch_5 = [];
 const Cadence_enraged_opening = [];
 const CadenceEnragedPatch5 = [];
@@ -220,7 +221,12 @@ export function setup(host, hardMode, deafMode) {
             playSound("./ASSET/Sound/Enemies/Cadence/CollectHarp.wav");
           else playSound("./ASSET/Sound/Enemies/Cadence/CollectViolin.wav");
         }
-        if (!state.instrumentSounds[i])
+        const inSoundRange =
+          dx * dx + dy * dy <= INSTRUMENT_SOUND_RANGE * INSTRUMENT_SOUND_RANGE;
+        if (!inSoundRange && state.instrumentSounds[i]) {
+          state.instrumentSounds[i]();
+          state.instrumentSounds[i] = null;
+        } else if (inSoundRange && !state.instrumentSounds[i]) {
           state.instrumentSounds[i] = playSound(
             `./ASSET/Sound/Enemies/Cadence/${it.img === harp ? "Harp" : "Violin"}Ambience.wav`,
             undefined,
@@ -229,8 +235,9 @@ export function setup(host, hardMode, deafMode) {
             () => {
               state.instrumentSounds[i] = null;
             },
-            "1000",
+            "400",
           );
+        }
       }
     }
 

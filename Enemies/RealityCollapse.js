@@ -1,5 +1,5 @@
 import { death, mouse } from "../entityHost.js";
-import { collectedCount } from "../main.js";
+import { collectedCount, playSound } from "../main.js";
 
 let mainReality = false;
 let fastReality = false;
@@ -32,6 +32,14 @@ export function setup(host, fast = false) {
         }
         state.phaseT = 0;
         state.phase = "spawn";
+        playSound(
+          `./ASSET/Sound/Enemies/Celestial/PizzaCutter/Cutter_Charge_Var.ogg`,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          !fast ? "200" : "400",
+        );
 
         for (
           let i = 0;
@@ -94,6 +102,14 @@ export function setup(host, fast = false) {
       if (state.phaseT >= 2) {
         state.phase = "collapse";
         state.phaseT = 0;
+        playSound(
+          `./ASSET/Sound/Enemies/Celestial/PizzaCutter/Cutter_Impact.ogg`,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          !fast ? "200" : "400",
+        );
       }
     }
     if (state.phase === "collapse") {

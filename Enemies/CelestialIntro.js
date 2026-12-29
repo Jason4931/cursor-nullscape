@@ -190,6 +190,16 @@ export function setup(host) {
       state.sound[5] = true;
       state.layers = Celestial_CocoonBreakFree;
       state.layer = 0;
+      setTimeout(() => {
+        playSound(
+          `./ASSET/Sound/Enemies/Celestial/Celestial_Foley.ogg`,
+          1.25,
+          undefined,
+          undefined,
+          undefined,
+          "50",
+        );
+      }, 600);
     }
     if (state.timer >= 30 && !state.sound[6]) {
       state.sound[6] = true;
