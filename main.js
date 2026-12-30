@@ -305,6 +305,8 @@ let lastTouchedIce;
 let scorched = false;
 let scorchedTime = 0;
 let scorchedTimeout = null;
+let scorchedSound = null;
+let scorchBurnSoundStop = null;
 let debtAltar = null;
 let spawnedAltar = [false, false, false, false];
 let spawnedGardenBiome = false;
@@ -3025,7 +3027,7 @@ function updateCorruptionState() {
   }
   if (heavyCorruptContact) {
     if (!slowness || !heavyCorrupt) {
-      playSound("./ASSET/Sound/Enemies/Flesh/Flesh_Effect_Apply.ogg");
+      playSound("./ASSET/Sound/Enemies/Flesh/Heavy_fleshed.ogg");
     }
     slowness = true;
     heavyCorrupt = true;
@@ -3036,7 +3038,7 @@ function updateCorruptionState() {
   if (cursorOnCorruptedTile && !slowness && !slownessCooldown) {
     if (hardMode) {
       if (!slowness || !heavyCorrupt) {
-        playSound("./ASSET/Sound/Enemies/Flesh/Flesh_Effect_Apply.ogg");
+        playSound("./ASSET/Sound/Enemies/Flesh/Heavy_fleshed.ogg");
       }
       slowness = true;
       heavyCorrupt = true;
@@ -3121,11 +3123,15 @@ export function isCursorOnFloor(custom) {
           if (scorchedTime >= 30) {
             death("Hazards");
           }
+          playSound("./ASSET/Sound/Global/ScorchedEarth_Hit.ogg");
+          scorchedSound = playSound("./ASSET/Sound/Global/ScorchedEarth_StatusEffect.ogg");
           clearTimeout(scorchedTimeout);
           scorchedTimeout = setTimeout(() => {
             scorched = false;
             scorchedTime = 0;
             scorchedTimeout = null;
+            scorchedSound();
+            scorchedSound = null;
           }, 10000);
         }
         if (t.ice) {
@@ -7631,6 +7637,33 @@ function updateCamera() {
     }
   }
 }
+function updateScorchBurnSound() {
+  let inRange = false;
+  for (const t of floorTiles) {
+    if (!t.highrise[0] || t.highrise[1] != 38) continue;
+    const dx = Math.max(t.x - mouse.x, 0, mouse.x - (t.x + TILE));
+    const dy = Math.max(t.y - mouse.y, 0, mouse.y - (t.y + TILE));
+    if (dx * dx + dy * dy <= 1000 * 1000) {
+      inRange = true;
+      break;
+    }
+  }
+
+  if (inRange && !scorchBurnSoundStop) {
+    scorchBurnSoundStop = playSound(
+      "./ASSET/Sound/Global/Scorchedearth_burning.mp3",
+      1,
+      undefined,
+      undefined,
+      () => {
+        scorchBurnSoundStop = null;
+      },
+    );
+  } else if (!inRange && scorchBurnSoundStop) {
+    scorchBurnSoundStop();
+    scorchBurnSoundStop = null;
+  }
+}
 /* ===== LOOP ===== */
 function loop(now) {
   // limit FPS to ~30
@@ -7982,6 +8015,7 @@ function loop(now) {
   }
 
   // scorched
+  updateScorchBurnSound();
   if (Number.isFinite(mouse.x) && Number.isFinite(mouse.y) && scorched) {
     const g = ctx.createRadialGradient(
       mouse.x,
@@ -8092,6 +8126,8 @@ function loop(now) {
     scorched = false;
     scorchedTime = 0;
     scorchedTimeout = null;
+    scorchedSound();
+    scorchedSound = null;
     if (bellHit.count > 2) bellHit.count -= 1;
     slowness = false;
     heavyCorrupt = false;

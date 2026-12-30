@@ -10,9 +10,11 @@ import { explodeMart } from "./Mart.js";
 import { createAssetReady } from "./assetReady.js";
 
 const enemy = new Image();
-const assetsReady = createAssetReady("Seamine", enemy);
+const chain = new Image();
+const assetsReady = createAssetReady("Seamine", enemy, chain);
 function loadAssets() {
   enemy.src = "./ASSET/Curses/Seamine.png";
+  chain.src = "./ASSET/Curses/Seamine_Chain.png";
 }
 
 export function setup(host, casualMode, hardMode) {
@@ -31,6 +33,9 @@ export function setup(host, casualMode, hardMode) {
     touchCircleGrowthTime: 0,
     explosionCircleFadeTime: 0,
     rotation: 0,
+    chainWidth: 50,
+    chainSolidLength: 200,
+    chainFadeLength: 100,
   };
 
   const SPAWN_RADIUS = 2000;
@@ -167,6 +172,56 @@ export function setup(host, casualMode, hardMode) {
     ctx.restore();
   }
 
+  let chainCanvas = null;
+  let chainCanvasKey = "";
+
+  function getChainCanvas() {
+    const total = state.chainSolidLength + state.chainFadeLength;
+    const width = Math.round(state.chainWidth);
+    const height = Math.round(total);
+    const key = `${width}|${height}|${state.chainSolidLength}`;
+    if (chainCanvas && chainCanvasKey === key) return chainCanvas;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const cctx = canvas.getContext("2d");
+
+    const tileHeight = width * (chain.naturalHeight / chain.naturalWidth);
+    for (let top = 0; top < height; top += tileHeight) {
+      cctx.drawImage(
+        chain,
+        0,
+        height - top - tileHeight,
+        width,
+        tileHeight,
+      );
+    }
+
+    cctx.globalCompositeOperation = "destination-in";
+    const mask = cctx.createLinearGradient(0, height, 0, 0);
+    const solidStop = state.chainSolidLength / total;
+    mask.addColorStop(0, "rgba(0,0,0,1)");
+    mask.addColorStop(solidStop, "rgba(0,0,0,1)");
+    mask.addColorStop(1, "rgba(0,0,0,0)");
+    cctx.fillStyle = mask;
+    cctx.fillRect(0, 0, width, height);
+    cctx.globalCompositeOperation = "source-over";
+
+    chainCanvas = canvas;
+    chainCanvasKey = key;
+    return canvas;
+  }
+
+  function drawChain(ctx) {
+    const canvas = getChainCanvas();
+    ctx.drawImage(
+      canvas,
+      Math.round(state.x - canvas.width / 2),
+      Math.round(state.y - canvas.height),
+    );
+  }
+
   function draw(ctx) {
     if (!assetsReady()) return;
     if (!Number.isFinite(mouse.x) || !Number.isFinite(mouse.y)) return;
@@ -198,9 +253,15 @@ export function setup(host, casualMode, hardMode) {
     ctx.globalAlpha = state.opacity;
 
     if (state.respawnTimer <= 0) {
+      drawChain(ctx);
+
       ctx.save();
       ctx.translate(Math.round(state.x), Math.round(state.y));
       ctx.rotate(state.rotation);
+      if (state.flashing) {
+        const saturate = Math.max(0, FLASH_TIME - state.flashTimer * 2);
+        ctx.filter = `invert(${saturate * 64}%) sepia(${saturate * 98}%) saturate(${100 + saturate * 2058}%) hue-rotate(${saturate * 1}deg) brightness(${100 + saturate * 3}%) contrast(${100 + saturate * 6}%)`;
+      }
       ctx.drawImage(
         enemy,
         Math.round(-state.size / 2),

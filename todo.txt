@@ -7,7 +7,7 @@ v mart
 {Stub} v red mart
 v water planet
 v springer
-v flesh
+[Final] v flesh
 v operator
 v malfunction
 v guardian
@@ -61,17 +61,17 @@ v Legion
 v Three Sixteenths
 v Accurate Bell
 {Stub} v Don't touch me
-v Muted
+[Final] v Muted
 
-v cascade
-v corrupted
-v black hole
+[Final] v cascade
+[Final] v corrupted
+[Final] v black hole
 x frame (need sprite)
 
-v hazard
-v seamine
-{Stub} v jumppad
-v triaorb
+[Final] v hazard
+[Final] v seamine
+[Final] v jumppad
+[Final] v triaorb
 [Final] v grindrail
 [Final] v beacon
 [Final] v pylons
@@ -105,4 +105,4 @@ v Greed [+1 Gift Multiplier for every Purgatory, max cap 7x, Purgatory prefers h
 v Hope [extra life upon death, takes 50% of current Gifts and cannot be wished]
 v Perseverance [Medal gives 2x gift & no speed boost, temporary Enemies lasts 1.5 mins]
 
-9 [F.inal] per day
+9 [F.inal] per day / new enemy
