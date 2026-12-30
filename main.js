@@ -7523,7 +7523,7 @@ function updateCamera() {
         if (performance.now() - lastGiftCollectSound >= 100) {
           lastGiftCollectSound = performance.now();
           if (g.golden) {
-            if (Math.random() > 0.00001) {
+            if (Math.random() > 0.001) {
               playSound("./ASSET/Sound/Global/GoldGiftCollect.ogg");
             } else {
               playSound("./ASSET/Sound/Global/RareGoldGiftCollect.ogg");
