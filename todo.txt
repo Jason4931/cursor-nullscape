@@ -94,7 +94,7 @@ v Spreadshot
 [Final] v medal
 [Final] v celestial intro
 [Final] v celestial outro
-[NEW] {Tempest} {Stub} v jolly
+[NEW] {Tempest} {Stub} x jolly
 
 || boss
 [Final] v catalyst
