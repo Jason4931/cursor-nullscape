@@ -24,6 +24,7 @@ v random
 v void implosion
 v oblivion
 v razorbloom
+[NEW] {Tempest} {Stub} x scruffmite -> lower temperature
 
 || rare enemy
 {Stub} v red mart
@@ -38,9 +39,13 @@ v big baby
 v big springer
 v the eye
 v evilcadence
-v realmweaver
-x scuttlebloom -> always trying to take gift arround cursor (sigil movement + prediction)
-x lumishade -> multiple rings on cursor position (easing movement)
+
+|| lobby enemy
+{Stub} v realmweaver
+{Stub} x scuttlebloom -> always trying to take gift arround cursor (sigil movement + prediction)
+{Stub} x lumishade -> multiple rings on cursor position (easing movement)
+{Stub} x petaljaw -> sleeping, touching it will target cursor for 1s and dash far very quick
+{Stub} x jellyfish (not much info, never been ingame)
 
 || offgame enemy
 v wega
@@ -89,11 +94,12 @@ v Spreadshot
 [Final] v medal
 [Final] v celestial intro
 [Final] v celestial outro
+[NEW] {Tempest} {Stub} v jolly
 
 || boss
 [Final] v catalyst
 [Final] v celestial
-{Stub} x aurora
+[NEW] {Tempest} {Stub} x aurora
 
 || altars
 #ff8 v altarChance [gamble]
