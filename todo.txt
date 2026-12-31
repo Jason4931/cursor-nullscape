@@ -1,10 +1,10 @@
+|| enemy
 v bell
 v baby
 v husk
 {Stub} x ouroboros
 v icbm
 v mart
-{Stub} v red mart
 v water planet
 v springer
 [Final] v flesh
@@ -24,23 +24,35 @@ v random
 v void implosion
 v oblivion
 v razorbloom
-rare
+
+|| rare enemy
+{Stub} v red mart
 v ponderer
 v nil (considered separate from new nil)
-chaos
+
+|| chaos enemy
 v quartz
 v visage/fear
 v locust/belchboy
 v big baby
 v big springer
 v the eye
+v evilcadence
 v realmweaver
 x scuttlebloom -> always trying to take gift arround cursor (sigil movement + prediction)
 x lumishade -> multiple rings on cursor position (easing movement)
-v evilcadence
+
+|| offgame enemy
 v wega
 v terminus gaze
-curses
+
+|| original enemy
+[Final] v cascade
+[Final] v corrupted
+[Final] v black hole
+x frame (need sprite)
+
+|| curses
 v Mart slide
 v Shotgun
 {Stub} v Blueprint cross beams
@@ -51,23 +63,20 @@ v Lost embers
 v Rebirth
 v Fast springer
 v Spreadshot
-divine curses
-v They're here
-v Water pad
-{Stub} v Aura
-v Bloody Bell
-v Nuclear bomb
-v Legion
-v Three Sixteenths
-v Accurate Bell
-{Stub} v Don't touch me
+
+|| divine curses
+[Final] v They're here
+[Final] v Water pad
+[Final] v Aura
+[Final] v Bloody Bell
+[Final] v Nuclear bomb
+[Final] v Legion
+[Final] v Three Sixteenths
+[Final] v Accurate Bell
+[Final] v Don't touch me
 [Final] v Muted
 
-[Final] v cascade
-[Final] v corrupted
-[Final] v black hole
-x frame (need sprite)
-
+|| others
 [Final] v hazard
 [Final] v seamine
 [Final] v jumppad
@@ -81,10 +90,12 @@ x frame (need sprite)
 [Final] v celestial intro
 [Final] v celestial outro
 
+|| boss
 [Final] v catalyst
 [Final] v celestial
-{Stub} x the aurora
+{Stub} x aurora
 
+|| altars
 #ff8 v altarChance [gamble]
 #000 {Stub} v altarChaos [1 chaos enemy, +1 yield]
 #80f v AltarEcho [echo altars]
@@ -98,6 +109,7 @@ x frame (need sprite)
 #000 {Stub} x AltarDuality [grants hope, useable once]
 #ff8 {Stub} x AltarPerfection [3 temp enemy, +1000 gift]
 
+|| delusions
 v Assurance [next 9 spawned is basic enemy, spawn Random/??? every 8 level]
 v Corrosion [Fanny Pack patterns are worth 4x and spawn more, -0.25x Gift Multiplier permanently]
 v Desire [boost movement and gift collection range, spawn 4 permanent Enemy]
